@@ -15,15 +15,14 @@ class Decisions(
         val name = person?.firstName.orEmpty()
         val answered =
             state
-                .copy(decisions = state.decisions - decision, money = state.money + Money.euros(option.money))
-                .affect(option.effects)
+                .copy(
+                    decisions = state.decisions - decision,
+                    money = state.money + Money.euros(option.money),
+                    effort = state.effort + option.effort,
+                ).affect(option.effects)
                 .let { s -> person?.let { s.withPerson(it.after(option)) } ?: s }
                 .log(option.text.replace("{name}", name), option.tone)
-        val risk = option.risk?.takeIf { state.random().chance(it.chance) } ?: return answered
-        return answered
-            .copy(money = answered.money + Money.euros(risk.money))
-            .affect(risk.effects)
-            .log(risk.text.replace("{name}", name), Tone.BAD)
+        return option.risk?.takeIf { state.random().chance(it.chance) }?.let { answered.suffer(it, name) } ?: answered
     }
 
     private fun Person.after(option: ChoiceOption) = bondedBy(option.bond).let { if (option.befriend) it.copy(role = Role.FRIEND) else it }

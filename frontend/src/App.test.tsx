@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Game } from './api/client'
 import { optionHint, statChanges } from './format'
+import { CareerPanel } from './panels/CareerPanel'
 import { DecisionPanel } from './panels/DecisionPanel'
 import { PeoplePanel } from './panels/PeoplePanel'
 
@@ -21,6 +22,8 @@ const game = {
   stats,
   people: [person(1, 'Mia Berger', 'MOTHER'), person(2, 'Ida Roth', 'CLASSMATE')],
 } as unknown as Game
+
+afterEach(cleanup)
 
 describe('statChanges', () => {
   it('lists only what changed', () => {
@@ -42,6 +45,16 @@ describe('DecisionPanel', () => {
     render(<DecisionPanel game={{ ...game, decisions }} run={run} />)
     fireEvent.click(screen.getByText('Klar!'))
     expect(run).toHaveBeenCalledOnce()
+  })
+})
+
+describe('CareerPanel', () => {
+  it('shows the school with its grades and classmates', () => {
+    const school = { name: 'Gymnasium', grades: [2.3, 1.9], average: 2.1, untilAge: 17, degree: 'Abitur' }
+    const props = { ...game, school, activities: [], sideJobs: [], degrees: [], weeklyHours: 34, weeklyCapacity: 40 }
+    render(<CareerPanel game={props} run={vi.fn()} />)
+    expect(screen.getByText('2,1')).toBeTruthy()
+    expect(screen.getByText('Ida Roth')).toBeTruthy()
   })
 })
 

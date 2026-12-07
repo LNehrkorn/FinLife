@@ -6,6 +6,7 @@ import finlife.app.dto.DecisionDto
 import finlife.app.dto.GameDto
 import finlife.app.dto.OptionDto
 import finlife.app.dto.PersonDto
+import finlife.app.dto.SchoolDto
 import finlife.app.dto.SideJobDto
 import finlife.engine.Activity
 import finlife.engine.Budget
@@ -30,40 +31,54 @@ class GameDtoMapper(
     fun toDto(
         id: UUID,
         s: GameState,
-    ) = GameDto(
-        id = id,
-        seed = s.seed,
-        name = s.name,
-        female = s.female,
-        look = s.look,
-        age = s.age,
-        stage =
-            content
-                .stagesAt(s.age)
-                .mapNotNull { it.label }
-                .lastOrNull()
-                .orEmpty(),
-        alive = s.alive,
-        stats = s.stats.values,
-        moneyCents = s.money.cents,
-        budget = budget.lines(s).map { BudgetLineDto(it.label, it.monthly.cents) },
-        timeLeft = s.timeLeft,
-        weeklyHours = schedule.occupiedHours(s),
-        weeklyCapacity = schedule.capacity(s),
-        feed = s.feed,
-        people = s.people.map { person(s, it) },
-        decisions =
-            s.decisions.map { d ->
-                val person = s.people.find { it.id == d.personId }?.let { person(s, it) }
-                DecisionDto(d.id, d.text, person, content.choice(d.eventId).options.map { AnswerDto(it.id, it.label) })
-            },
-        activities = content.activities.map { activity(s, it) },
-        sideJobs =
-            content.sideJobs.map {
-                val active = it.id in s.sideJobs
-                SideJobDto(it.id, it.name, it.description, it.weeklyHours, it.monthlyPay, active, if (active) null else jobs.blocker(s, it))
-            },
-    )
+    ): GameDto {
+        val school =
+            s.school?.let { e -> content.school(e.schoolId).let { SchoolDto(it.name, e.grades, e.average, it.untilAge, it.degree) } }
+        return GameDto(
+            id = id,
+            seed = s.seed,
+            name = s.name,
+            female = s.female,
+            look = s.look,
+            age = s.age,
+            stage =
+                school?.name ?: content
+                    .stagesAt(s.age)
+                    .mapNotNull { it.label }
+                    .lastOrNull()
+                    .orEmpty(),
+            alive = s.alive,
+            stats = s.stats.values,
+            moneyCents = s.money.cents,
+            budget = budget.lines(s).map { BudgetLineDto(it.label, it.monthly.cents) },
+            timeLeft = s.timeLeft,
+            weeklyHours = schedule.occupiedHours(s),
+            weeklyCapacity = schedule.capacity(s),
+            feed = s.feed,
+            people = s.people.map { person(s, it) },
+            school = school,
+            degrees = s.degrees,
+            decisions =
+                s.decisions.map { d ->
+                    val person = s.people.find { it.id == d.personId }?.let { person(s, it) }
+                    DecisionDto(d.id, d.text, person, content.choice(d.eventId).options.map { AnswerDto(it.id, it.label) })
+                },
+            activities = content.activities.map { activity(s, it) },
+            sideJobs =
+                content.sideJobs.map {
+                    val active = it.id in s.sideJobs
+                    SideJobDto(
+                        it.id,
+                        it.name,
+                        it.description,
+                        it.weeklyHours,
+                        it.monthlyPay,
+                        active,
+                        if (active) null else jobs.blocker(s, it),
+                    )
+                },
+        )
+    }
 
     private fun activity(
         s: GameState,

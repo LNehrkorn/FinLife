@@ -4,14 +4,6 @@ val testContent =
     GameContent(
         stages =
             listOf(
-                LifeStage(
-                    fromAge = 6,
-                    untilAge = 9,
-                    label = "Grundschule",
-                    text = "Erster Schultag!",
-                    weeklyHours = 20,
-                    classmates = 4,
-                ),
                 LifeStage(fromAge = 6, untilAge = 17, pocketMoney = 10, yearlyEffects = mapOf(Stat.INTELLIGENCE to 2)),
                 LifeStage(fromAge = 30, yearlyEffects = mapOf(Stat.HEALTH to -1)),
             ),
@@ -27,6 +19,7 @@ val testContent =
                     effects = mapOf(Stat.STRESS to -5),
                     feedText = "Spaziert.",
                 ),
+                Activity("study", "Lernen", "", ActivityKind.SCHOOL, 6, 1, feedText = "Gelernt.", effort = 3),
                 Activity("lawn", "Rasenmähen", "", ActivityKind.ODD_JOB, 10, 1, cost = -15, feedText = "Gemäht.", maxPerYear = 2),
             ),
         socialActions =
@@ -52,6 +45,12 @@ val testContent =
         sideJobs = listOf(SideJob("paper", "Zeitung austragen", "", 13, 6, 80, mapOf(Stat.STRESS to 2))),
         events = emptyList(),
         names = NamePool(listOf("Mia"), listOf("Ben"), listOf("Berger")),
+        schools =
+            listOf(
+                School("grund", "Grundschule", "Erster Schultag!", 6, 9, weeklyHours = 20, classmates = 4),
+                School("gym", "Gymnasium", "Gymnasium!", 10, 17, 32, 3, maxEntryGrade = 2.5, degree = "Abitur"),
+                School("haupt", "Hauptschule", "Hauptschule!", 10, 14, 30, 3, degree = "Hauptschulabschluss"),
+            ),
         quietYears = listOf(QuietYear("Ein ruhiges Jahr.")),
     )
 

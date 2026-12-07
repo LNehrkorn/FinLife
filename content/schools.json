@@ -1,0 +1,6 @@
+[
+  { "id": "grundschule", "name": "Grundschule", "text": "Erster Schultag! Die Schultüte war fast so groß wie du.", "fromAge": 6, "untilAge": 9, "weeklyHours": 22, "classmates": 4, "yearlyEffects": { "INTELLIGENCE": 2, "STRESS": 1 } },
+  { "id": "gymnasium", "name": "Gymnasium", "text": "Deine Noten reichen fürs Gymnasium. Neue Schule, neue Klasse, neue Gesichter.", "fromAge": 10, "untilAge": 17, "weeklyHours": 34, "classmates": 5, "maxEntryGrade": 2.5, "degree": "Abitur", "yearlyEffects": { "INTELLIGENCE": 3, "STRESS": 3 } },
+  { "id": "realschule", "name": "Realschule", "text": "Ab jetzt Realschule. Neue Schule, neue Klasse, neue Gesichter.", "fromAge": 10, "untilAge": 15, "weeklyHours": 32, "classmates": 5, "maxEntryGrade": 3.5, "degree": "Mittlere Reife", "yearlyEffects": { "INTELLIGENCE": 2, "STRESS": 2 } },
+  { "id": "hauptschule", "name": "Hauptschule", "text": "Ab jetzt Hauptschule. Neue Schule, neue Klasse, neue Gesichter.", "fromAge": 10, "untilAge": 14, "weeklyHours": 30, "classmates": 5, "degree": "Hauptschulabschluss", "yearlyEffects": { "INTELLIGENCE": 2, "STRESS": 1 } }
+]

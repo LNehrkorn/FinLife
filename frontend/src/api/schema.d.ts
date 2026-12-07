@@ -152,6 +152,13 @@ export interface components {
       person?: components['schemas']['PersonDto'] | null
       options: components['schemas']['AnswerDto'][]
     }
+    Degree: {
+      name: string
+      /** Format: double */
+      grade: number
+      /** Format: int32 */
+      age: number
+    }
     FeedEntry: {
       /** Format: int32 */
       age: number
@@ -187,6 +194,8 @@ export interface components {
       feed: components['schemas']['FeedEntry'][]
       people: components['schemas']['PersonDto'][]
       decisions: components['schemas']['DecisionDto'][]
+      school?: components['schemas']['SchoolDto'] | null
+      degrees: components['schemas']['Degree'][]
       activities: components['schemas']['OptionDto'][]
       sideJobs: components['schemas']['SideJobDto'][]
     }
@@ -195,7 +204,7 @@ export interface components {
       name: string
       description?: string | null
       /** @enum {string|null} */
-      kind?: 'LEISURE' | 'ODD_JOB' | null
+      kind?: 'LEISURE' | 'ODD_JOB' | 'SCHOOL' | null
       /** Format: int32 */
       timeCost: number
       /** Format: int32 */
@@ -218,6 +227,15 @@ export interface components {
       /** Format: int32 */
       look: number
       actions: components['schemas']['OptionDto'][]
+    }
+    SchoolDto: {
+      name: string
+      grades: number[]
+      /** Format: double */
+      average?: number | null
+      /** Format: int32 */
+      untilAge: number
+      degree?: string | null
     }
     SideJobDto: {
       id: string

@@ -11,6 +11,7 @@ fun GameState.blocker(
 ) = when {
     !alive -> "Dieses Leben ist vorbei."
     age < action.minAge -> "Ab ${action.minAge} Jahren möglich."
+    action is Activity && action.kind == ActivityKind.SCHOOL && school == null -> "Nur während der Schulzeit."
     usesLeft(action) == 0 -> "Für dieses Jahr ist Schluss, nächstes Jahr wieder."
     timeLeft < action.timeCost -> "Keine Zeit mehr in diesem Jahr."
     money < Money.euros(cost) -> "Nicht genug Geld."
@@ -42,7 +43,14 @@ class Activities(
     ): GameState {
         val activity = content.activity(activityId)
         val (paid, factor) = state.spend(activity)
-        return paid.affect(activity.effects, factor).log(activity.feedText, Tone.GOOD)
+        val done =
+            paid
+                .copy(
+                    effort = paid.effort + activity.effort,
+                    people = paid.people.map { if (it.role == Role.CLASSMATE) it.bondedBy(activity.classBond) else it },
+                ).affect(activity.effects, factor)
+                .log(activity.feedText, Tone.GOOD)
+        return activity.risk?.takeIf { state.random().chance(it.chance) }?.let { done.suffer(it) } ?: done
     }
 }
 

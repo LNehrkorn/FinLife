@@ -87,6 +87,10 @@ data class GameState(
     val feed: List<FeedEntry>,
     val alive: Boolean = true,
     val decisions: List<Decision> = emptyList(),
+    val school: Enrollment? = null,
+    val degrees: List<Degree> = emptyList(),
+    /** Learning or working effort this year, from activities and decisions. */
+    val effort: Int = 0,
 ) {
     fun log(
         text: String,
@@ -97,6 +101,14 @@ data class GameState(
         effects: Effects,
         factor: Double = 1.0,
     ) = copy(stats = stats.with(effects, factor))
+
+    /** What happens when a risk comes true. */
+    fun suffer(
+        risk: Risk,
+        name: String = "",
+    ) = copy(money = money + Money.euros(risk.money), effort = effort + risk.effort)
+        .affect(risk.effects)
+        .log(risk.text.replace("{name}", name), Tone.BAD)
 
     fun person(id: Int) = people.find { it.id == id } ?: throw RuleViolation("Diese Person gibt es nicht.")
 
@@ -109,6 +121,20 @@ data class Decision(
     val eventId: String,
     val text: String,
     val personId: Int? = null,
+)
+
+data class Enrollment(
+    val schoolId: String,
+    val grades: List<Double> = emptyList(),
+) {
+    val average get() = grades.takeIf { it.isNotEmpty() }?.average()?.let(Grades::round)
+}
+
+/** A finished school or training, e.g. Abitur with 2.1. */
+data class Degree(
+    val name: String,
+    val grade: Double,
+    val age: Int,
 )
 
 class RuleViolation(

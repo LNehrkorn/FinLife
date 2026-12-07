@@ -5,11 +5,11 @@ import { Feed } from './components/Feed'
 import { Modal, type Result } from './components/Modal'
 import { StatsBar } from './components/StatsBar'
 import { TopBar } from './components/TopBar'
-import { statChanges } from './format'
+import { careerLabel, statChanges } from './format'
 import { ActivitiesPanel } from './panels/ActivitiesPanel'
 import { BankPanel } from './panels/BankPanel'
+import { CareerPanel } from './panels/CareerPanel'
 import { DecisionPanel } from './panels/DecisionPanel'
-import { JobPanel } from './panels/JobPanel'
 import { EndPanel, YearPanel } from './panels/LifePanels'
 import { PeoplePanel } from './panels/PeoplePanel'
 import { useGame, type Change } from './useGame'
@@ -60,7 +60,7 @@ export const App = () => {
   const newLife = () => change(api.start).then(() => open(null))
 
   const content: Record<PanelName, ReactNode> = {
-    job: <JobPanel game={game} run={run} />,
+    job: <CareerPanel game={game} run={run} />,
     bank: <BankPanel game={game} />,
     people: <PeoplePanel game={game} run={run} />,
     activities: <ActivitiesPanel game={game} run={run} />,
@@ -72,7 +72,7 @@ export const App = () => {
   const button = ({ panel, label, icon }: (typeof NAV)[number]) => (
     <button key={panel} className="card" onClick={() => open(panel)}>
       <Art name={icon} size={30} />
-      {label}
+      {panel === 'job' ? careerLabel(game) : label}
     </button>
   )
 
@@ -108,7 +108,7 @@ export const App = () => {
       </p>
       {panel && (
         <Modal
-          title={PANELS[panel].title}
+          title={panel === 'job' ? careerLabel(game) : PANELS[panel].title}
           scene={PANELS[panel]}
           result={result}
           onContinue={() => setResult(null)}

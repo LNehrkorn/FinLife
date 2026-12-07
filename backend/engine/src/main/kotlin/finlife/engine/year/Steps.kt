@@ -2,17 +2,21 @@ package finlife.engine.year
 
 import finlife.engine.Budget
 import finlife.engine.Decision
+import finlife.engine.Degree
+import finlife.engine.Enrollment
 import finlife.engine.GameContent
 import finlife.engine.GameState
+import finlife.engine.Grades
 import finlife.engine.Money
 import finlife.engine.Mortality
 import finlife.engine.PeopleFactory
 import finlife.engine.Role
 import finlife.engine.Schedule
+import finlife.engine.School
 import finlife.engine.Stat
 import finlife.engine.Tone
 import finlife.engine.chance
-import finlife.engine.nextId
+import finlife.engine.newCircle
 import kotlin.random.Random
 
 /** Twelve months of budget, plus what side jobs do to body and mind. */
@@ -65,8 +69,8 @@ class PeopleStep : YearStep {
         }
 }
 
-/** A new school brings new classmates; close ones stay as friends. */
-class ClassmatesStep(
+/** Yearly report, graduation, and the next school as far as the grades allow. */
+class SchoolStep(
     private val content: GameContent,
     private val factory: PeopleFactory,
 ) : YearStep {
@@ -74,22 +78,49 @@ class ClassmatesStep(
         state: GameState,
         random: Random,
     ): GameState {
-        val starting = content.stages.filter { it.fromAge == state.age && it.classmates > 0 }
-        val ended = content.stages.any { it.untilAge == state.age - 1 && it.classmates > 0 }
-        if (starting.isEmpty() && !ended) return state
-        val kept =
-            state.people.mapNotNull {
-                when {
-                    it.role != Role.CLASSMATE -> it
-                    it.bond >= 50 -> it.copy(role = Role.FRIEND)
-                    else -> null
-                }
-            }
-        val newcomers =
-            (0 until starting.sumOf { it.classmates }).map {
-                factory.create(random, kept.nextId() + it, Role.CLASSMATE, state.age + random.nextInt(-1, 2), 20)
-            }
-        return state.copy(people = kept + newcomers)
+        val reported = state.school?.let { report(state, it, random) } ?: state
+        val current = reported.school?.let { content.school(it.schoolId) }
+        current?.takeIf { reported.age <= it.untilAge }?.let { return reported.affect(it.yearlyEffects) }
+        val average = reported.school?.average ?: 6.0
+        val left = current?.let { graduate(reported, it, average) } ?: reported
+        val next = content.schools.filter { it.fromAge == state.age && average <= it.maxEntryGrade }.minByOrNull { it.maxEntryGrade }
+        return when {
+            next != null ->
+                left
+                    .copy(
+                        school = Enrollment(next.id),
+                    ).log(next.text)
+                    .newCircle(Role.CLASSMATE, next.classmates, factory, random)
+            current != null -> left.newCircle(Role.CLASSMATE, 0, factory, random)
+            else -> left
+        }
+    }
+
+    private fun report(
+        state: GameState,
+        enrollment: Enrollment,
+        random: Random,
+    ): GameState {
+        val grade = Grades.yearly(state, random)
+        return state
+            .copy(school = enrollment.copy(grades = enrollment.grades + grade))
+            .log("Zeugnis: Notenschnitt ${Grades.format(grade)}.", Grades.tone(grade))
+    }
+
+    private fun graduate(
+        state: GameState,
+        school: School,
+        average: Double,
+    ): GameState {
+        val left = state.copy(school = null)
+        return when {
+            school.degree == null -> left
+            average <= 4.0 ->
+                left
+                    .copy(degrees = left.degrees + Degree(school.degree, average, state.age))
+                    .log("${school.degree} geschafft, Abschlussnote ${Grades.format(average)}!", Tone.GOOD)
+            else -> left.log("Ohne Abschluss von der ${school.name} abgegangen.", Tone.BAD)
+        }
     }
 }
 
@@ -177,7 +208,7 @@ class NewYearStep(
     override fun apply(
         state: GameState,
         random: Random,
-    ) = state.copy(timeLeft = schedule.timePerYear(state), uses = emptyMap())
+    ) = state.copy(timeLeft = schedule.timePerYear(state), uses = emptyMap(), effort = 0)
 }
 
 /** Up to two situations a year that wait for the player's answer. */
@@ -188,7 +219,7 @@ class ChoiceStep(
         state: GameState,
         random: Random,
     ) = content.choices
-        .filter { state.age in it.minAge..it.maxAge && random.chance(it.chance) }
+        .filter { state.age in it.minAge..it.maxAge && (!it.school || state.school != null) && random.chance(it.chance) }
         .shuffled(random)
         .take(2)
         .fold(state) { s, event ->

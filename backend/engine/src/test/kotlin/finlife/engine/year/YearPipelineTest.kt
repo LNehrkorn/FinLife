@@ -2,6 +2,8 @@ package finlife.engine.year
 
 import finlife.engine.Budget
 import finlife.engine.Decision
+import finlife.engine.Enrollment
+import finlife.engine.Grades
 import finlife.engine.Money
 import finlife.engine.Role
 import finlife.engine.RuleViolation
@@ -20,13 +22,15 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class YearPipelineTest {
+    private val school = SchoolStep(testContent, people)
+
     private val pipeline =
         YearPipeline(
             listOf(
                 IncomeStep(testContent, Budget(testContent)),
                 AgingStep(testContent),
                 PeopleStep(),
-                ClassmatesStep(testContent, people),
+                SchoolStep(testContent, people),
                 EventStep(testContent),
                 StressStep(testContent, schedule),
                 MortalityStep(),
@@ -72,12 +76,41 @@ class YearPipelineTest {
     @Test
     fun `close classmates become friends after school`() {
         val classmate = people.create(Random(1), 9, Role.CLASSMATE, 10, 60)
-        val state =
-            ClassmatesStep(
-                testContent,
-                people,
-            ).apply(life(age = 10).copy(people = listOf(classmate)), Random(1))
+        val state = school.apply(life(age = 10).copy(people = listOf(classmate), school = Enrollment("grund", listOf(3.0))), Random(1))
         assertEquals(Role.FRIEND, state.person(9).role)
+        assertEquals(3, state.people.count { it.role == Role.CLASSMATE })
+    }
+
+    @Test
+    fun `good grades lead to the Gymnasium, weak ones to the Hauptschule`() {
+        val start = { grade: Double -> school.apply(life(age = 10).copy(school = Enrollment("grund", listOf(grade, grade))), Random(1)) }
+        assertEquals("gym", start(2.0).school?.schoolId)
+        assertEquals("haupt", start(3.0).school?.schoolId)
+    }
+
+    @Test
+    fun `every school year ends with a report`() {
+        val state = school.apply(life(age = 8).copy(school = Enrollment("grund")), Random(1))
+        assertEquals(1, state.school?.grades?.size)
+        assertTrue(
+            state.feed
+                .last()
+                .text
+                .startsWith("Zeugnis"),
+        )
+    }
+
+    @Test
+    fun `effort improves grades`() {
+        val lazy = life(age = 8)
+        assertTrue(Grades.yearly(lazy.copy(effort = 9), Random(1)) < Grades.yearly(lazy, Random(1)))
+    }
+
+    @Test
+    fun `the last school year hands out the degree`() {
+        val state = school.apply(life(age = 18).copy(school = Enrollment("gym", listOf(2.0, 2.2))), Random(1))
+        assertEquals(null, state.school)
+        assertEquals("Abitur", state.degrees.single().name)
     }
 
     @Test

@@ -66,6 +66,12 @@ class ActivitiesTest {
     }
 
     @Test
+    fun `learning needs a school and counts as effort`() {
+        assertFailsWith<RuleViolation> { activities.perform(life(age = 8), "study") }
+        assertEquals(3, activities.perform(life(age = 8).copy(school = Enrollment("grund")), "study").effort)
+    }
+
+    @Test
     fun `too young is refused`() {
         assertFailsWith<RuleViolation> { activities.perform(life(age = 3), "walk") }
     }

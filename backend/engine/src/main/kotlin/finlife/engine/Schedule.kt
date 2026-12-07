@@ -5,7 +5,9 @@ class Schedule(
     private val content: GameContent,
 ) {
     fun occupiedHours(state: GameState) =
-        content.stagesAt(state.age).sumOf { it.weeklyHours } + state.sideJobs.sumOf { content.sideJob(it).weeklyHours }
+        content.stagesAt(state.age).sumOf { it.weeklyHours } +
+            (state.school?.let { content.school(it.schoolId).weeklyHours } ?: 0) +
+            state.sideJobs.sumOf { content.sideJob(it).weeklyHours }
 
     /** About 40 hours, more when relaxed, less when stressed. */
     fun capacity(state: GameState) = 40 + (50 - state.stats[Stat.STRESS]) / 5

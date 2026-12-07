@@ -1,6 +1,7 @@
 package finlife.app.dto
 
 import finlife.engine.ActivityKind
+import finlife.engine.Degree
 import finlife.engine.FeedEntry
 import finlife.engine.Role
 import finlife.engine.Stat
@@ -54,6 +55,14 @@ data class DecisionDto(
     val options: List<AnswerDto>,
 )
 
+data class SchoolDto(
+    val name: String,
+    val grades: List<Double>,
+    val average: Double?,
+    val untilAge: Int,
+    val degree: String?,
+)
+
 data class BudgetLineDto(
     val label: String,
     val monthlyCents: Long,
@@ -78,6 +87,8 @@ data class GameDto(
     val feed: List<FeedEntry>,
     val people: List<PersonDto>,
     val decisions: List<DecisionDto>,
+    val school: SchoolDto?,
+    val degrees: List<Degree>,
     val activities: List<OptionDto>,
     val sideJobs: List<SideJobDto>,
 )

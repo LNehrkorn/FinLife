@@ -12,5 +12,43 @@
       { "id": "yes", "label": "Gute Idee!", "text": "Aus Kollegin oder Kollege wird Freundschaft: {name} gehört jetzt zu deinen Freunden.", "tone": "GOOD", "bond": 15, "befriend": true, "effects": { "HAPPINESS": 3 } },
       { "id": "no", "label": "Lieber Arbeit und Privat trennen", "text": "Du hältst {name} auf Abstand.", "bond": -10 }
     ]
+  },
+  {
+    "id": "skip-together", "text": "{name} flüstert: „Morgen schwänzen wir die ersten zwei Stunden, kommst du mit?“", "chance": 0.3, "minAge": 11, "maxAge": 17, "school": true, "person": "CLASSMATE",
+    "options": [
+      { "id": "yes", "label": "Bin dabei!", "text": "Mit {name} geschwänzt und Pommes gegessen.", "tone": "GOOD", "bond": 8, "effort": -2, "effects": { "STRESS": -4, "HAPPINESS": 3 }, "risk": { "chance": 0.35, "text": "Erwischt! Eintrag ins Klassenbuch und Ärger zu Hause.", "effects": { "HAPPINESS": -4, "STRESS": 5 }, "effort": -1 } },
+      { "id": "no", "label": "Nee, ich geh hin", "text": "Du bleibst im Unterricht. {name} findet dich langweilig.", "bond": -4, "effort": 1 }
+    ]
+  },
+  {
+    "id": "homework", "text": "Für morgen ist ein Riesenberg Hausaufgaben auf. Was machst du?", "chance": 0.45, "minAge": 7, "maxAge": 17, "school": true,
+    "options": [
+      { "id": "careful", "label": "Gewissenhaft erledigen", "text": "Hausaufgaben sauber gemacht. Die Lehrerin ist begeistert.", "tone": "GOOD", "effort": 2, "effects": { "STRESS": 2 } },
+      { "id": "quick", "label": "Schnell irgendwas hinschreiben", "text": "Schnell was hingekritzelt. Reicht schon irgendwie." },
+      { "id": "none", "label": "Ach, morgen ist auch noch ein Tag", "text": "Hausaufgaben? Welche Hausaufgaben?", "effort": -2, "effects": { "STRESS": -2 }, "risk": { "chance": 0.4, "text": "Ohne Hausaufgaben erwischt: Strafarbeit über das Wochenende.", "effects": { "STRESS": 3, "HAPPINESS": -2 }, "effort": -1 } }
+    ]
+  },
+  {
+    "id": "class-trip", "text": "Klassenfahrt an die Küste! {name} hat schon Pläne für die Nacht. Wie benimmst du dich?", "chance": 0.35, "minAge": 9, "maxAge": 17, "school": true, "person": "CLASSMATE",
+    "options": [
+      { "id": "party", "label": "Party bis zum Morgengrauen", "text": "Legendäre Klassenfahrt mit {name}. Darüber redet ihr noch in Jahren.", "tone": "GOOD", "bond": 12, "effects": { "HAPPINESS": 6, "STRESS": -3 }, "risk": { "chance": 0.3, "text": "Nach Mitternacht erwischt: Die Eltern müssen dich früher abholen.", "effects": { "HAPPINESS": -6, "STRESS": 4 }, "effort": -1 } },
+      { "id": "nice", "label": "Brav und vorbildlich", "text": "Du warst auf der Klassenfahrt ein Vorbild. Die Lehrer merken sich das.", "effort": 1, "effects": { "HAPPINESS": 2 } },
+      { "id": "read", "label": "Lieber im Zimmer lesen", "text": "Ruhige Tage mit einem dicken Buch. Auch schön.", "bond": -3, "effects": { "INTELLIGENCE": 2, "STRESS": -2 } }
+    ]
+  },
+  {
+    "id": "cheat", "text": "{name} bietet dir einen Spickzettel für die Mathearbeit an.", "chance": 0.25, "minAge": 12, "maxAge": 17, "school": true, "person": "CLASSMATE",
+    "options": [
+      { "id": "take", "label": "Her damit", "text": "Mit Spickzettel in die Mathearbeit. Läuft!", "bond": 5, "effort": 3, "risk": { "chance": 0.3, "text": "Beim Spicken erwischt: glatte Sechs und ein Gespräch beim Direktor.", "effects": { "STRESS": 6, "HAPPINESS": -3 }, "effort": -7 } },
+      { "id": "refuse", "label": "Ich schaff das allein", "text": "Ehrlich durch die Mathearbeit. Fühlt sich gut an.", "effects": { "HAPPINESS": 1 } }
+    ]
+  },
+  {
+    "id": "bullying", "text": "In der Pause wird {name} von ein paar Älteren geärgert. Was tust du?", "chance": 0.2, "minAge": 8, "maxAge": 16, "school": true, "person": "CLASSMATE",
+    "options": [
+      { "id": "help", "label": "Dazwischengehen", "text": "Du hast {name} geholfen. Das vergisst man dir nicht.", "tone": "GOOD", "bond": 20, "effects": { "HAPPINESS": 3, "STRESS": 2 }, "risk": { "chance": 0.25, "text": "Dafür hast du selbst einen Schubser abbekommen.", "effects": { "HEALTH": -3 } } },
+      { "id": "teacher", "label": "Eine Lehrkraft holen", "text": "Die Aufsicht kümmert sich. {name} ist erleichtert.", "bond": 10 },
+      { "id": "away", "label": "Wegschauen", "text": "Du hast weggeschaut. Fühlt sich nicht gut an.", "bond": -10, "effects": { "HAPPINESS": -2 } }
+    ]
   }
 ]

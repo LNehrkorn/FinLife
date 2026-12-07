@@ -15,7 +15,7 @@ sealed interface Action : Identified {
     val maxPerYear: Int? get() = null
 }
 
-enum class ActivityKind { LEISURE, ODD_JOB }
+enum class ActivityKind { LEISURE, ODD_JOB, SCHOOL }
 
 data class Activity(
     override val id: String,
@@ -28,6 +28,10 @@ data class Activity(
     val effects: Effects = emptyMap(),
     val feedText: String,
     override val maxPerYear: Int? = null,
+    val effort: Int = 0,
+    /** Bond gained with everyone in your class, e.g. in a school club. */
+    val classBond: Int = 0,
+    val risk: Risk? = null,
 ) : Action
 
 data class SocialAction(
@@ -71,10 +75,24 @@ data class LifeStage(
     val yearlyEffects: Effects = emptyMap(),
     val pocketMoney: Int = 0,
     val weeklyHours: Int = 0,
-    val classmates: Int = 0,
 ) {
     fun covers(age: Int) = age in fromAge..untilAge
 }
+
+/** A school type; after the last school year it hands out its degree if the average is 4.0 or better. */
+data class School(
+    override val id: String,
+    val name: String,
+    val text: String,
+    val fromAge: Int,
+    val untilAge: Int,
+    val weeklyHours: Int,
+    val classmates: Int,
+    /** Taken only with this average or better from the previous school. */
+    val maxEntryGrade: Double = 6.0,
+    val degree: String? = null,
+    val yearlyEffects: Effects = emptyMap(),
+) : Identified
 
 /** A situation that asks the player what to do, e.g. a classmate wanting to be friends. */
 data class ChoiceEvent(
@@ -86,6 +104,8 @@ data class ChoiceEvent(
     /** Someone with this role and at least [minBond] asks; the text can use {name}. */
     val person: Role? = null,
     val minBond: Int = 0,
+    /** Only while you go to school. */
+    val school: Boolean = false,
     val options: List<ChoiceOption>,
 ) : Identified {
     fun option(id: String) = options.find { it.id == id } ?: throw RuleViolation("Diese Antwort gibt es nicht.")
@@ -100,6 +120,7 @@ data class ChoiceOption(
     val money: Int = 0,
     val bond: Int = 0,
     val befriend: Boolean = false,
+    val effort: Int = 0,
     /** Something may go wrong afterwards, e.g. getting caught. */
     val risk: Risk? = null,
 )
@@ -109,6 +130,7 @@ data class Risk(
     val text: String,
     val effects: Effects = emptyMap(),
     val money: Int = 0,
+    val effort: Int = 0,
 )
 
 data class RandomEvent(
@@ -145,9 +167,10 @@ data class GameContent(
     val names: NamePool,
     val quietYears: List<QuietYear> = emptyList(),
     val choices: List<ChoiceEvent> = emptyList(),
+    val schools: List<School> = emptyList(),
 ) {
     init {
-        listOf(activities, socialActions, sideJobs, events, choices)
+        listOf(activities, socialActions, sideJobs, events, choices, schools)
             .map { list -> list.map(Identified::id) }
             .forEach { ids -> require(ids.size == ids.toSet().size) { "Doppelte Inhalts-IDs: $ids" } }
         require(listOf(names.female, names.male, names.last).none { it.isEmpty() }) { "Namensliste ist leer" }
@@ -158,6 +181,8 @@ data class GameContent(
     fun activity(id: String) = activities.find { it.id == id } ?: throw RuleViolation("Unbekannte Aktivität: $id")
 
     fun socialAction(id: String) = socialActions.find { it.id == id } ?: throw RuleViolation("Unbekannte Aktion: $id")
+
+    fun school(id: String) = schools.find { it.id == id } ?: throw RuleViolation("Unbekannte Schule: $id")
 
     fun choice(id: String) = choices.find { it.id == id } ?: throw RuleViolation("Unbekannte Frage: $id")
 
