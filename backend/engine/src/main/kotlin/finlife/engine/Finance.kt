@@ -111,7 +111,14 @@ class Finances(
         !state.alive -> "Dieses Leben ist vorbei."
         state.age < home.minAge -> "Ab ${home.minAge} Jahren möglich."
         state.home == home.id -> "Hier wohnst du schon."
-        state.money + sale(state) < Money.euros(upfront(home)) -> "Dafür fehlt Eigenkapital: ${upfront(home)} € nötig."
+        state.money + sale(state) < Money.euros(upfront(home)) ->
+            if (upfront(home) ==
+                0
+            ) {
+                "Mit Minus auf dem Konto vermietet dir niemand etwas."
+            } else {
+                "Dafür fehlt Eigenkapital: ${upfront(home)} € nötig."
+            }
         home.kind == HomeKind.BUY &&
             !bankAgrees(
                 state,
