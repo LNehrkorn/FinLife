@@ -5,6 +5,7 @@ import finlife.engine.Degree
 import finlife.engine.FeedEntry
 import finlife.engine.Role
 import finlife.engine.Stat
+import finlife.engine.Track
 import java.util.UUID
 
 data class PlayerDto(
@@ -63,6 +64,31 @@ data class SchoolDto(
     val degree: String?,
 )
 
+/** What you do now: training, studies or a job. */
+data class CareerDto(
+    val track: Track,
+    val name: String,
+    val title: String,
+    val since: Int,
+    val years: Int?,
+    val monthlyGross: Int,
+    val overtime: Boolean,
+    val grades: List<Double>,
+)
+
+/** A training, study or job you could start, with what it needs and pays. */
+data class PathDto(
+    val track: Track,
+    val id: String,
+    val name: String,
+    val description: String,
+    val years: Int?,
+    val weeklyHours: Int,
+    val monthlyGross: Int,
+    val requires: String?,
+    val blocker: String?,
+)
+
 data class BudgetLineDto(
     val label: String,
     val monthlyCents: Long,
@@ -89,6 +115,8 @@ data class GameDto(
     val decisions: List<DecisionDto>,
     val school: SchoolDto?,
     val degrees: List<Degree>,
+    val career: CareerDto?,
+    val paths: List<PathDto>,
     val activities: List<OptionDto>,
     val sideJobs: List<SideJobDto>,
 )

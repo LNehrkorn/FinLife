@@ -20,6 +20,38 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/career/{track}/{path}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['startCareer']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/career/overtime/{on}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['overtime']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/players': {
     parameters: {
       query?: never
@@ -132,6 +164,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/career': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete: operations['quitCareer']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -144,6 +192,20 @@ export interface components {
       label: string
       /** Format: int64 */
       monthlyCents: number
+    }
+    CareerDto: {
+      /** @enum {string} */
+      track: 'APPRENTICESHIP' | 'STUDY' | 'JOB'
+      name: string
+      title: string
+      /** Format: int32 */
+      since: number
+      /** Format: int32 */
+      years?: number | null
+      /** Format: int32 */
+      monthlyGross: number
+      overtime: boolean
+      grades: number[]
     }
     DecisionDto: {
       /** Format: int32 */
@@ -196,6 +258,8 @@ export interface components {
       decisions: components['schemas']['DecisionDto'][]
       school?: components['schemas']['SchoolDto'] | null
       degrees: components['schemas']['Degree'][]
+      career?: components['schemas']['CareerDto'] | null
+      paths: components['schemas']['PathDto'][]
       activities: components['schemas']['OptionDto'][]
       sideJobs: components['schemas']['SideJobDto'][]
     }
@@ -204,7 +268,7 @@ export interface components {
       name: string
       description?: string | null
       /** @enum {string|null} */
-      kind?: 'LEISURE' | 'ODD_JOB' | 'SCHOOL' | null
+      kind?: 'LEISURE' | 'ODD_JOB' | 'SCHOOL' | 'WORK' | null
       /** Format: int32 */
       timeCost: number
       /** Format: int32 */
@@ -212,6 +276,21 @@ export interface components {
       blocker?: string | null
       /** Format: int32 */
       usesLeft?: number | null
+    }
+    PathDto: {
+      /** @enum {string} */
+      track: 'APPRENTICESHIP' | 'STUDY' | 'JOB'
+      id: string
+      name: string
+      description: string
+      /** Format: int32 */
+      years?: number | null
+      /** Format: int32 */
+      weeklyHours: number
+      /** Format: int32 */
+      monthlyGross: number
+      requires?: string | null
+      blocker?: string | null
     }
     PersonDto: {
       /** Format: int32 */
@@ -295,6 +374,57 @@ export interface operations {
       path: {
         game: string
         job: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  startCareer: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        track: 'APPRENTICESHIP' | 'STUDY' | 'JOB'
+        path: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  overtime: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        on: boolean
       }
       cookie?: never
     }
@@ -461,6 +591,30 @@ export interface operations {
         'X-Player-Id': string
       }
       path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  quitCareer: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+      }
       cookie?: never
     }
     requestBody?: never

@@ -2,19 +2,26 @@ package finlife.app.mapper
 
 import finlife.app.dto.AnswerDto
 import finlife.app.dto.BudgetLineDto
+import finlife.app.dto.CareerDto
 import finlife.app.dto.DecisionDto
 import finlife.app.dto.GameDto
 import finlife.app.dto.OptionDto
+import finlife.app.dto.PathDto
 import finlife.app.dto.PersonDto
 import finlife.app.dto.SchoolDto
 import finlife.app.dto.SideJobDto
 import finlife.engine.Activity
+import finlife.engine.Apprenticeship
 import finlife.engine.Budget
+import finlife.engine.Careers
 import finlife.engine.GameContent
 import finlife.engine.GameState
+import finlife.engine.Path
 import finlife.engine.Person
+import finlife.engine.Profession
 import finlife.engine.Schedule
 import finlife.engine.SideJobs
+import finlife.engine.Study
 import finlife.engine.blocker
 import finlife.engine.usesLeft
 import org.springframework.stereotype.Component
@@ -27,6 +34,7 @@ class GameDtoMapper(
     private val schedule: Schedule,
     private val jobs: SideJobs,
     private val budget: Budget,
+    private val careers: Careers,
 ) {
     fun toDto(
         id: UUID,
@@ -58,6 +66,25 @@ class GameDtoMapper(
             people = s.people.map { person(s, it) },
             school = school,
             degrees = s.degrees,
+            career =
+                s.occupation?.let { o ->
+                    val path = careers.path(o.track, o.id)
+                    CareerDto(o.track, path.name, careers.title(o), o.since, years(path), careers.monthlyGross(s), o.overtime, o.grades)
+                },
+            paths =
+                careers.paths().map {
+                    PathDto(
+                        it.track,
+                        it.id,
+                        it.name,
+                        it.description,
+                        years(it),
+                        it.weeklyHours,
+                        pay(it),
+                        it.requires.joinToString(" oder ") { r -> r.describe() }.ifEmpty { null },
+                        careers.blocker(s, it),
+                    )
+                },
             decisions =
                 s.decisions.map { d ->
                     val person = s.people.find { it.id == d.personId }?.let { person(s, it) }
@@ -79,6 +106,20 @@ class GameDtoMapper(
                 },
         )
     }
+
+    private fun years(path: Path) =
+        when (path) {
+            is Apprenticeship -> path.years
+            is Study -> path.years
+            is Profession -> null
+        }
+
+    private fun pay(path: Path) =
+        when (path) {
+            is Apprenticeship -> path.monthlyPay.first()
+            is Study -> path.monthlyGrant
+            is Profession -> path.levels.first().monthlyGross
+        }
 
     private fun activity(
         s: GameState,

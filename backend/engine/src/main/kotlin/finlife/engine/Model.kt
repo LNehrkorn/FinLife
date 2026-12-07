@@ -56,6 +56,9 @@ enum class Role(
     ;
 
     val parent get() = this == MOTHER || this == FATHER
+
+    /** Class or team: people you see every day without choosing them. */
+    val circle get() = this == CLASSMATE || this == COLLEAGUE
 }
 
 data class Person(
@@ -91,6 +94,9 @@ data class GameState(
     val degrees: List<Degree> = emptyList(),
     /** Learning or working effort this year, from activities and decisions. */
     val effort: Int = 0,
+    val occupation: Occupation? = null,
+    /** Years worked per profession. */
+    val experience: Map<String, Int> = emptyMap(),
 ) {
     fun log(
         text: String,
@@ -109,6 +115,10 @@ data class GameState(
     ) = copy(money = money + Money.euros(risk.money), effort = effort + risk.effort)
         .affect(risk.effects)
         .log(risk.text.replace("{name}", name), Tone.BAD)
+
+    val learning get() = school != null || occupation?.track == Track.STUDY
+
+    val working get() = occupation != null && occupation.track != Track.STUDY
 
     fun person(id: Int) = people.find { it.id == id } ?: throw RuleViolation("Diese Person gibt es nicht.")
 

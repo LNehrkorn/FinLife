@@ -51,11 +51,43 @@ val testContent =
                 School("gym", "Gymnasium", "Gymnasium!", 10, 17, 32, 3, maxEntryGrade = 2.5, degree = "Abitur"),
                 School("haupt", "Hauptschule", "Hauptschule!", 10, 14, 30, 3, degree = "Hauptschulabschluss"),
             ),
+        professions =
+            listOf(
+                Profession("helper", "Helfer:in", "", 40, listOf(Level("Helfer:in", 2000), Level("Chef:in", 3000))),
+                Profession("dev", "Dev", "", 40, listOf(Level("Dev", 4500)), listOf(Requirement("Bachelor Informatik"))),
+            ),
+        apprenticeships =
+            listOf(
+                Apprenticeship(
+                    "elec",
+                    "Elektro",
+                    "",
+                    3,
+                    listOf(1000, 1100, 1200),
+                    "Elektro-Ausbildung",
+                    "helper",
+                    listOf(Requirement("Abitur")),
+                ),
+            ),
+        studies = listOf(Study("cs", "Informatik", "", 3, "Bachelor Informatik", listOf(Requirement("Abitur", 2.0)), monthlyGrant = 650)),
         quietYears = listOf(QuietYear("Ein ruhiges Jahr.")),
     )
 
-val schedule = Schedule(testContent)
 val people = PeopleFactory(testContent.names)
+val careers = Careers(testContent, people)
+val schedule = Schedule(testContent, careers)
+val taxes =
+    TaxRules(
+        "test",
+        0.21,
+        8450,
+        listOf(TaxStep(12350, 0.14), TaxStep(17800, 0.10), TaxStep(40000, 0.08), TaxStep(69900, 0.10), TaxStep(277800, 0.03)),
+        0.055,
+        19950,
+        0.25,
+        1000,
+    )
+val budget = Budget(listOf(PocketMoney(testContent), SideJobPay(testContent), Salary(testContent, careers, taxes)))
 val factory = LifeFactory(people, testContent.names)
 
 fun life(

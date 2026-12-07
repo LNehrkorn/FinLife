@@ -1,0 +1,16 @@
+{
+  "version": "2026-vereinfacht",
+  "socialRate": 0.21,
+  "socialCeiling": 8450,
+  "incomeTaxSteps": [
+    { "from": 12350, "extraRate": 0.14 },
+    { "from": 17800, "extraRate": 0.10 },
+    { "from": 40000, "extraRate": 0.08 },
+    { "from": 69900, "extraRate": 0.10 },
+    { "from": 277800, "extraRate": 0.03 }
+  ],
+  "soliRate": 0.055,
+  "soliFromTax": 19950,
+  "capitalRate": 0.25,
+  "saverAllowance": 1000
+}

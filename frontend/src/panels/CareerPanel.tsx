@@ -6,13 +6,15 @@ import { eur, grade, optionHint } from '../format'
 import { Row } from './PeoplePanel'
 import type { PanelProps } from './types'
 
-const Activities = ({ game, run, kind }: PanelProps & { kind: 'SCHOOL' | 'ODD_JOB' }) =>
+type Track = Game['paths'][number]['track']
+
+const Activities = ({ game, run, kind }: PanelProps & { kind: 'SCHOOL' | 'ODD_JOB' | 'WORK' }) =>
   game.activities
     .filter((a) => a.kind === kind)
     .map((a) => (
       <Choice
         key={a.id}
-        icon={<Art name={kind === 'SCHOOL' ? 'book' : 'coin'} size={36} />}
+        icon={<Art name={kind === 'SCHOOL' ? 'book' : kind === 'WORK' ? 'case' : 'coin'} size={36} />}
         label={a.name}
         hint={optionHint(a)}
         disabled={!!a.blocker}
@@ -91,6 +93,92 @@ const Jobs = ({ game, run }: PanelProps) => (
   </>
 )
 
+const TRACKS: Record<Track, string> = { APPRENTICESHIP: 'Ausbildung', STUDY: 'Studium', JOB: 'Job' }
+
+const pathHint = (p: Game['paths'][number]) =>
+  [
+    p.description,
+    p.years && `${p.years} Jahre`,
+    `${eur(p.monthlyGross * 100)} ${p.track === 'STUDY' ? 'BAföG' : 'brutto'} im Monat`,
+    `${p.weeklyHours} Std./Woche`,
+    p.requires && `braucht ${p.requires}`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+const Paths = ({ game, run, track }: PanelProps & { track?: Track }) =>
+  game.paths
+    .filter((p) => !track || p.track === track)
+    .map((p) => (
+      <Choice
+        key={`${p.track}-${p.id}`}
+        label={track ? p.name : `${TRACKS[p.track]}: ${p.name}`}
+        hint={p.blocker && !game.school ? `${p.blocker} ${pathHint(p)}` : pathHint(p)}
+        disabled={!!p.blocker}
+        onClick={() => run((id) => api.startCareer(id, p.track, p.id))}
+      />
+    ))
+
+const Current = ({ game, run }: PanelProps) => {
+  const career = game.career
+  if (!career)
+    return <p>Gerade hast du weder Job noch Ausbildung oder Studium. Such dir in den anderen Tabs etwas aus.</p>
+  const done = game.age - career.since
+  return (
+    <>
+      <table className="bud">
+        <tbody>
+          <tr>
+            <td>{TRACKS[career.track]}</td>
+            <td>{career.title}</td>
+          </tr>
+          <tr>
+            <td>Dabei seit</td>
+            <td>{done ? `${done} Jahren` : 'diesem Jahr'}</td>
+          </tr>
+          {career.years && (
+            <tr>
+              <td>Abschluss in</td>
+              <td>{career.years - done} Jahren</td>
+            </tr>
+          )}
+          {career.monthlyGross > 0 && (
+            <tr>
+              <td>Brutto im Monat</td>
+              <td>{eur(career.monthlyGross * 100)}</td>
+            </tr>
+          )}
+          {career.grades.length > 0 && (
+            <tr>
+              <td>Noten</td>
+              <td>{career.grades.map(grade).join(' · ')}</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+      {career.track === 'STUDY' ? (
+        <Activities game={game} run={run} kind="SCHOOL" />
+      ) : (
+        <Activities game={game} run={run} kind="WORK" />
+      )}
+      {career.track === 'JOB' && (
+        <Choice
+          label={career.overtime ? 'Keine Überstunden mehr' : 'Überstunden machen'}
+          hint={
+            career.overtime ? 'Weniger Stress, weniger Geld.' : '6 Std. mehr pro Woche, 15 % mehr Gehalt, mehr Stress.'
+          }
+          onClick={() => run((id) => api.overtime(id, !career.overtime))}
+        />
+      )}
+      <Choice
+        label={career.track === 'JOB' ? 'Kündigen' : 'Abbrechen'}
+        hint="Danach bist du erst mal ohne Einkommen."
+        onClick={() => run((id) => api.quitCareer(id))}
+      />
+    </>
+  )
+}
+
 const Degrees = ({ game }: { game: Game }) => (
   <table className="bud">
     <tbody>
@@ -121,8 +209,22 @@ export const CareerPanel = ({ game, run }: PanelProps) => (
                 </>
               ),
             },
+            {
+              label: 'Zukunft',
+              content: (
+                <>
+                  <p>Was dir nach der Schule offensteht und welche Abschlüsse und Noten du dafür brauchst.</p>
+                  <Paths game={game} run={run} />
+                </>
+              ),
+            },
           ]
-        : []),
+        : [
+            { label: 'Aktuell', content: <Current game={game} run={run} /> },
+            { label: 'Ausbildung', content: <Paths game={game} run={run} track="APPRENTICESHIP" /> },
+            { label: 'Studium', content: <Paths game={game} run={run} track="STUDY" /> },
+            { label: 'Jobs', content: <Paths game={game} run={run} track="JOB" /> },
+          ]),
       { label: 'Nebenjobs', content: <Jobs game={game} run={run} /> },
       ...(game.degrees.length ? [{ label: 'Abschlüsse', content: <Degrees game={game} /> }] : []),
     ]}

@@ -1,6 +1,6 @@
 package finlife.engine.year
 
-import finlife.engine.Budget
+import finlife.engine.Careers
 import finlife.engine.Decision
 import finlife.engine.Enrollment
 import finlife.engine.Grades
@@ -10,6 +10,7 @@ import finlife.engine.RuleViolation
 import finlife.engine.Schedule
 import finlife.engine.SideJob
 import finlife.engine.Stat
+import finlife.engine.budget
 import finlife.engine.life
 import finlife.engine.people
 import finlife.engine.schedule
@@ -27,7 +28,7 @@ class YearPipelineTest {
     private val pipeline =
         YearPipeline(
             listOf(
-                IncomeStep(testContent, Budget(testContent)),
+                IncomeStep(testContent, budget),
                 AgingStep(testContent),
                 PeopleStep(),
                 SchoolStep(testContent, people),
@@ -69,7 +70,7 @@ class YearPipelineTest {
 
     @Test
     fun `pocket money and side job pay arrive monthly`() {
-        val state = IncomeStep(testContent, Budget(testContent)).apply(life(age = 13).copy(sideJobs = listOf("paper")), Random(1))
+        val state = IncomeStep(testContent, budget).apply(life(age = 13).copy(sideJobs = listOf("paper")), Random(1))
         assertEquals(Money.euros(90 * 12), state.money)
     }
 
@@ -116,7 +117,7 @@ class YearPipelineTest {
     @Test
     fun `lasting stress drops side jobs that no longer fit`() {
         val heavy = testContent.copy(sideJobs = testContent.sideJobs + SideJob("shift", "Schicht", "", 13, 30, 600))
-        val step = StressStep(heavy, Schedule(heavy))
+        val step = StressStep(heavy, Schedule(heavy, Careers(heavy, people)))
         val state = step.apply(life(age = 13, stress = 100).copy(sideJobs = listOf("paper", "shift")), Random(1))
         assertTrue(state.stats[Stat.STRESS] < 100)
         assertEquals(listOf("paper"), state.sideJobs)

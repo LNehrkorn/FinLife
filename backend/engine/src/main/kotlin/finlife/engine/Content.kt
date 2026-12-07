@@ -15,7 +15,7 @@ sealed interface Action : Identified {
     val maxPerYear: Int? get() = null
 }
 
-enum class ActivityKind { LEISURE, ODD_JOB, SCHOOL }
+enum class ActivityKind { LEISURE, ODD_JOB, SCHOOL, WORK }
 
 data class Activity(
     override val id: String,
@@ -29,8 +29,8 @@ data class Activity(
     val feedText: String,
     override val maxPerYear: Int? = null,
     val effort: Int = 0,
-    /** Bond gained with everyone in your class, e.g. in a school club. */
-    val classBond: Int = 0,
+    /** Bond gained with everyone in your class or team, e.g. in a school club. */
+    val circleBond: Int = 0,
     val risk: Risk? = null,
 ) : Action
 
@@ -168,9 +168,12 @@ data class GameContent(
     val quietYears: List<QuietYear> = emptyList(),
     val choices: List<ChoiceEvent> = emptyList(),
     val schools: List<School> = emptyList(),
+    val professions: List<Profession> = emptyList(),
+    val apprenticeships: List<Apprenticeship> = emptyList(),
+    val studies: List<Study> = emptyList(),
 ) {
     init {
-        listOf(activities, socialActions, sideJobs, events, choices, schools)
+        listOf(activities, socialActions, sideJobs, events, choices, schools, professions, apprenticeships, studies)
             .map { list -> list.map(Identified::id) }
             .forEach { ids -> require(ids.size == ids.toSet().size) { "Doppelte Inhalts-IDs: $ids" } }
         require(listOf(names.female, names.male, names.last).none { it.isEmpty() }) { "Namensliste ist leer" }

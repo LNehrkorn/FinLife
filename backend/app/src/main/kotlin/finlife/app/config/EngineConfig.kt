@@ -2,14 +2,20 @@ package finlife.app.config
 
 import finlife.engine.Activities
 import finlife.engine.Budget
+import finlife.engine.Careers
 import finlife.engine.Decisions
 import finlife.engine.GameContent
 import finlife.engine.LifeFactory
 import finlife.engine.PeopleFactory
+import finlife.engine.PocketMoney
 import finlife.engine.Relationships
+import finlife.engine.Salary
 import finlife.engine.Schedule
+import finlife.engine.SideJobPay
 import finlife.engine.SideJobs
+import finlife.engine.TaxRules
 import finlife.engine.year.AgingStep
+import finlife.engine.year.CareerStep
 import finlife.engine.year.ChoiceStep
 import finlife.engine.year.EventStep
 import finlife.engine.year.IncomeStep
@@ -19,6 +25,7 @@ import finlife.engine.year.PeopleStep
 import finlife.engine.year.QuietYearStep
 import finlife.engine.year.SchoolStep
 import finlife.engine.year.StressStep
+import finlife.engine.year.TaxReportStep
 import finlife.engine.year.YearPipeline
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -43,13 +50,32 @@ class EngineConfig {
             quietYears = json.load("quiet-years.json"),
             choices = json.load("choices.json"),
             schools = json.load("schools.json"),
+            professions = json.load("professions.json"),
+            apprenticeships = json.load("apprenticeships.json"),
+            studies = json.load("studies.json"),
         )
 
     @Bean
-    fun budget(content: GameContent) = Budget(content)
+    fun careers(
+        content: GameContent,
+        people: PeopleFactory,
+    ) = Careers(content, people)
 
     @Bean
-    fun schedule(content: GameContent) = Schedule(content)
+    fun taxes(json: JsonMapper): TaxRules = json.load("taxes.json")
+
+    @Bean
+    fun budget(
+        content: GameContent,
+        careers: Careers,
+        taxes: TaxRules,
+    ) = Budget(listOf(PocketMoney(content), SideJobPay(content), Salary(content, careers, taxes)))
+
+    @Bean
+    fun schedule(
+        content: GameContent,
+        careers: Careers,
+    ) = Schedule(content, careers)
 
     @Bean
     fun peopleFactory(content: GameContent) = PeopleFactory(content.names)
@@ -81,12 +107,16 @@ class EngineConfig {
         schedule: Schedule,
         people: PeopleFactory,
         budget: Budget,
+        careers: Careers,
+        taxes: TaxRules,
     ) = YearPipeline(
         listOf(
             IncomeStep(content, budget),
+            TaxReportStep(careers, taxes),
             AgingStep(content),
             PeopleStep(),
             SchoolStep(content, people),
+            CareerStep(careers, people),
             EventStep(content),
             ChoiceStep(content),
             StressStep(content, schedule),

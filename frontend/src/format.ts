@@ -6,7 +6,14 @@ const euros = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR
 export const eur = (cents: number) => euros.format(cents / 100)
 
 /** What the bottom bar calls the school and work panel right now. */
-export const careerLabel = (game: Game) => (game.school ? 'Schule' : 'Beruf')
+export const careerLabel = (game: Game) =>
+  game.school
+    ? 'Schule'
+    : game.career?.track === 'APPRENTICESHIP'
+      ? 'Ausbildung'
+      : game.career?.track === 'STUDY'
+        ? 'Studium'
+        : 'Beruf'
 
 /** German school grade: 2,3 */
 export const grade = (value: number) => value.toFixed(1).replace('.', ',')

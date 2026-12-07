@@ -8,11 +8,13 @@ import finlife.app.repository.GameRepository
 import finlife.app.repository.GameStateRepository
 import finlife.app.repository.PlayerRepository
 import finlife.engine.Activities
+import finlife.engine.Careers
 import finlife.engine.Decisions
 import finlife.engine.GameState
 import finlife.engine.LifeFactory
 import finlife.engine.Relationships
 import finlife.engine.SideJobs
+import finlife.engine.Track
 import finlife.engine.year.YearPipeline
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
@@ -35,6 +37,7 @@ class GameService(
     private val activities: Activities,
     private val relationships: Relationships,
     private val decisions: Decisions,
+    private val careers: Careers,
     private val sideJobs: SideJobs,
 ) {
     fun start(playerId: UUID): GameDto {
@@ -71,6 +74,24 @@ class GameService(
         decision: Int,
         option: String,
     ) = update(playerId, gameId) { decisions.answer(it, decision, option) }
+
+    fun startCareer(
+        playerId: UUID,
+        gameId: UUID,
+        track: Track,
+        path: String,
+    ) = update(playerId, gameId) { careers.start(it, track, path) }
+
+    fun quitCareer(
+        playerId: UUID,
+        gameId: UUID,
+    ) = update(playerId, gameId, careers::quit)
+
+    fun overtime(
+        playerId: UUID,
+        gameId: UUID,
+        on: Boolean,
+    ) = update(playerId, gameId) { careers.overtime(it, on) }
 
     fun takeSideJob(
         playerId: UUID,

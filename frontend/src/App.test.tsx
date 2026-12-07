@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Game } from './api/client'
-import { optionHint, statChanges } from './format'
+import { careerLabel, optionHint, statChanges } from './format'
 import { CareerPanel } from './panels/CareerPanel'
 import { DecisionPanel } from './panels/DecisionPanel'
 import { PeoplePanel } from './panels/PeoplePanel'
@@ -51,10 +51,25 @@ describe('DecisionPanel', () => {
 describe('CareerPanel', () => {
   it('shows the school with its grades and classmates', () => {
     const school = { name: 'Gymnasium', grades: [2.3, 1.9], average: 2.1, untilAge: 17, degree: 'Abitur' }
-    const props = { ...game, school, activities: [], sideJobs: [], degrees: [], weeklyHours: 34, weeklyCapacity: 40 }
+    const props = {
+      ...game,
+      school,
+      activities: [],
+      sideJobs: [],
+      degrees: [],
+      paths: [],
+      weeklyHours: 34,
+      weeklyCapacity: 40,
+    }
     render(<CareerPanel game={props} run={vi.fn()} />)
     expect(screen.getByText('2,1')).toBeTruthy()
     expect(screen.getByText('Ida Roth')).toBeTruthy()
+  })
+})
+
+describe('careerLabel', () => {
+  it('names the panel after what you do', () => {
+    expect(careerLabel({ ...game, school: null, career: { track: 'STUDY' } } as unknown as Game)).toBe('Studium')
   })
 })
 

@@ -1,6 +1,7 @@
 package finlife.engine.year
 
 import finlife.engine.Budget
+import finlife.engine.Careers
 import finlife.engine.Decision
 import finlife.engine.Degree
 import finlife.engine.Enrollment
@@ -14,6 +15,7 @@ import finlife.engine.Role
 import finlife.engine.Schedule
 import finlife.engine.School
 import finlife.engine.Stat
+import finlife.engine.TaxRules
 import finlife.engine.Tone
 import finlife.engine.chance
 import finlife.engine.newCircle
@@ -30,6 +32,22 @@ class IncomeStep(
     ) = state.sideJobs
         .map(content::sideJob)
         .fold(state.copy(money = state.money + budget.monthly(state) * 12)) { s, job -> s.affect(job.yearlyEffects) }
+}
+
+/** The yearly tax summary in the feed, once there is a taxed income. */
+class TaxReportStep(
+    private val careers: Careers,
+    private val taxes: TaxRules,
+) : YearStep {
+    override fun apply(
+        state: GameState,
+        random: Random,
+    ): GameState {
+        val gross = careers.monthlyGross(state)
+        if (gross == 0) return state
+        val tax = (taxes.incomeTax(gross) + taxes.soli(gross)) * 12
+        return state.log("Steuerbilanz: ${gross * 12} € brutto, davon ${taxes.social(gross) * 12} € Sozialabgaben und $tax € Steuern.")
+    }
 }
 
 /** Birthday: life stages that start now announce themselves, all current stages apply their effects. */

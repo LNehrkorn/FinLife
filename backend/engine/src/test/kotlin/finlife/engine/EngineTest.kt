@@ -114,7 +114,7 @@ class SideJobsTest {
         assertEquals(48, schedule.capacity(life(stress = 10)))
         assertEquals(30, schedule.capacity(life(stress = 100)))
         val busy = testContent.copy(sideJobs = listOf(SideJob("shift", "Schicht", "", 13, 50, 900)))
-        assertFailsWith<RuleViolation> { SideJobs(busy, Schedule(busy)).take(life(age = 13), "shift") }
+        assertFailsWith<RuleViolation> { SideJobs(busy, Schedule(busy, Careers(busy, people))).take(life(age = 13), "shift") }
     }
 }
 
