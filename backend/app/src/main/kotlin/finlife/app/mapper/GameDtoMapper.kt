@@ -1,6 +1,7 @@
 package finlife.app.mapper
 
 import finlife.app.dto.AnswerDto
+import finlife.app.dto.AthleteDto
 import finlife.app.dto.BudgetLineDto
 import finlife.app.dto.CareerDto
 import finlife.app.dto.DecisionDto
@@ -10,6 +11,8 @@ import finlife.app.dto.PathDto
 import finlife.app.dto.PersonDto
 import finlife.app.dto.SchoolDto
 import finlife.app.dto.SideJobDto
+import finlife.app.dto.SportChoiceDto
+import finlife.app.dto.SportsDto
 import finlife.engine.Activity
 import finlife.engine.Apprenticeship
 import finlife.engine.Budget
@@ -21,6 +24,7 @@ import finlife.engine.Person
 import finlife.engine.Profession
 import finlife.engine.Schedule
 import finlife.engine.SideJobs
+import finlife.engine.Sports
 import finlife.engine.Study
 import finlife.engine.blocker
 import finlife.engine.usesLeft
@@ -36,6 +40,7 @@ class GameDtoMapper(
     private val budget: Budget,
     private val careers: Careers,
     private val financeMapper: FinanceDtoMapper,
+    private val sports: Sports,
 ) {
     fun toDto(
         id: UUID,
@@ -73,6 +78,7 @@ class GameDtoMapper(
                     CareerDto(o.track, path.name, careers.title(o), o.since, years(path), careers.monthlyGross(s), o.overtime, o.grades)
                 },
             finance = financeMapper.toDto(s),
+            sport = sport(s),
             paths =
                 careers.paths().map {
                     PathDto(
@@ -108,6 +114,31 @@ class GameDtoMapper(
                 },
         )
     }
+
+    private fun sport(s: GameState) =
+        SportsDto(
+            content.sports.map { SportChoiceDto(it.id, it.name, it.kind, it.league) },
+            sports.blocker(s),
+            s.athlete?.let { a ->
+                val sport = sports.sport(a.sport)
+                AthleteDto(
+                    sport.name,
+                    sport.kind,
+                    sport.league,
+                    sport.stat,
+                    a.skill,
+                    a.pro,
+                    a.retired,
+                    a.contract?.team,
+                    a.contract?.salary,
+                    a.contract?.years,
+                    a.offers,
+                    a.seasons,
+                    a.trophies,
+                    sport.teams.associate { it.name to it.strength },
+                )
+            },
+        )
 
     private fun years(path: Path) =
         when (path) {

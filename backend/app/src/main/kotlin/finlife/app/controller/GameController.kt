@@ -1,6 +1,7 @@
 package finlife.app.controller
 
 import finlife.app.service.GameService
+import finlife.app.service.OfferAnswer
 import finlife.engine.Track
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -140,6 +141,27 @@ class GameController(
         @PathVariable product: String,
         @PathVariable monthly: Int,
     ) = games.plan(player, game, product, monthly)
+
+    @PutMapping("/{game}/sport/{sport}")
+    fun joinSport(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable sport: String,
+    ) = games.joinSport(player, game, sport)
+
+    @DeleteMapping("/{game}/sport")
+    fun quitSport(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+    ) = games.quitSport(player, game)
+
+    @PostMapping("/{game}/sport/offers/{index}/{answer}")
+    fun answerOffer(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable index: Int,
+        @PathVariable answer: OfferAnswer,
+    ) = games.answerOffer(player, game, index, answer)
 
     @PutMapping("/{game}/side-jobs/{job}")
     fun takeSideJob(

@@ -592,3 +592,7 @@ button:focus-visible {
   background: none;
   color: inherit;
 }
+.bud tr.me td {
+  color: var(--hl);
+  font-weight: 800;
+}

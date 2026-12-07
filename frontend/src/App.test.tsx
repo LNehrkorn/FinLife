@@ -5,6 +5,7 @@ import { careerLabel, optionHint, statChanges } from './format'
 import { CareerPanel } from './panels/CareerPanel'
 import { DecisionPanel } from './panels/DecisionPanel'
 import { FinancePanel } from './panels/FinancePanel'
+import { SportPanel } from './panels/SportPanel'
 import { PeoplePanel } from './panels/PeoplePanel'
 
 const stats = { HAPPINESS: 70, HEALTH: 80, INTELLIGENCE: 50, LOOKS: 60, STRESS: 20 }
@@ -134,5 +135,35 @@ describe('PeoplePanel', () => {
     fireEvent.click(screen.getByText('Zeit verbringen'))
 
     expect(run).toHaveBeenCalledOnce()
+  })
+})
+
+describe('SportPanel', () => {
+  it('lets a pro negotiate an offer and shows the league table', () => {
+    const run = vi.fn()
+    const athlete = {
+      sport: 'Fußball',
+      kind: 'TEAM',
+      league: 'Erste Liga',
+      stat: 'Tore',
+      skill: 82,
+      pro: true,
+      retired: false,
+      team: 'SC Talheim',
+      salary: 400000,
+      yearsLeft: 1,
+      offers: [{ team: 'FC Sternbach', salary: 900000, years: 3, negotiated: false }],
+      seasons: [
+        { age: 20, team: 'SC Talheim', rank: 2, rating: 80, stat: 17.6, table: ['FC Sternbach', 'SC Talheim'] },
+      ],
+      trophies: [],
+      strengths: { 'FC Sternbach': 90, 'SC Talheim': 67 },
+    }
+    const sport = { choices: [], blocker: 'Du bist schon Profi.', athlete }
+    render(<SportPanel game={{ ...game, activities: [], sport } as unknown as Game} run={run} />)
+    fireEvent.click(screen.getByText('Mehr Gehalt fordern'))
+    expect(run).toHaveBeenCalledOnce()
+    fireEvent.click(screen.getByText('Tabelle'))
+    expect(screen.getByText('2. SC Talheim')).toBeTruthy()
   })
 })

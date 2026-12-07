@@ -13,6 +13,7 @@ fun GameState.blocker(
     age < action.minAge -> "Ab ${action.minAge} Jahren möglich."
     action is Activity && action.kind == ActivityKind.SCHOOL && !learning -> "Nur in Schule oder Studium."
     action is Activity && action.kind == ActivityKind.WORK && !working -> "Nur mit Job oder Ausbildung."
+    action is Activity && action.kind == ActivityKind.SPORT && (athlete == null || athlete.retired) -> "Nur im Verein."
     usesLeft(action) == 0 -> "Für dieses Jahr ist Schluss, nächstes Jahr wieder."
     timeLeft < action.timeCost -> "Keine Zeit mehr in diesem Jahr."
     money < Money.euros(cost) -> "Nicht genug Geld."
@@ -48,6 +49,7 @@ class Activities(
             paid
                 .copy(
                     effort = paid.effort + activity.effort,
+                    athlete = paid.athlete?.train(activity.skill * factor),
                     people = paid.people.map { if (it.role.circle) it.bondedBy(activity.circleBond) else it },
                 ).affect(activity.effects, factor)
                 .log(activity.feedText, Tone.GOOD)

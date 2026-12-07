@@ -16,6 +16,7 @@ import finlife.engine.Investments
 import finlife.engine.LifeFactory
 import finlife.engine.Relationships
 import finlife.engine.SideJobs
+import finlife.engine.Sports
 import finlife.engine.Track
 import finlife.engine.year.YearPipeline
 import org.springframework.http.HttpStatus
@@ -24,6 +25,8 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.server.ResponseStatusException
 import java.util.UUID
 import kotlin.random.Random
+
+enum class OfferAnswer { ACCEPT, REJECT, NEGOTIATE }
 
 /** Loads a life, lets the engine apply one decision, stores the result. No game rules live here. */
 @Service
@@ -43,6 +46,7 @@ class GameService(
     private val finances: Finances,
     private val sideJobs: SideJobs,
     private val investments: Investments,
+    private val sports: Sports,
 ) {
     fun start(playerId: UUID): GameDto {
         if (!players.exists(playerId)) throw notFound("Spieler")
@@ -151,6 +155,30 @@ class GameService(
         product: String,
         monthly: Int,
     ) = update(playerId, gameId) { investments.plan(it, product, monthly) }
+
+    fun joinSport(
+        playerId: UUID,
+        gameId: UUID,
+        sport: String,
+    ) = update(playerId, gameId) { sports.join(it, sport) }
+
+    fun quitSport(
+        playerId: UUID,
+        gameId: UUID,
+    ) = update(playerId, gameId, sports::quit)
+
+    fun answerOffer(
+        playerId: UUID,
+        gameId: UUID,
+        index: Int,
+        answer: OfferAnswer,
+    ) = update(playerId, gameId) {
+        when (answer) {
+            OfferAnswer.ACCEPT -> sports.accept(it, index)
+            OfferAnswer.REJECT -> sports.reject(it, index)
+            OfferAnswer.NEGOTIATE -> sports.negotiate(it, index)
+        }
+    }
 
     fun takeSideJob(
         playerId: UUID,

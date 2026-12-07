@@ -122,6 +122,7 @@ class Careers(
     ) = when {
         !state.alive -> "Dieses Leben ist vorbei."
         state.school != null -> "Erst die Schule beenden."
+        state.athlete?.pro == true -> "Du bist Profisportler."
         state.age < path.minAge -> "Ab ${path.minAge} Jahren möglich."
         state.occupation?.id == path.id -> "Machst du gerade."
         state.degrees.any { it.name == path.degree } -> "Diesen Abschluss hast du schon."

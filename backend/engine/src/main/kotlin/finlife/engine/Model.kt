@@ -108,6 +108,7 @@ data class GameState(
     val plans: Map<String, Int> = emptyMap(),
     /** Part of this year's tax-free allowance on capital gains already used, in euros. */
     val allowanceUsed: Int = 0,
+    val athlete: Athlete? = null,
 ) {
     fun log(
         text: String,

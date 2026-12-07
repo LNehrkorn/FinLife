@@ -5,8 +5,11 @@ import finlife.engine.Degree
 import finlife.engine.FeedEntry
 import finlife.engine.HomeKind
 import finlife.engine.LineKind
+import finlife.engine.Offer
 import finlife.engine.ProductKind
 import finlife.engine.Role
+import finlife.engine.Season
+import finlife.engine.SportKind
 import finlife.engine.Stat
 import finlife.engine.Track
 import java.util.UUID
@@ -170,6 +173,38 @@ data class BudgetLineDto(
     val kind: LineKind,
 )
 
+data class SportChoiceDto(
+    val id: String,
+    val name: String,
+    val kind: SportKind,
+    val league: String,
+)
+
+/** Your sport: skill, contract, offers, seasons with tables, trophies. */
+data class AthleteDto(
+    val sport: String,
+    val kind: SportKind,
+    val league: String,
+    val stat: String,
+    val skill: Int,
+    val pro: Boolean,
+    val retired: Boolean,
+    val team: String?,
+    val salary: Int?,
+    val yearsLeft: Int?,
+    val offers: List<Offer>,
+    val seasons: List<Season>,
+    val trophies: List<String>,
+    /** Team strengths for the league table, by name. */
+    val strengths: Map<String, Int>,
+)
+
+data class SportsDto(
+    val choices: List<SportChoiceDto>,
+    val blocker: String?,
+    val athlete: AthleteDto?,
+)
+
 /** Everything the main screen shows, with the server deciding what is possible. */
 data class GameDto(
     val id: UUID,
@@ -194,6 +229,7 @@ data class GameDto(
     val career: CareerDto?,
     val paths: List<PathDto>,
     val finance: FinanceDto,
+    val sport: SportsDto,
     val activities: List<OptionDto>,
     val sideJobs: List<SideJobDto>,
 )
