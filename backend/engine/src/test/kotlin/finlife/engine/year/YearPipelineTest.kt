@@ -27,6 +27,7 @@ class YearPipelineTest {
                 EventStep(testContent),
                 StressStep(testContent, schedule),
                 MortalityStep(),
+                QuietYearStep(testContent),
                 NewYearStep(schedule),
             ),
         )
@@ -45,6 +46,12 @@ class YearPipelineTest {
         assertEquals("Erster Schultag!", state.feed.last { it.age == 6 }.text)
         assertEquals(4, state.people.count { it.role == Role.CLASSMATE })
         assertEquals(12 - 20 / 8, state.timeLeft)
+    }
+
+    @Test
+    fun `every age gets at least one feed entry`() {
+        val ended = generateSequence(life()) { if (it.alive) pipeline.advance(it) else null }.last()
+        assertEquals((0..ended.age).toSet(), ended.feed.map { it.age }.toSet())
     }
 
     @Test

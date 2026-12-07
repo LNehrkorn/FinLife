@@ -71,6 +71,13 @@ data class RandomEvent(
     val tone: Tone = Tone.NEUTRAL,
 ) : Identified
 
+/** Fills a year in which nothing else happened, so every age has its line in the feed. */
+data class QuietYear(
+    val text: String,
+    val fromAge: Int = 0,
+    val untilAge: Int = Int.MAX_VALUE,
+)
+
 data class NamePool(
     val female: List<String>,
     val male: List<String>,
@@ -86,6 +93,7 @@ data class GameContent(
     val sideJobs: List<SideJob>,
     val events: List<RandomEvent>,
     val names: NamePool,
+    val quietYears: List<QuietYear> = emptyList(),
 ) {
     init {
         listOf(activities, socialActions, sideJobs, events)

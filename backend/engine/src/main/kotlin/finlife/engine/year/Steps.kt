@@ -152,6 +152,23 @@ class MortalityStep : YearStep {
     }
 }
 
+/** A year without any entry gets a calm line, so the feed never skips an age. */
+class QuietYearStep(
+    private val content: GameContent,
+) : YearStep {
+    override fun apply(
+        state: GameState,
+        random: Random,
+    ) = if (state.feed.any { it.age == state.age }) {
+        state
+    } else {
+        content.quietYears
+            .filter { state.age in it.fromAge..it.untilAge }
+            .randomOrNull(random)
+            ?.let { state.log(it.text) } ?: state
+    }
+}
+
 /** Fresh yearly time budget; repeated activities count from zero again. */
 class NewYearStep(
     private val schedule: Schedule,

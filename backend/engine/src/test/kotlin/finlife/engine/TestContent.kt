@@ -33,6 +33,7 @@ val testContent =
         sideJobs = listOf(SideJob("paper", "Zeitung austragen", "", 13, 6, 80, mapOf(Stat.STRESS to 2))),
         events = emptyList(),
         names = NamePool(listOf("Mia"), listOf("Ben"), listOf("Berger")),
+        quietYears = listOf(QuietYear("Ein ruhiges Jahr.")),
     )
 
 val schedule = Schedule(testContent)

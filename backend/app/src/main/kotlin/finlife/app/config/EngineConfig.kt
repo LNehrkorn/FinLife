@@ -15,6 +15,7 @@ import finlife.engine.year.IncomeStep
 import finlife.engine.year.MortalityStep
 import finlife.engine.year.NewYearStep
 import finlife.engine.year.PeopleStep
+import finlife.engine.year.QuietYearStep
 import finlife.engine.year.StressStep
 import finlife.engine.year.YearPipeline
 import org.springframework.context.annotation.Bean
@@ -37,6 +38,7 @@ class EngineConfig {
             sideJobs = json.load("side-jobs.json"),
             events = json.load("events.json"),
             names = json.load("names.json"),
+            quietYears = json.load("quiet-years.json"),
         )
 
     @Bean
@@ -81,6 +83,7 @@ class EngineConfig {
             EventStep(content),
             StressStep(content, schedule),
             MortalityStep(),
+            QuietYearStep(content),
             NewYearStep(schedule),
         ),
     )
