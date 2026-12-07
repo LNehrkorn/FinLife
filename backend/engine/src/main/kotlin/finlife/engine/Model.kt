@@ -52,6 +52,9 @@ enum class Role(
     SIBLING(true),
     CLASSMATE(false),
     FRIEND(false),
+    ;
+
+    val parent get() = this == MOTHER || this == FATHER
 }
 
 data class Person(

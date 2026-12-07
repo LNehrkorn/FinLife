@@ -2,7 +2,7 @@ package finlife.app.dto
 
 import finlife.engine.ActivityKind
 import finlife.engine.FeedEntry
-import finlife.engine.Person
+import finlife.engine.Role
 import finlife.engine.Stat
 import java.util.UUID
 
@@ -31,6 +31,17 @@ data class SideJobDto(
     val blocker: String?,
 )
 
+data class PersonDto(
+    val id: Int,
+    val name: String,
+    val role: Role,
+    val female: Boolean,
+    val age: Int,
+    val bond: Int,
+    val look: Int,
+    val actions: List<OptionDto>,
+)
+
 data class BudgetLineDto(
     val label: String,
     val monthlyCents: Long,
@@ -53,8 +64,7 @@ data class GameDto(
     val weeklyHours: Int,
     val weeklyCapacity: Int,
     val feed: List<FeedEntry>,
-    val people: List<Person>,
+    val people: List<PersonDto>,
     val activities: List<OptionDto>,
-    val socialActions: List<OptionDto>,
     val sideJobs: List<SideJobDto>,
 )

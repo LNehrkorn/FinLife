@@ -39,7 +39,11 @@ data class SocialAction(
     val bond: Int,
     val effects: Effects = emptyMap(),
     val feedText: String,
-) : Action
+    val freeWithFamily: Boolean = false,
+) : Action {
+    /** Parents pay for family outings. */
+    fun costFor(person: Person) = if (freeWithFamily && person.role.parent) 0 else cost
+}
 
 data class SideJob(
     override val id: String,

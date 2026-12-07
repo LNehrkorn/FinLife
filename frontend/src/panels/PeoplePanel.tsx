@@ -43,7 +43,7 @@ export const PeoplePanel = ({ game, run }: PanelProps) => {
     return (
       <>
         <Row person={person} />
-        {game.socialActions.map((action) => (
+        {person.actions.map((action) => (
           <Choice
             key={action.id}
             label={action.name}

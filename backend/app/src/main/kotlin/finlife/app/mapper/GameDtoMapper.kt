@@ -3,10 +3,13 @@ package finlife.app.mapper
 import finlife.app.dto.BudgetLineDto
 import finlife.app.dto.GameDto
 import finlife.app.dto.OptionDto
+import finlife.app.dto.PersonDto
 import finlife.app.dto.SideJobDto
+import finlife.engine.Activity
 import finlife.engine.Budget
 import finlife.engine.GameContent
 import finlife.engine.GameState
+import finlife.engine.Person
 import finlife.engine.Schedule
 import finlife.engine.SideJobs
 import finlife.engine.blocker
@@ -46,28 +49,34 @@ class GameDtoMapper(
         weeklyHours = schedule.occupiedHours(s),
         weeklyCapacity = schedule.capacity(s),
         feed = s.feed,
-        people = s.people,
-        activities =
-            content.activities.map {
-                OptionDto(it.id, it.name, it.description, it.kind, it.timeCost, it.cost, s.blocker(it), s.usesLeft(it))
-            },
-        socialActions =
-            content.socialActions.map {
-                OptionDto(
-                    it.id,
-                    it.name,
-                    null,
-                    null,
-                    it.timeCost,
-                    it.cost,
-                    s.blocker(it),
-                    s.usesLeft(it),
-                )
-            },
+        people = s.people.map { person(s, it) },
+        activities = content.activities.map { activity(s, it) },
         sideJobs =
             content.sideJobs.map {
                 val active = it.id in s.sideJobs
                 SideJobDto(it.id, it.name, it.description, it.weeklyHours, it.monthlyPay, active, if (active) null else jobs.blocker(s, it))
             },
+    )
+
+    private fun activity(
+        s: GameState,
+        a: Activity,
+    ) = OptionDto(a.id, a.name, a.description, a.kind, a.timeCost, a.cost, s.blocker(a), s.usesLeft(a))
+
+    private fun person(
+        s: GameState,
+        p: Person,
+    ) = PersonDto(
+        p.id,
+        p.name,
+        p.role,
+        p.female,
+        p.age,
+        p.bond,
+        p.look,
+        content.socialActions.map {
+            val cost = it.costFor(p)
+            OptionDto(it.id, it.name, null, null, it.timeCost, cost, s.blocker(it, cost), s.usesLeft(it))
+        },
     )
 }

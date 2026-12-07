@@ -29,7 +29,11 @@ val testContent =
                 ),
                 Activity("lawn", "Rasenmähen", "", ActivityKind.ODD_JOB, 10, 1, cost = -15, feedText = "Gemäht.", maxPerYear = 2),
             ),
-        socialActions = listOf(SocialAction("talk", "Zeit verbringen", 0, 1, bond = 10, feedText = "Zeit mit {name}.")),
+        socialActions =
+            listOf(
+                SocialAction("talk", "Zeit verbringen", 0, 1, bond = 10, feedText = "Zeit mit {name}."),
+                SocialAction("cinema", "Kino", 0, 1, cost = 15, bond = 10, feedText = "Kino.", freeWithFamily = true),
+            ),
         sideJobs = listOf(SideJob("paper", "Zeitung austragen", "", 13, 6, 80, mapOf(Stat.STRESS to 2))),
         events = emptyList(),
         names = NamePool(listOf("Mia"), listOf("Ben"), listOf("Berger")),

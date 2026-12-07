@@ -1,7 +1,7 @@
 import type { components } from './schema'
 
 export type Game = components['schemas']['GameDto']
-export type Person = components['schemas']['Person']
+export type Person = components['schemas']['PersonDto']
 export type Option = components['schemas']['OptionDto']
 export type Stat = 'HAPPINESS' | 'HEALTH' | 'INTELLIGENCE' | 'LOOKS' | 'STRESS'
 

@@ -5,25 +5,30 @@ import kotlin.math.pow
 private const val DIMINISHING = 0.8
 
 /** Why the action is not possible right now, or null if it is. */
-fun GameState.blocker(action: Action) =
-    when {
-        !alive -> "Dieses Leben ist vorbei."
-        age < action.minAge -> "Ab ${action.minAge} Jahren möglich."
-        usesLeft(action) == 0 -> "Für dieses Jahr ist Schluss, nächstes Jahr wieder."
-        timeLeft < action.timeCost -> "Keine Zeit mehr in diesem Jahr."
-        money < Money.euros(action.cost) -> "Nicht genug Geld."
-        else -> null
-    }
+fun GameState.blocker(
+    action: Action,
+    cost: Int = action.cost,
+) = when {
+    !alive -> "Dieses Leben ist vorbei."
+    age < action.minAge -> "Ab ${action.minAge} Jahren möglich."
+    usesLeft(action) == 0 -> "Für dieses Jahr ist Schluss, nächstes Jahr wieder."
+    timeLeft < action.timeCost -> "Keine Zeit mehr in diesem Jahr."
+    money < Money.euros(cost) -> "Nicht genug Geld."
+    else -> null
+}
 
 fun GameState.usesLeft(action: Action) = action.maxPerYear?.let { it - (uses[action.id] ?: 0) }
 
 /** Pays for the action and returns the effect factor, which shrinks with each repeat in the same year. */
-private fun GameState.spend(action: Action): Pair<GameState, Double> {
-    blocker(action)?.let { throw RuleViolation(it) }
+private fun GameState.spend(
+    action: Action,
+    cost: Int = action.cost,
+): Pair<GameState, Double> {
+    blocker(action, cost)?.let { throw RuleViolation(it) }
     val used = uses[action.id] ?: 0
     return copy(
         timeLeft = timeLeft - action.timeCost,
-        money = money - Money.euros(action.cost),
+        money = money - Money.euros(cost),
         uses = uses + (action.id to used + 1),
     ) to DIMINISHING.pow(used)
 }
@@ -51,7 +56,7 @@ class Relationships(
     ): GameState {
         val person = state.person(personId)
         val action = content.socialAction(actionId)
-        val (paid, factor) = state.spend(action)
+        val (paid, factor) = state.spend(action, action.costFor(person))
         val bonded = person.bondedBy((action.bond * factor).toInt())
         return paid
             .copy(people = paid.people.map { if (it.id == personId) bonded else it })

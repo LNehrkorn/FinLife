@@ -158,9 +158,8 @@ export interface components {
       /** Format: int32 */
       weeklyCapacity: number
       feed: components['schemas']['FeedEntry'][]
-      people: components['schemas']['Person'][]
+      people: components['schemas']['PersonDto'][]
       activities: components['schemas']['OptionDto'][]
-      socialActions: components['schemas']['OptionDto'][]
       sideJobs: components['schemas']['SideJobDto'][]
     }
     OptionDto: {
@@ -177,7 +176,7 @@ export interface components {
       /** Format: int32 */
       usesLeft?: number | null
     }
-    Person: {
+    PersonDto: {
       /** Format: int32 */
       id: number
       name: string
@@ -190,6 +189,7 @@ export interface components {
       bond: number
       /** Format: int32 */
       look: number
+      actions: components['schemas']['OptionDto'][]
     }
     SideJobDto: {
       id: string

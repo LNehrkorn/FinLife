@@ -84,6 +84,18 @@ class RelationshipsTest {
     }
 }
 
+class FamilyOutingTest {
+    private val relationships = Relationships(testContent)
+
+    @Test
+    fun `parents pay for outings, others do not`() {
+        val broke = life()
+        val sibling = people.create(kotlin.random.Random(1), 9, Role.SIBLING, 4, 50)
+        assertEquals(Money.ZERO, relationships.interact(broke, 1, "cinema").money)
+        assertFailsWith<RuleViolation> { relationships.interact(broke.copy(people = broke.people + sibling), 9, "cinema") }
+    }
+}
+
 class SideJobsTest {
     private val jobs = SideJobs(testContent, schedule)
 

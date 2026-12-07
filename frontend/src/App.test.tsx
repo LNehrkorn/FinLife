@@ -13,12 +13,12 @@ const person = (id: number, name: string, role: Game['people'][number]['role']) 
   age: 8,
   bond: 40,
   look: id * 977,
+  actions: [{ id: 'time', name: 'Zeit verbringen', timeCost: 1, cost: 0 }],
 })
 const game = {
   id: 'g',
   stats,
   people: [person(1, 'Mia Berger', 'MOTHER'), person(2, 'Ida Roth', 'CLASSMATE')],
-  socialActions: [{ id: 'time', name: 'Zeit verbringen', timeCost: 1, cost: 0 }],
 } as unknown as Game
 
 describe('statChanges', () => {
