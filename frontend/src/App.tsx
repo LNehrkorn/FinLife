@@ -7,19 +7,19 @@ import { StatsBar } from './components/StatsBar'
 import { TopBar } from './components/TopBar'
 import { careerLabel, statChanges } from './format'
 import { ActivitiesPanel } from './panels/ActivitiesPanel'
-import { BankPanel } from './panels/BankPanel'
 import { CareerPanel } from './panels/CareerPanel'
 import { DecisionPanel } from './panels/DecisionPanel'
+import { FinancePanel } from './panels/FinancePanel'
 import { EndPanel, YearPanel } from './panels/LifePanels'
 import { PeoplePanel } from './panels/PeoplePanel'
 import { useGame, type Change } from './useGame'
 import { useTheme } from './useTheme'
 
-type PanelName = 'job' | 'bank' | 'people' | 'activities' | 'decision' | 'year' | 'end'
+type PanelName = 'job' | 'finance' | 'people' | 'activities' | 'decision' | 'year' | 'end'
 
 const PANELS: Record<PanelName, { title: string; color: string; art: ArtName[] }> = {
   job: { title: 'Beruf', color: '#f6e3d3', art: ['case'] },
-  bank: { title: 'Bank', color: '#dfe4fb', art: ['bank', 'coin'] },
+  finance: { title: 'Finanzen', color: '#dfe4fb', art: ['bank', 'coin'] },
   people: { title: 'Freunde & Familie', color: '#ffdbe9', art: ['people'] },
   activities: { title: 'Aktivitäten', color: '#d6e4ff', art: ['dumbbell'] },
   decision: { title: 'Was machst du?', color: '#fff0c7', art: ['people'] },
@@ -29,7 +29,7 @@ const PANELS: Record<PanelName, { title: string; color: string; art: ArtName[] }
 
 const NAV: { panel: PanelName; label: string; icon: ArtName }[] = [
   { panel: 'job', label: 'Beruf', icon: 'case' },
-  { panel: 'bank', label: 'Bank', icon: 'bank' },
+  { panel: 'finance', label: 'Finanzen', icon: 'bank' },
   { panel: 'people', label: 'Freunde & Familie', icon: 'people' },
   { panel: 'activities', label: 'Aktivitäten', icon: 'dumbbell' },
 ]
@@ -61,7 +61,7 @@ export const App = () => {
 
   const content: Record<PanelName, ReactNode> = {
     job: <CareerPanel game={game} run={run} />,
-    bank: <BankPanel game={game} />,
+    finance: <FinancePanel game={game} run={run} />,
     people: <PeoplePanel game={game} run={run} />,
     activities: <ActivitiesPanel game={game} run={run} />,
     decision: <DecisionPanel game={game} run={run} />,

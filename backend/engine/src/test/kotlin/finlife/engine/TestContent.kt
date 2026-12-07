@@ -69,7 +69,26 @@ val testContent =
                     listOf(Requirement("Abitur")),
                 ),
             ),
-        studies = listOf(Study("cs", "Informatik", "", 3, "Bachelor Informatik", listOf(Requirement("Abitur", 2.0)), monthlyGrant = 650)),
+        studies =
+            listOf(
+                Study(
+                    "cs",
+                    "Informatik",
+                    "",
+                    3,
+                    "Bachelor Informatik",
+                    listOf(Requirement("Abitur", 2.0)),
+                    monthlyGrant = 650,
+                    movesTo = "wg",
+                ),
+            ),
+        homes =
+            listOf(
+                Home("wg", "WG", "", HomeKind.RENT, 450, minAge = 17),
+                Home("condo", "Wohnung", "", HomeKind.BUY, 300, price = 200_000),
+            ),
+        cars = listOf(Car("used", "Gebraucht", "", 4000, 150)),
+        loans = listOf(LoanOffer("small", "Kleinkredit", "", 10_000, 0.065, 5)),
         quietYears = listOf(QuietYear("Ein ruhiges Jahr.")),
     )
 
@@ -87,7 +106,19 @@ val taxes =
         0.25,
         1000,
     )
-val budget = Budget(listOf(PocketMoney(testContent), SideJobPay(testContent), Salary(testContent, careers, taxes)))
+val financeRules = FinanceRules(350, 0.038, 25, 0.2, 0.1, 0.4, 0.5)
+val budget =
+    Budget(
+        listOf(
+            PocketMoney(testContent),
+            SideJobPay(testContent),
+            Salary(testContent, careers, taxes),
+            Housing(testContent, financeRules),
+            CarCosts(testContent),
+            LoanRates(),
+        ),
+    )
+val finances = Finances(testContent, financeRules, budget)
 val factory = LifeFactory(people, testContent.names)
 
 fun life(

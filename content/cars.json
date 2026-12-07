@@ -1,0 +1,6 @@
+[
+  { "id": "used", "name": "Gebrauchtwagen", "description": "15 Jahre alt, fährt aber noch. Meistens.", "price": 4500, "monthly": 180 },
+  { "id": "compact", "name": "Kompaktwagen", "description": "Neu, sparsam, unauffällig.", "price": 26000, "monthly": 280 },
+  { "id": "electric", "name": "Elektroauto", "description": "Leise, schnell, günstig im Unterhalt.", "price": 42000, "monthly": 220 },
+  { "id": "suv", "name": "Großer SUV", "description": "Viel Auto, viel Durst, viel Eindruck.", "price": 68000, "monthly": 520 }
+]

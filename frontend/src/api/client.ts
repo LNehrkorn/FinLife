@@ -56,6 +56,12 @@ export const api = {
   startCareer: (game: string, track: string, path: string) => call('PUT', `/games/${game}/career/${track}/${path}`),
   quitCareer: (game: string) => call('DELETE', `/games/${game}/career`),
   overtime: (game: string, on: boolean) => call('PUT', `/games/${game}/career/overtime/${on}`),
+  moveTo: (game: string, home: string) => call('PUT', `/games/${game}/home/${home}`),
+  moveHome: (game: string) => call('DELETE', `/games/${game}/home`),
+  buyCar: (game: string, car: string) => call('PUT', `/games/${game}/car/${car}`),
+  sellCar: (game: string) => call('DELETE', `/games/${game}/car`),
+  borrow: (game: string, offer: string) => call('POST', `/games/${game}/loans/${offer}`),
+  repay: (game: string, index: number) => call('DELETE', `/games/${game}/loans/${index}`),
   takeSideJob: (game: string, job: string) => call('PUT', `/games/${game}/side-jobs/${job}`),
   quitSideJob: (game: string, job: string) => call('DELETE', `/games/${game}/side-jobs/${job}`),
 }

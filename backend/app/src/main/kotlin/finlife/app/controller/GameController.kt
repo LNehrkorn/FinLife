@@ -77,6 +77,46 @@ class GameController(
         @PathVariable on: Boolean,
     ) = games.overtime(player, game, on)
 
+    @PutMapping("/{game}/home/{home}")
+    fun moveTo(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable home: String,
+    ) = games.moveTo(player, game, home)
+
+    @DeleteMapping("/{game}/home")
+    fun moveHome(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+    ) = games.moveHome(player, game)
+
+    @PutMapping("/{game}/car/{car}")
+    fun buyCar(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable car: String,
+    ) = games.buyCar(player, game, car)
+
+    @DeleteMapping("/{game}/car")
+    fun sellCar(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+    ) = games.sellCar(player, game)
+
+    @PostMapping("/{game}/loans/{offer}")
+    fun borrow(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable offer: String,
+    ) = games.borrow(player, game, offer)
+
+    @DeleteMapping("/{game}/loans/{index}")
+    fun repay(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable index: Int,
+    ) = games.repay(player, game, index)
+
     @PutMapping("/{game}/side-jobs/{job}")
     fun takeSideJob(
         @RequestHeader(PLAYER) player: UUID,

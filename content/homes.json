@@ -1,0 +1,7 @@
+[
+  { "id": "wg", "name": "WG-Zimmer", "description": "Ein Zimmer, geteilte Küche, immer jemand zum Quatschen. Günstig und perfekt fürs Studium.", "kind": "RENT", "monthly": 450, "minAge": 17 },
+  { "id": "studio", "name": "1-Zimmer-Wohnung", "description": "Klein, aber deins. Warm inklusive Nebenkosten.", "kind": "RENT", "monthly": 720 },
+  { "id": "flat", "name": "3-Zimmer-Wohnung", "description": "Platz für Familie oder Homeoffice, mit Balkon.", "kind": "RENT", "monthly": 1250 },
+  { "id": "condo", "name": "Eigentumswohnung", "description": "3 Zimmer in guter Lage, 75 m². Nebenkosten und Rücklage inklusive.", "kind": "BUY", "monthly": 380, "price": 320000 },
+  { "id": "house", "name": "Reihenhaus", "description": "130 m² mit Garten am Stadtrand. Der Traum vom Eigenheim.", "kind": "BUY", "monthly": 500, "price": 560000 }
+]

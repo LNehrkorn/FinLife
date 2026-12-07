@@ -1,9 +1,13 @@
 package finlife.engine
 
+/** Earned counts for banks, support does not; taxes and costs are negative. */
+enum class LineKind { EARNED, SUPPORT, TAX, COST }
+
 /** One monthly line; negative for costs. */
 data class BudgetLine(
     val label: String,
     val monthly: Money,
+    val kind: LineKind,
 )
 
 /** Contributes its lines to the monthly budget. */
@@ -23,13 +27,15 @@ class Budget(
 class PocketMoney(
     private val content: GameContent,
 ) : BudgetSource {
-    override fun lines(state: GameState) = content.stagesAt(state.age).map { BudgetLine("Taschengeld", Money.euros(it.pocketMoney)) }
+    override fun lines(state: GameState) =
+        content.stagesAt(state.age).map { BudgetLine("Taschengeld", Money.euros(it.pocketMoney), LineKind.SUPPORT) }
 }
 
 class SideJobPay(
     private val content: GameContent,
 ) : BudgetSource {
-    override fun lines(state: GameState) = state.sideJobs.map(content::sideJob).map { BudgetLine(it.name, Money.euros(it.monthlyPay)) }
+    override fun lines(state: GameState) =
+        state.sideJobs.map(content::sideJob).map { BudgetLine(it.name, Money.euros(it.monthlyPay), LineKind.EARNED) }
 }
 
 private const val UNEMPLOYED_BENEFIT = 563
@@ -45,23 +51,27 @@ class Salary(
         val gross = careers.monthlyGross(state)
         return when {
             o?.track == Track.STUDY ->
-                listOf(BudgetLine("BAföG", Money.euros(content.studies.first { it.id == o.id }.monthlyGrant)))
-            o == null && state.school == null && state.age >= 18 -> listOf(BudgetLine("Bürgergeld", Money.euros(UNEMPLOYED_BENEFIT)))
+                listOf(BudgetLine("BAföG", Money.euros(content.studies.first { it.id == o.id }.monthlyGrant), LineKind.SUPPORT))
+            o == null && state.school == null && state.age >= 18 ->
+                listOf(
+                    BudgetLine("Bürgergeld", Money.euros(UNEMPLOYED_BENEFIT), LineKind.SUPPORT),
+                )
             else ->
                 listOf(
                     BudgetLine(
                         if (o?.track ==
                             Track.APPRENTICESHIP
                         ) {
-                            "Ausbildungsvergütung (brutto)"
+                            "Ausbildung (brutto)"
                         } else {
                             "Gehalt (brutto)"
                         },
                         Money.euros(gross),
+                        LineKind.EARNED,
                     ),
-                    BudgetLine("Sozialabgaben", Money.euros(-taxes.social(gross))),
-                    BudgetLine("Lohnsteuer", Money.euros(-taxes.incomeTax(gross))),
-                    BudgetLine("Solidaritätszuschlag", Money.euros(-taxes.soli(gross))),
+                    BudgetLine("Sozialabgaben", Money.euros(-taxes.social(gross)), LineKind.TAX),
+                    BudgetLine("Lohnsteuer", Money.euros(-taxes.incomeTax(gross)), LineKind.TAX),
+                    BudgetLine("Solidaritätszuschlag", Money.euros(-taxes.soli(gross)), LineKind.TAX),
                 )
         }
     }

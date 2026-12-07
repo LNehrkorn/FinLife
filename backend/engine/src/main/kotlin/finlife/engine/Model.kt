@@ -97,6 +97,10 @@ data class GameState(
     val occupation: Occupation? = null,
     /** Years worked per profession. */
     val experience: Map<String, Int> = emptyMap(),
+    /** Null while living with the parents. */
+    val home: String? = null,
+    val car: String? = null,
+    val loans: List<Loan> = emptyList(),
 ) {
     fun log(
         text: String,

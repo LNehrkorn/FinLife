@@ -75,6 +75,8 @@ data class Study(
     override val degree: String,
     override val requires: List<Requirement>,
     val monthlyGrant: Int = 0,
+    /** Studied in another city: you move into this home if you still live with your parents. */
+    val movesTo: String? = null,
     override val weeklyHours: Int = 30,
     override val minAge: Int = 17,
 ) : Path {
@@ -137,7 +139,11 @@ class Careers(
         val path = path(track, id)
         blocker(state, path)?.let { throw RuleViolation(it) }
         val gross = (path as? Profession)?.levels?.first()?.monthlyGross ?: 0
-        val started = state.copy(occupation = Occupation(track, id, state.age, monthlyGross = gross))
+        val movesOut = (path as? Study)?.movesTo?.takeIf { state.home == null }
+        val started =
+            state.copy(occupation = Occupation(track, id, state.age, monthlyGross = gross), home = movesOut ?: state.home).let {
+                if (movesOut != null) it.log("Die Uni ist in einer anderen Stadt: Du ziehst in eine WG.") else it
+            }
         return when (path) {
             is Profession -> started.log("Neuer Job: ${path.levels.first().title}. Auf gute Zusammenarbeit!", Tone.GOOD)
             is Apprenticeship -> started.log("Deine Ausbildung zur ${path.name} beginnt.", Tone.GOOD)

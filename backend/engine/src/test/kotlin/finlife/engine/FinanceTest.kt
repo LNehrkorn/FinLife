@@ -1,0 +1,69 @@
+package finlife.engine
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class FinanceTest {
+    private val worker = careers.start(life(age = 25), Track.JOB, "helper")
+
+    @Test
+    fun `a loan is paid back in equal rates`() {
+        val loan = Loan.annuity("Kredit", 10_000, 0.065, 5)
+        assertEquals(19566.0, loan.monthly.cents.toDouble(), 2.0)
+        val years = generateSequence(loan) { it.afterYear() }.count()
+        assertEquals(5, years)
+    }
+
+    @Test
+    fun `moving out costs rent and living costs`() {
+        val moved = finances.moveTo(worker, "wg")
+        val lines = budget.lines(moved).associate { it.label to it.monthly }
+        assertEquals(Money.euros(-450), lines["Miete WG"])
+        assertEquals(Money.euros(-350), lines["Lebensmittel & Alltag"])
+    }
+
+    @Test
+    fun `buying needs equity and an income the bank trusts`() {
+        val condo = finances.home("condo")
+        assertNotNull(finances.homeBlocker(worker, condo))
+        val rich = worker.copy(money = Money.euros(100_000))
+        assertNotNull(finances.homeBlocker(rich, condo), "2000 brutto tragen keinen Baukredit")
+        val wealthy = rich.copy(occupation = rich.occupation!!.copy(monthlyGross = 9000))
+        val bought = finances.moveTo(wealthy, "condo")
+        assertEquals(Money.euros(40_000), bought.money)
+        assertEquals(Money.euros(160_000), bought.loans.single().balance)
+    }
+
+    @Test
+    fun `selling the home settles its mortgage`() {
+        val wealthy = worker.copy(money = Money.euros(100_000), occupation = worker.occupation!!.copy(monthlyGross = 9000))
+        val back = finances.moveHome(finances.moveTo(wealthy, "condo"))
+        assertTrue(back.loans.isEmpty())
+        assertEquals(Money.euros(80_000), back.money, "Kaufnebenkosten sind weg")
+    }
+
+    @Test
+    fun `a loan brings money now and a rate every month`() {
+        assertNotNull(finances.loanBlocker(life(age = 25), finances.loanOffer("small")))
+        val borrowed = finances.borrow(worker, "small")
+        assertEquals(Money.euros(10_000), borrowed.money)
+        assertTrue(budget.lines(borrowed).any { it.label == "Rate Kleinkredit" })
+        assertFailsWith<RuleViolation> { finances.repay(borrowed.copy(money = Money.ZERO), 0) }
+    }
+
+    @Test
+    fun `a car needs a license and money`() {
+        assertNotNull(finances.carBlocker(life(age = 17).copy(money = Money.euros(9000)), finances.car("used")))
+        assertNull(finances.carBlocker(worker.copy(money = Money.euros(9000)), finances.car("used")))
+    }
+
+    @Test
+    fun `studying in another city moves you into a WG`() {
+        val student = life(age = 19).copy(degrees = listOf(Degree("Abitur", 1.5, 18)))
+        assertEquals("wg", careers.start(student, Track.STUDY, "cs").home)
+    }
+}

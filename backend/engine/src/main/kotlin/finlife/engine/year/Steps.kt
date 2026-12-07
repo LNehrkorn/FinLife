@@ -50,6 +50,16 @@ class TaxReportStep(
     }
 }
 
+/** A year of loan rates: the rates were paid with the budget, here the debt shrinks. */
+class LoanStep : YearStep {
+    override fun apply(
+        state: GameState,
+        random: Random,
+    ) = state.loans.fold(state.copy(loans = emptyList())) { s, loan ->
+        loan.afterYear()?.let { s.copy(loans = s.loans + it) } ?: s.log("${loan.name} ist abbezahlt!", Tone.GOOD)
+    }
+}
+
 /** Birthday: life stages that start now announce themselves, all current stages apply their effects. */
 class AgingStep(
     private val content: GameContent,

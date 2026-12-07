@@ -3,6 +3,8 @@ package finlife.app.dto
 import finlife.engine.ActivityKind
 import finlife.engine.Degree
 import finlife.engine.FeedEntry
+import finlife.engine.HomeKind
+import finlife.engine.LineKind
 import finlife.engine.Role
 import finlife.engine.Stat
 import finlife.engine.Track
@@ -89,9 +91,60 @@ data class PathDto(
     val blocker: String?,
 )
 
+/** A home with what it costs and what would be left each month after moving in. */
+data class HomeDto(
+    val id: String,
+    val name: String,
+    val description: String,
+    val kind: HomeKind,
+    val monthly: Int,
+    val price: Int,
+    val upfront: Int,
+    val mortgageRate: Long?,
+    val current: Boolean,
+    val leftMonthlyCents: Long?,
+    val blocker: String?,
+)
+
+data class CarDto(
+    val id: String,
+    val name: String,
+    val description: String,
+    val price: Int,
+    val monthly: Int,
+    val owned: Boolean,
+    val blocker: String?,
+)
+
+data class LoanDto(
+    val name: String,
+    val balanceCents: Long,
+    val monthlyCents: Long,
+    val rate: Double,
+)
+
+data class LoanOfferDto(
+    val id: String,
+    val name: String,
+    val description: String,
+    val amount: Int,
+    val rate: Double,
+    val years: Int,
+    val monthlyCents: Long,
+    val blocker: String?,
+)
+
+data class FinanceDto(
+    val homes: List<HomeDto>,
+    val cars: List<CarDto>,
+    val loans: List<LoanDto>,
+    val loanOffers: List<LoanOfferDto>,
+)
+
 data class BudgetLineDto(
     val label: String,
     val monthlyCents: Long,
+    val kind: LineKind,
 )
 
 /** Everything the main screen shows, with the server deciding what is possible. */
@@ -117,6 +170,7 @@ data class GameDto(
     val degrees: List<Degree>,
     val career: CareerDto?,
     val paths: List<PathDto>,
+    val finance: FinanceDto,
     val activities: List<OptionDto>,
     val sideJobs: List<SideJobDto>,
 )

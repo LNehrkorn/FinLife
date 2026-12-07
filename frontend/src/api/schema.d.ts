@@ -20,6 +20,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/home/{home}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['moveTo']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/career/{track}/{path}': {
     parameters: {
       query?: never
@@ -45,6 +61,22 @@ export interface paths {
     }
     get?: never
     put: operations['overtime']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/car/{car}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['buyCar']
     post?: never
     delete?: never
     options?: never
@@ -94,6 +126,22 @@ export interface paths {
     get?: never
     put?: never
     post: operations['interact']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/loans/{offer}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['borrow']
     delete?: never
     options?: never
     head?: never
@@ -164,6 +212,38 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/loans/{index}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete: operations['repay']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/home': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete: operations['moveHome']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/career': {
     parameters: {
       query?: never
@@ -175,6 +255,22 @@ export interface paths {
     put?: never
     post?: never
     delete: operations['quitCareer']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/car': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete: operations['sellCar']
     options?: never
     head?: never
     patch?: never
@@ -192,6 +288,19 @@ export interface components {
       label: string
       /** Format: int64 */
       monthlyCents: number
+      /** @enum {string} */
+      kind: 'EARNED' | 'SUPPORT' | 'TAX' | 'COST'
+    }
+    CarDto: {
+      id: string
+      name: string
+      description: string
+      /** Format: int32 */
+      price: number
+      /** Format: int32 */
+      monthly: number
+      owned: boolean
+      blocker?: string | null
     }
     CareerDto: {
       /** @enum {string} */
@@ -228,6 +337,12 @@ export interface components {
       /** @enum {string} */
       tone: 'NEUTRAL' | 'GOOD' | 'BAD'
     }
+    FinanceDto: {
+      homes: components['schemas']['HomeDto'][]
+      cars: components['schemas']['CarDto'][]
+      loans: components['schemas']['LoanDto'][]
+      loanOffers: components['schemas']['LoanOfferDto'][]
+    }
     GameDto: {
       /** Format: uuid */
       id: string
@@ -260,8 +375,51 @@ export interface components {
       degrees: components['schemas']['Degree'][]
       career?: components['schemas']['CareerDto'] | null
       paths: components['schemas']['PathDto'][]
+      finance: components['schemas']['FinanceDto']
       activities: components['schemas']['OptionDto'][]
       sideJobs: components['schemas']['SideJobDto'][]
+    }
+    HomeDto: {
+      id: string
+      name: string
+      description: string
+      /** @enum {string} */
+      kind: 'RENT' | 'BUY'
+      /** Format: int32 */
+      monthly: number
+      /** Format: int32 */
+      price: number
+      /** Format: int32 */
+      upfront: number
+      /** Format: int64 */
+      mortgageRate?: number | null
+      current: boolean
+      /** Format: int64 */
+      leftMonthlyCents?: number | null
+      blocker?: string | null
+    }
+    LoanDto: {
+      name: string
+      /** Format: int64 */
+      balanceCents: number
+      /** Format: int64 */
+      monthlyCents: number
+      /** Format: double */
+      rate: number
+    }
+    LoanOfferDto: {
+      id: string
+      name: string
+      description: string
+      /** Format: int32 */
+      amount: number
+      /** Format: double */
+      rate: number
+      /** Format: int32 */
+      years: number
+      /** Format: int64 */
+      monthlyCents: number
+      blocker?: string | null
     }
     OptionDto: {
       id: string
@@ -390,6 +548,31 @@ export interface operations {
       }
     }
   }
+  moveTo: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        home: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
   startCareer: {
     parameters: {
       query?: never
@@ -425,6 +608,31 @@ export interface operations {
       path: {
         game: string
         on: boolean
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  buyCar: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        car: string
       }
       cookie?: never
     }
@@ -493,6 +701,31 @@ export interface operations {
         game: string
         person: number
         action: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  borrow: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        offer: string
       }
       cookie?: never
     }
@@ -606,7 +839,80 @@ export interface operations {
       }
     }
   }
+  repay: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        index: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  moveHome: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
   quitCareer: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  sellCar: {
     parameters: {
       query?: never
       header: {

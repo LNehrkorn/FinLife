@@ -35,6 +35,7 @@ class GameDtoMapper(
     private val jobs: SideJobs,
     private val budget: Budget,
     private val careers: Careers,
+    private val financeMapper: FinanceDtoMapper,
 ) {
     fun toDto(
         id: UUID,
@@ -58,7 +59,7 @@ class GameDtoMapper(
             alive = s.alive,
             stats = s.stats.values,
             moneyCents = s.money.cents,
-            budget = budget.lines(s).map { BudgetLineDto(it.label, it.monthly.cents) },
+            budget = budget.lines(s).map { BudgetLineDto(it.label, it.monthly.cents, it.kind) },
             timeLeft = s.timeLeft,
             weeklyHours = schedule.occupiedHours(s),
             weeklyCapacity = schedule.capacity(s),
@@ -71,6 +72,7 @@ class GameDtoMapper(
                     val path = careers.path(o.track, o.id)
                     CareerDto(o.track, path.name, careers.title(o), o.since, years(path), careers.monthlyGross(s), o.overtime, o.grades)
                 },
+            finance = financeMapper.toDto(s),
             paths =
                 careers.paths().map {
                     PathDto(

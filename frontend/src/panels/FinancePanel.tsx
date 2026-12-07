@@ -1,0 +1,173 @@
+import { api, type Game } from '../api/client'
+import { Choice } from '../components/Modal'
+import { Tabs } from '../components/Tabs'
+import { eur } from '../format'
+import type { PanelProps } from './types'
+
+type Line = Game['budget'][number]
+
+const sum = (lines: Line[]) => lines.reduce((total, line) => total + line.monthlyCents, 0)
+
+const Lines = ({ lines, total }: { lines: Line[]; total: string }) => (
+  <table className="bud">
+    <tbody>
+      {lines.map((line) => (
+        <tr key={line.label}>
+          <td>{line.label}</td>
+          <td>{eur(line.monthlyCents)}</td>
+        </tr>
+      ))}
+      <tr>
+        <td>{total}</td>
+        <td>{eur(sum(lines))}</td>
+      </tr>
+    </tbody>
+  </table>
+)
+
+const Overview = ({ game }: { game: Game }) => {
+  const monthly = sum(game.budget)
+  const debt = game.finance.loans.reduce((total, loan) => total + loan.balanceCents, 0)
+  const home = game.finance.homes.find((h) => h.current)
+  return (
+    <table className="bud">
+      <tbody>
+        <tr>
+          <td>Kontostand</td>
+          <td>{eur(game.moneyCents)}</td>
+        </tr>
+        <tr>
+          <td>Pro Monat übrig</td>
+          <td className={monthly < 0 ? 'neg' : ''}>{eur(monthly)}</td>
+        </tr>
+        <tr>
+          <td>Pro Jahr übrig</td>
+          <td>{eur(monthly * 12)}</td>
+        </tr>
+        <tr>
+          <td>Wohnen</td>
+          <td>{home?.name ?? 'bei den Eltern'}</td>
+        </tr>
+        <tr>
+          <td>Schulden</td>
+          <td>{eur(debt)}</td>
+        </tr>
+      </tbody>
+    </table>
+  )
+}
+
+const after = (cents?: number | null) =>
+  cents == null ? null : cents >= 0 ? `danach bleiben ${eur(cents)} im Monat` : `danach fehlen ${eur(-cents)} im Monat`
+
+const Homes = ({ game, run }: PanelProps) => (
+  <>
+    <p>
+      Du wohnst {game.finance.homes.find((h) => h.current)?.name ?? 'bei deinen Eltern, mietfrei'}. Eine WG ist am
+      günstigsten, zum Kaufen brauchst du Eigenkapital und ein Einkommen, dem die Bank vertraut.
+    </p>
+    {game.finance.homes.map((h) => (
+      <Choice
+        key={h.id}
+        label={`${h.kind === 'BUY' ? 'Kaufen' : 'Mieten'}: ${h.name}`}
+        hint={[
+          h.description,
+          h.kind === 'BUY'
+            ? `${eur(h.price * 100)} · ${eur(h.upfront * 100)} Eigenkapital und Nebenkosten · Rate ${eur(h.mortgageRate ?? 0)} plus ${eur(h.monthly * 100)} Hausgeld im Monat`
+            : `${eur(h.monthly * 100)} warm im Monat`,
+          h.blocker ?? after(h.leftMonthlyCents),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+        disabled={!!h.blocker}
+        onClick={() => run((id) => api.moveTo(id, h.id))}
+      />
+    ))}
+    {game.finance.homes.some((h) => h.current) && (
+      <Choice label="Zurück zu den Eltern" hint="Spart Miete und Alltagskosten." onClick={() => run(api.moveHome)} />
+    )}
+  </>
+)
+
+const Cars = ({ game, run }: PanelProps) => (
+  <>
+    {game.finance.cars.map((c) =>
+      c.owned ? (
+        <Choice
+          key={c.id}
+          main
+          label={`Verkaufen: ${c.name}`}
+          hint="Bringt die Hälfte des Neupreises."
+          onClick={() => run(api.sellCar)}
+        />
+      ) : (
+        <Choice
+          key={c.id}
+          label={c.name}
+          hint={
+            c.blocker ??
+            `${c.description} · ${eur(c.price * 100)} · ${eur(c.monthly * 100)} im Monat für Versicherung, Sprit und Werkstatt`
+          }
+          disabled={!!c.blocker}
+          onClick={() => run((id) => api.buyCar(id, c.id))}
+        />
+      ),
+    )}
+  </>
+)
+
+const percent = (rate: number) => `${(rate * 100).toFixed(1).replace('.', ',')} %`
+
+const Loans = ({ game, run }: PanelProps) => (
+  <>
+    {game.finance.loans.map((loan, i) => (
+      <Choice
+        key={loan.name}
+        main
+        label={`Ablösen: ${loan.name}`}
+        hint={`Restschuld ${eur(loan.balanceCents)} · Rate ${eur(loan.monthlyCents)} · Zins ${percent(loan.rate)}`}
+        onClick={() => run((id) => api.repay(id, i))}
+      />
+    ))}
+    <h3>Kredit aufnehmen</h3>
+    {game.finance.loanOffers.map((o) => (
+      <Choice
+        key={o.id}
+        label={`${o.name}: ${eur(o.amount * 100)}`}
+        hint={
+          o.blocker ??
+          `${o.description} · ${o.years} Jahre · Zins ${percent(o.rate)} · Rate ${eur(o.monthlyCents)} im Monat · zurück insgesamt ${eur(o.monthlyCents * o.years * 12)}`
+        }
+        disabled={!!o.blocker}
+        onClick={() => run((id) => api.borrow(id, o.id))}
+      />
+    ))}
+  </>
+)
+
+export const FinancePanel = ({ game, run }: PanelProps) => {
+  const income = game.budget.filter((l) => l.kind !== 'COST')
+  const costs = game.budget.filter((l) => l.kind === 'COST')
+  return (
+    <Tabs
+      tabs={[
+        { label: 'Übersicht', content: <Overview game={game} /> },
+        {
+          label: 'Einkommen',
+          content: income.length ? <Lines lines={income} total="Netto" /> : <p>Noch kein Einkommen.</p>,
+        },
+        {
+          label: 'Ausgaben',
+          content: costs.length ? (
+            <Lines lines={costs} total="Summe" />
+          ) : (
+            <p>Keine festen Ausgaben. Danke, Mama und Papa!</p>
+          ),
+        },
+        { label: 'Wohnen', content: <Homes game={game} run={run} /> },
+        { label: 'Auto', content: <Cars game={game} run={run} /> },
+        { label: 'Kredite', content: <Loans game={game} run={run} /> },
+      ]}
+    />
+  )
+}

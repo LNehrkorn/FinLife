@@ -2,10 +2,15 @@ package finlife.app.config
 
 import finlife.engine.Activities
 import finlife.engine.Budget
+import finlife.engine.CarCosts
 import finlife.engine.Careers
 import finlife.engine.Decisions
+import finlife.engine.FinanceRules
+import finlife.engine.Finances
 import finlife.engine.GameContent
+import finlife.engine.Housing
 import finlife.engine.LifeFactory
+import finlife.engine.LoanRates
 import finlife.engine.PeopleFactory
 import finlife.engine.PocketMoney
 import finlife.engine.Relationships
@@ -19,6 +24,7 @@ import finlife.engine.year.CareerStep
 import finlife.engine.year.ChoiceStep
 import finlife.engine.year.EventStep
 import finlife.engine.year.IncomeStep
+import finlife.engine.year.LoanStep
 import finlife.engine.year.MortalityStep
 import finlife.engine.year.NewYearStep
 import finlife.engine.year.PeopleStep
@@ -53,6 +59,9 @@ class EngineConfig {
             professions = json.load("professions.json"),
             apprenticeships = json.load("apprenticeships.json"),
             studies = json.load("studies.json"),
+            homes = json.load("homes.json"),
+            cars = json.load("cars.json"),
+            loans = json.load("loans.json"),
         )
 
     @Bean
@@ -65,11 +74,31 @@ class EngineConfig {
     fun taxes(json: JsonMapper): TaxRules = json.load("taxes.json")
 
     @Bean
+    fun financeRules(json: JsonMapper): FinanceRules = json.load("finance.json")
+
+    @Bean
     fun budget(
         content: GameContent,
         careers: Careers,
         taxes: TaxRules,
-    ) = Budget(listOf(PocketMoney(content), SideJobPay(content), Salary(content, careers, taxes)))
+        finance: FinanceRules,
+    ) = Budget(
+        listOf(
+            PocketMoney(content),
+            SideJobPay(content),
+            Salary(content, careers, taxes),
+            Housing(content, finance),
+            CarCosts(content),
+            LoanRates(),
+        ),
+    )
+
+    @Bean
+    fun finances(
+        content: GameContent,
+        finance: FinanceRules,
+        budget: Budget,
+    ) = Finances(content, finance, budget)
 
     @Bean
     fun schedule(
@@ -113,6 +142,7 @@ class EngineConfig {
         listOf(
             IncomeStep(content, budget),
             TaxReportStep(careers, taxes),
+            LoanStep(),
             AgingStep(content),
             PeopleStep(),
             SchoolStep(content, people),

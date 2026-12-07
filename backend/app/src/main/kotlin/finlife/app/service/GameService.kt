@@ -10,6 +10,7 @@ import finlife.app.repository.PlayerRepository
 import finlife.engine.Activities
 import finlife.engine.Careers
 import finlife.engine.Decisions
+import finlife.engine.Finances
 import finlife.engine.GameState
 import finlife.engine.LifeFactory
 import finlife.engine.Relationships
@@ -38,6 +39,7 @@ class GameService(
     private val relationships: Relationships,
     private val decisions: Decisions,
     private val careers: Careers,
+    private val finances: Finances,
     private val sideJobs: SideJobs,
 ) {
     fun start(playerId: UUID): GameDto {
@@ -92,6 +94,40 @@ class GameService(
         gameId: UUID,
         on: Boolean,
     ) = update(playerId, gameId) { careers.overtime(it, on) }
+
+    fun moveTo(
+        playerId: UUID,
+        gameId: UUID,
+        home: String,
+    ) = update(playerId, gameId) { finances.moveTo(it, home) }
+
+    fun moveHome(
+        playerId: UUID,
+        gameId: UUID,
+    ) = update(playerId, gameId, finances::moveHome)
+
+    fun buyCar(
+        playerId: UUID,
+        gameId: UUID,
+        car: String,
+    ) = update(playerId, gameId) { finances.buyCar(it, car) }
+
+    fun sellCar(
+        playerId: UUID,
+        gameId: UUID,
+    ) = update(playerId, gameId, finances::sellCar)
+
+    fun borrow(
+        playerId: UUID,
+        gameId: UUID,
+        offer: String,
+    ) = update(playerId, gameId) { finances.borrow(it, offer) }
+
+    fun repay(
+        playerId: UUID,
+        gameId: UUID,
+        index: Int,
+    ) = update(playerId, gameId) { finances.repay(it, index) }
 
     fun takeSideJob(
         playerId: UUID,

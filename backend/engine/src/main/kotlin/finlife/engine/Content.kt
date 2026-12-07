@@ -171,9 +171,12 @@ data class GameContent(
     val professions: List<Profession> = emptyList(),
     val apprenticeships: List<Apprenticeship> = emptyList(),
     val studies: List<Study> = emptyList(),
+    val homes: List<Home> = emptyList(),
+    val cars: List<Car> = emptyList(),
+    val loans: List<LoanOffer> = emptyList(),
 ) {
     init {
-        listOf(activities, socialActions, sideJobs, events, choices, schools, professions, apprenticeships, studies)
+        listOf(activities, socialActions, sideJobs, events, choices, schools, professions, apprenticeships, studies, homes, cars, loans)
             .map { list -> list.map(Identified::id) }
             .forEach { ids -> require(ids.size == ids.toSet().size) { "Doppelte Inhalts-IDs: $ids" } }
         require(listOf(names.female, names.male, names.last).none { it.isEmpty() }) { "Namensliste ist leer" }

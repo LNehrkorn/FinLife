@@ -4,6 +4,7 @@ import type { Game } from './api/client'
 import { careerLabel, optionHint, statChanges } from './format'
 import { CareerPanel } from './panels/CareerPanel'
 import { DecisionPanel } from './panels/DecisionPanel'
+import { FinancePanel } from './panels/FinancePanel'
 import { PeoplePanel } from './panels/PeoplePanel'
 
 const stats = { HAPPINESS: 70, HEALTH: 80, INTELLIGENCE: 50, LOOKS: 60, STRESS: 20 }
@@ -70,6 +71,22 @@ describe('CareerPanel', () => {
 describe('careerLabel', () => {
   it('names the panel after what you do', () => {
     expect(careerLabel({ ...game, school: null, career: { track: 'STUDY' } } as unknown as Game)).toBe('Studium')
+  })
+})
+
+describe('FinancePanel', () => {
+  it('splits the budget into income and costs', () => {
+    const budget = [
+      { label: 'Gehalt (brutto)', monthlyCents: 300000, kind: 'EARNED' },
+      { label: 'Lohnsteuer', monthlyCents: -30000, kind: 'TAX' },
+      { label: 'Miete WG', monthlyCents: -45000, kind: 'COST' },
+    ]
+    const finance = { homes: [], cars: [], loans: [], loanOffers: [] }
+    render(<FinancePanel game={{ ...game, budget, finance, moneyCents: 0 } as unknown as Game} run={vi.fn()} />)
+    fireEvent.click(screen.getByText('Einkommen'))
+    expect(screen.getByText('Netto').nextSibling?.textContent).toMatch(/2.700/)
+    fireEvent.click(screen.getByText('Ausgaben'))
+    expect(screen.getByText('Miete WG')).toBeTruthy()
   })
 })
 
