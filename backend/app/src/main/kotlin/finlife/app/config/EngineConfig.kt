@@ -1,0 +1,87 @@
+package finlife.app.config
+
+import finlife.engine.Activities
+import finlife.engine.Budget
+import finlife.engine.GameContent
+import finlife.engine.LifeFactory
+import finlife.engine.PeopleFactory
+import finlife.engine.Relationships
+import finlife.engine.Schedule
+import finlife.engine.SideJobs
+import finlife.engine.year.AgingStep
+import finlife.engine.year.ClassmatesStep
+import finlife.engine.year.EventStep
+import finlife.engine.year.IncomeStep
+import finlife.engine.year.MortalityStep
+import finlife.engine.year.NewYearStep
+import finlife.engine.year.PeopleStep
+import finlife.engine.year.StressStep
+import finlife.engine.year.YearPipeline
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.core.io.ClassPathResource
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.module.kotlin.readValue
+
+private inline fun <reified T> JsonMapper.load(file: String): T = readValue(ClassPathResource(file).getContentAsString(Charsets.UTF_8))
+
+/** Wires the framework-free engine: content from the JSON files in /content, rules as plain objects. */
+@Configuration
+class EngineConfig {
+    @Bean
+    fun content(json: JsonMapper) =
+        GameContent(
+            stages = json.load("stages.json"),
+            activities = json.load("activities.json"),
+            socialActions = json.load("social-actions.json"),
+            sideJobs = json.load("side-jobs.json"),
+            events = json.load("events.json"),
+            names = json.load("names.json"),
+        )
+
+    @Bean
+    fun budget(content: GameContent) = Budget(content)
+
+    @Bean
+    fun schedule(content: GameContent) = Schedule(content)
+
+    @Bean
+    fun peopleFactory(content: GameContent) = PeopleFactory(content.names)
+
+    @Bean
+    fun lifeFactory(
+        people: PeopleFactory,
+        content: GameContent,
+    ) = LifeFactory(people, content.names)
+
+    @Bean
+    fun activities(content: GameContent) = Activities(content)
+
+    @Bean
+    fun relationships(content: GameContent) = Relationships(content)
+
+    @Bean
+    fun sideJobs(
+        content: GameContent,
+        schedule: Schedule,
+    ) = SideJobs(content, schedule)
+
+    @Bean
+    fun yearPipeline(
+        content: GameContent,
+        schedule: Schedule,
+        people: PeopleFactory,
+        budget: Budget,
+    ) = YearPipeline(
+        listOf(
+            IncomeStep(content, budget),
+            AgingStep(content),
+            PeopleStep(),
+            ClassmatesStep(content, people),
+            EventStep(content),
+            StressStep(content, schedule),
+            MortalityStep(),
+            NewYearStep(schedule),
+        ),
+    )
+}

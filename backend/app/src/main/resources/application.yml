@@ -1,0 +1,12 @@
+spring:
+  application.name: finlife
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/finlife}
+    username: ${DATABASE_USER:finlife}
+    password: ${DATABASE_PASSWORD:finlife}
+  mvc.problemdetails.enabled: true
+server.port: ${PORT:8080}
+---
+spring.config.activate.on-profile: desktop
+server.port: 8765
+finlife.desktop.data-dir: ${user.home}/.finlife/db

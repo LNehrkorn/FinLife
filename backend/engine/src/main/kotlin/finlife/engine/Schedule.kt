@@ -1,0 +1,14 @@
+package finlife.engine
+
+/** Weekly hours bound by school and jobs, and what that leaves for the year. */
+class Schedule(
+    private val content: GameContent,
+) {
+    fun occupiedHours(state: GameState) =
+        content.stagesAt(state.age).sumOf { it.weeklyHours } + state.sideJobs.sumOf { content.sideJob(it).weeklyHours }
+
+    /** About 40 hours, more when relaxed, less when stressed. */
+    fun capacity(state: GameState) = 40 + (50 - state.stats[Stat.STRESS]) / 5
+
+    fun timePerYear(state: GameState) = 12 - occupiedHours(state) / 8
+}

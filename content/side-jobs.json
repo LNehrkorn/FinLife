@@ -1,0 +1,6 @@
+[
+  { "id": "paper-route", "name": "Zeitung austragen", "description": "Jeden Morgen eine Runde durchs Viertel.", "minAge": 13, "weeklyHours": 5, "monthlyPay": 80, "yearlyEffects": { "STRESS": 3, "HEALTH": 1 } },
+  { "id": "flyers", "name": "Prospekte verteilen", "description": "Werbeprospekte in die Briefkästen stecken.", "minAge": 13, "weeklyHours": 4, "monthlyPay": 60, "yearlyEffects": { "STRESS": 2 } },
+  { "id": "supermarket", "name": "Regale einräumen", "description": "Minijob im Supermarkt um die Ecke.", "minAge": 15, "weeklyHours": 8, "monthlyPay": 400, "yearlyEffects": { "STRESS": 5 } },
+  { "id": "dog-walking", "name": "Hunde ausführen", "description": "Drei Hunde aus der Nachbarschaft, jeden Nachmittag.", "minAge": 12, "weeklyHours": 4, "monthlyPay": 70, "yearlyEffects": { "HEALTH": 1, "HAPPINESS": 1 } }
+]

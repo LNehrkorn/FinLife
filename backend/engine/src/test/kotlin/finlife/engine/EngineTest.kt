@@ -1,0 +1,93 @@
+package finlife.engine
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+class StatsTest {
+    @Test
+    fun `stats stay within 0 and 100`() {
+        val stats = life().stats.with(mapOf(Stat.HEALTH to 500, Stat.STRESS to -500))
+        assertEquals(100, stats[Stat.HEALTH])
+        assertEquals(0, stats[Stat.STRESS])
+    }
+}
+
+class MortalityTest {
+    @Test
+    fun `curve matches calibration points at average health`() {
+        assertEquals(0.001, Mortality.chance(40, 50), 0.0002)
+        assertEquals(0.01, Mortality.chance(65, 50), 0.002)
+        assertEquals(0.1, Mortality.chance(88, 50), 0.02)
+    }
+
+    @Test
+    fun `good health lowers and bad health raises the risk`() {
+        assertEquals(Mortality.chance(60, 50) * 0.6, Mortality.chance(60, 100), 1e-9)
+        assertEquals(Mortality.chance(60, 50) * 3, Mortality.chance(60, 10), 1e-9)
+    }
+}
+
+class LifeFactoryTest {
+    @Test
+    fun `same seed creates the same life`() = assertEquals(factory.create(7), factory.create(7))
+
+    @Test
+    fun `life starts at birth with parents`() {
+        val state = life()
+        assertEquals(0, state.age)
+        assertTrue(state.people.map { it.role }.containsAll(listOf(Role.MOTHER, Role.FATHER)))
+        assertEquals(1, state.feed.size)
+    }
+}
+
+class ActivitiesTest {
+    private val activities = Activities(testContent)
+
+    @Test
+    fun `activity costs time and repeats get weaker`() {
+        val once = activities.perform(life(age = 5, stress = 50), "walk")
+        val twice = activities.perform(once, "walk")
+        assertEquals(11, once.timeLeft)
+        assertEquals(45, once.stats[Stat.STRESS])
+        assertEquals(41, twice.stats[Stat.STRESS])
+    }
+
+    @Test
+    fun `odd job earns money`() = assertEquals(Money.euros(15), activities.perform(life(age = 10), "lawn").money)
+
+    @Test
+    fun `too young is refused`() {
+        assertFailsWith<RuleViolation> { activities.perform(life(age = 3), "walk") }
+    }
+
+    @Test
+    fun `no time left is refused`() {
+        assertFailsWith<RuleViolation> { activities.perform(life(age = 5).copy(timeLeft = 0), "walk") }
+    }
+}
+
+class RelationshipsTest {
+    @Test
+    fun `spending time raises the bond`() {
+        val state = Relationships(testContent).interact(life(), 1, "talk")
+        assertEquals(95, state.person(1).bond)
+        assertEquals("Zeit mit ${state.person(1).name.substringBefore(' ')}.", state.feed.last().text)
+    }
+}
+
+class SideJobsTest {
+    private val jobs = SideJobs(testContent, schedule)
+
+    @Test
+    fun `side job fits next to school`() = assertEquals(listOf("paper"), jobs.take(life(age = 13), "paper").sideJobs)
+
+    @Test
+    fun `weekly hours are capped by stress`() {
+        assertEquals(48, schedule.capacity(life(stress = 10)))
+        assertEquals(30, schedule.capacity(life(stress = 100)))
+        val busy = testContent.copy(sideJobs = listOf(SideJob("shift", "Schicht", "", 13, 50, 900)))
+        assertFailsWith<RuleViolation> { SideJobs(busy, Schedule(busy)).take(life(age = 13), "shift") }
+    }
+}

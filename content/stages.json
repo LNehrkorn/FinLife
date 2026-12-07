@@ -1,0 +1,12 @@
+[
+  { "fromAge": 0, "untilAge": 2, "label": "Baby" },
+  { "fromAge": 3, "untilAge": 5, "label": "Kita-Kind", "text": "Erster Tag in der Kita. Du hast nur ein bisschen geweint.", "weeklyHours": 15 },
+  { "fromAge": 6, "untilAge": 9, "label": "Grundschule", "text": "Erster Schultag! Die Schultüte war fast so groß wie du.", "weeklyHours": 22, "classmates": 4, "yearlyEffects": { "INTELLIGENCE": 2, "STRESS": 1 } },
+  { "fromAge": 10, "untilAge": 17, "label": "Weiterführende Schule", "text": "Neue Schule, neue Klasse, neue Gesichter.", "weeklyHours": 32, "classmates": 5, "yearlyEffects": { "INTELLIGENCE": 2, "STRESS": 2 } },
+  { "fromAge": 6, "untilAge": 11, "text": "Du bekommst jetzt Taschengeld: 10 € im Monat.", "pocketMoney": 10 },
+  { "fromAge": 12, "untilAge": 17, "text": "Mehr Taschengeld: 30 € im Monat.", "pocketMoney": 30 },
+  { "fromAge": 18, "label": "Schule abgeschlossen", "text": "Schule geschafft! Beruf, Ausbildung und Studium kommen in der nächsten Version." },
+  { "fromAge": 30, "yearlyEffects": { "HEALTH": -1 } },
+  { "fromAge": 35, "yearlyEffects": { "LOOKS": -1 } },
+  { "fromAge": 60, "yearlyEffects": { "HEALTH": -2 } }
+]

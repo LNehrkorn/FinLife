@@ -1,0 +1,56 @@
+import type { components } from './schema'
+
+export type Game = components['schemas']['GameView']
+export type Person = components['schemas']['Person']
+export type Option = components['schemas']['OptionView']
+export type Stat = 'HAPPINESS' | 'HEALTH' | 'INTELLIGENCE' | 'LOOKS' | 'STRESS'
+
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+const PLAYER_KEY = 'finlife.player'
+
+const request = async <T>(method: string, path: string, player?: string): Promise<T> => {
+  const response = await fetch(`/api${path}`, { method, headers: player ? { 'X-Player-Id': player } : {} })
+  const body = await response.json()
+  if (!response.ok) throw new ApiError(response.status, body.detail ?? 'Etwas ist schiefgelaufen.')
+  return body
+}
+
+/** One anonymous player per browser, created on first visit. */
+const player = async (): Promise<string> =>
+  localStorage.getItem(PLAYER_KEY) ??
+  (await request<{ id: string }>('POST', '/players').then(({ id }) => (localStorage.setItem(PLAYER_KEY, id), id)))
+
+const call = async (method: string, path: string) => request<Game>(method, path, await player())
+
+const isNotFound = (e: unknown) => e instanceof ApiError && e.status === 404
+
+/** Starts a life; a player unknown to the server (e.g. after a database reset) gets a fresh identity. */
+const start = () =>
+  call('POST', '/games').catch((e) => {
+    if (!isNotFound(e)) throw e
+    localStorage.removeItem(PLAYER_KEY)
+    return call('POST', '/games')
+  })
+
+export const api = {
+  current: () =>
+    call('GET', '/games/current').catch((e) => {
+      if (!isNotFound(e)) throw e
+      return start()
+    }),
+  start,
+  advance: (game: string) => call('POST', `/games/${game}/advance`),
+  perform: (game: string, activity: string) => call('POST', `/games/${game}/activities/${activity}`),
+  interact: (game: string, person: number, action: string) =>
+    call('POST', `/games/${game}/people/${person}/actions/${action}`),
+  takeSideJob: (game: string, job: string) => call('PUT', `/games/${game}/side-jobs/${job}`),
+  quitSideJob: (game: string, job: string) => call('DELETE', `/games/${game}/side-jobs/${job}`),
+}

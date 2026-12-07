@@ -1,0 +1,45 @@
+package finlife.engine
+
+val testContent =
+    GameContent(
+        stages =
+            listOf(
+                LifeStage(
+                    fromAge = 6,
+                    untilAge = 9,
+                    label = "Grundschule",
+                    text = "Erster Schultag!",
+                    weeklyHours = 20,
+                    classmates = 4,
+                ),
+                LifeStage(fromAge = 6, untilAge = 17, pocketMoney = 10, yearlyEffects = mapOf(Stat.INTELLIGENCE to 2)),
+                LifeStage(fromAge = 30, yearlyEffects = mapOf(Stat.HEALTH to -1)),
+            ),
+        activities =
+            listOf(
+                Activity(
+                    "walk",
+                    "Spazieren",
+                    "",
+                    ActivityKind.LEISURE,
+                    4,
+                    1,
+                    effects = mapOf(Stat.STRESS to -5),
+                    feedText = "Spaziert.",
+                ),
+                Activity("lawn", "Rasenmähen", "", ActivityKind.ODD_JOB, 10, 1, cost = -15, feedText = "Gemäht."),
+            ),
+        socialActions = listOf(SocialAction("talk", "Zeit verbringen", 0, 1, bond = 10, feedText = "Zeit mit {name}.")),
+        sideJobs = listOf(SideJob("paper", "Zeitung austragen", "", 13, 6, 80, mapOf(Stat.STRESS to 2))),
+        events = emptyList(),
+        names = NamePool(listOf("Mia"), listOf("Ben"), listOf("Berger")),
+    )
+
+val schedule = Schedule(testContent)
+val people = PeopleFactory(testContent.names)
+val factory = LifeFactory(people, testContent.names)
+
+fun life(
+    age: Int = 0,
+    stress: Int = 10,
+) = factory.create(42).let { it.copy(age = age, stats = it.stats.with(mapOf(Stat.STRESS to stress - 10))) }

@@ -1,0 +1,10 @@
+[
+  { "id": "walk", "name": "Spazieren gehen", "description": "Frische Luft, ein bisschen Bewegung, kostet nichts.", "kind": "LEISURE", "minAge": 4, "timeCost": 1, "effects": { "STRESS": -4, "HEALTH": 1, "HAPPINESS": 1 }, "feedText": "Ein langer Spaziergang hat gutgetan." },
+  { "id": "read", "name": "Lesen", "description": "Ein gutes Buch aus der Stadtbücherei.", "kind": "LEISURE", "minAge": 6, "timeCost": 1, "effects": { "INTELLIGENCE": 3, "STRESS": -1 }, "feedText": "Du hast ein Buch verschlungen." },
+  { "id": "meditate", "name": "Meditation", "description": "Zehn Minuten Ruhe auf der Matte.", "kind": "LEISURE", "minAge": 10, "timeCost": 1, "effects": { "STRESS": -6, "HAPPINESS": 1 }, "feedText": "Meditiert. Der Kopf ist klarer." },
+  { "id": "sport", "name": "Sport machen", "description": "Toben, kicken, schwimmen: Hauptsache Bewegung.", "kind": "LEISURE", "minAge": 4, "timeCost": 2, "effects": { "HEALTH": 3, "LOOKS": 1, "STRESS": -3 }, "feedText": "Ausgepowert und glücklich nach dem Sport." },
+  { "id": "lawn", "name": "Rasen mähen", "description": "Die Nachbarn zahlen 15 € für ihren Rasen.", "kind": "ODD_JOB", "minAge": 10, "timeCost": 1, "cost": -15, "effects": { "STRESS": 1 }, "feedText": "Rasen gemäht, 15 € verdient." },
+  { "id": "car-wash", "name": "Auto waschen", "description": "Das Auto der Nachbarn glänzt wieder, 10 € dafür.", "kind": "ODD_JOB", "minAge": 8, "timeCost": 1, "cost": -10, "effects": { "STRESS": 1 }, "feedText": "Auto gewaschen, 10 € verdient." },
+  { "id": "babysit", "name": "Babysitten", "description": "Ein Abend auf die Nachbarskinder aufpassen, 25 €.", "kind": "ODD_JOB", "minAge": 13, "timeCost": 1, "cost": -25, "effects": { "STRESS": 2 }, "feedText": "Babysitting überstanden, 25 € verdient." },
+  { "id": "tutoring", "name": "Nachhilfe geben", "description": "Jüngeren Schülern Mathe erklären, 40 €. Klappt besser, wenn du selbst gut bist.", "kind": "ODD_JOB", "minAge": 14, "timeCost": 2, "cost": -40, "effects": { "INTELLIGENCE": 1, "STRESS": 2 }, "feedText": "Nachhilfe gegeben, 40 € verdient." }
+]
