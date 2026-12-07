@@ -12,7 +12,7 @@ if exist "%REPO%\.git" (
     git -C "%REPO%" pull --ff-only || echo Aktualisieren hat nicht geklappt, starte den vorhandenen Stand.
 ) else (
     echo Lade das Spiel herunter nach %REPO% ...
-    git clone https://github.com/lnehrkorn/finlife.git "%REPO%" || goto :fail
+    git clone -b main https://github.com/lnehrkorn/finlife.git "%REPO%" || goto :fail
 )
 
 if not defined JAVA_HOME (
