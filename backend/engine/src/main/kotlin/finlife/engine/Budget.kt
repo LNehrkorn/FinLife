@@ -52,7 +52,7 @@ class Salary(
         return when {
             o?.track == Track.STUDY ->
                 listOf(BudgetLine("BAföG", Money.euros(content.studies.first { it.id == o.id }.monthlyGrant), LineKind.SUPPORT))
-            o == null && state.school == null && state.age >= 18 ->
+            o == null && state.school == null && state.age >= 18 && state.retiredAt == null ->
                 listOf(
                     BudgetLine("Bürgergeld", Money.euros(UNEMPLOYED_BENEFIT), LineKind.SUPPORT),
                 )

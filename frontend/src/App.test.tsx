@@ -7,6 +7,7 @@ import { DecisionPanel } from './panels/DecisionPanel'
 import { DoctorPanel } from './panels/DoctorPanel'
 import { FinancePanel } from './panels/FinancePanel'
 import { SportPanel } from './panels/SportPanel'
+import { PensionPanel } from './panels/PensionPanel'
 import { PeoplePanel } from './panels/PeoplePanel'
 
 const stats = { HAPPINESS: 70, HEALTH: 80, INTELLIGENCE: 50, LOOKS: 60, STRESS: 20 }
@@ -183,6 +184,30 @@ describe('DoctorPanel', () => {
     render(<DoctorPanel game={{ ...game, health } as unknown as Game} run={run} />)
     expect(screen.getByText(/45 € Eigenanteil/)).toBeTruthy()
     fireEvent.click(screen.getByText('Behandeln: Grippe'))
+    expect(run).toHaveBeenCalledOnce()
+  })
+})
+
+describe('PensionPanel', () => {
+  it('shows the pension gap and retires with deduction before 67', () => {
+    const run = vi.fn()
+    const pension = {
+      points: 30,
+      now: 1000,
+      expected: 1500,
+      regularAge: 67,
+      earliestAge: 63,
+      retiredAt: null,
+      retireBlocker: null,
+      products: [],
+    }
+    const budget = [
+      { label: 'Gehalt (brutto)', monthlyCents: 400000, kind: 'EARNED' },
+      { label: 'Lohnsteuer', monthlyCents: -150000, kind: 'TAX' },
+    ]
+    render(<PensionPanel game={{ ...game, age: 64, budget, pension } as unknown as Game} run={run} />)
+    expect(screen.getByText('Rentenlücke').nextSibling?.textContent).toMatch(/1.000/)
+    fireEvent.click(screen.getByText('In Rente gehen, Vorsorge als Monatsrente'))
     expect(run).toHaveBeenCalledOnce()
   })
 })

@@ -15,6 +15,8 @@ import finlife.engine.Finances
 import finlife.engine.GameState
 import finlife.engine.Investments
 import finlife.engine.LifeFactory
+import finlife.engine.Payout
+import finlife.engine.Pensions
 import finlife.engine.Relationships
 import finlife.engine.SideJobs
 import finlife.engine.Sports
@@ -49,6 +51,7 @@ class GameService(
     private val investments: Investments,
     private val sports: Sports,
     private val doctor: Doctor,
+    private val pensions: Pensions,
 ) {
     fun start(playerId: UUID): GameDto {
         if (!players.exists(playerId)) throw notFound("Spieler")
@@ -198,6 +201,25 @@ class GameService(
         gameId: UUID,
         plan: String,
     ) = update(playerId, gameId) { doctor.insure(it, plan) }
+
+    fun retire(
+        playerId: UUID,
+        gameId: UUID,
+        payout: Payout,
+    ) = update(playerId, gameId) { pensions.retire(it, payout) }
+
+    fun provide(
+        playerId: UUID,
+        gameId: UUID,
+        product: String,
+        monthly: Int,
+    ) = update(playerId, gameId) { pensions.provide(it, product, monthly) }
+
+    fun cancelProvision(
+        playerId: UUID,
+        gameId: UUID,
+        product: String,
+    ) = update(playerId, gameId) { pensions.cancel(it, product) }
 
     fun takeSideJob(
         playerId: UUID,

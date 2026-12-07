@@ -8,6 +8,7 @@ import finlife.engine.InsurancePlan
 import finlife.engine.LineKind
 import finlife.engine.Offer
 import finlife.engine.ProductKind
+import finlife.engine.ProvisionKind
 import finlife.engine.Role
 import finlife.engine.Season
 import finlife.engine.SportKind
@@ -223,6 +224,29 @@ data class HealthDto(
     val checkUpBlocker: String?,
 )
 
+data class ProvisionDto(
+    val id: String,
+    val name: String,
+    val description: String,
+    val kind: ProvisionKind,
+    val monthly: Int,
+    val valueCents: Long,
+    val payout: Int,
+)
+
+/** Statutory pension so far and as expected, retiring, and private contracts. */
+data class PensionDto(
+    val points: Double,
+    /** Gross pension if you retired now, with deduction. */
+    val now: Int,
+    val expected: Int,
+    val regularAge: Int,
+    val earliestAge: Int,
+    val retiredAt: Int?,
+    val retireBlocker: String?,
+    val products: List<ProvisionDto>,
+)
+
 /** Everything the main screen shows, with the server deciding what is possible. */
 data class GameDto(
     val id: UUID,
@@ -249,6 +273,7 @@ data class GameDto(
     val finance: FinanceDto,
     val sport: SportsDto,
     val health: HealthDto,
+    val pension: PensionDto,
     val activities: List<OptionDto>,
     val sideJobs: List<SideJobDto>,
 )

@@ -4,6 +4,7 @@ import { Tabs } from '../components/Tabs'
 import { eur } from '../format'
 import { InsurancePanel } from './DoctorPanel'
 import { InvestPanel } from './InvestPanel'
+import { ProvisionPanel } from './PensionPanel'
 import type { PanelProps } from './types'
 
 type Line = Game['budget'][number]
@@ -175,6 +176,7 @@ export const FinancePanel = ({ game, run }: PanelProps) => {
         { label: 'Kredite', content: <Loans game={game} run={run} /> },
         { label: 'Versicherung', content: <InsurancePanel game={game} run={run} /> },
         { label: 'Investieren', content: <InvestPanel game={game} run={run} /> },
+        { label: 'Vorsorge', content: <ProvisionPanel game={game} run={run} /> },
       ]}
     />
   )

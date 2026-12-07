@@ -15,6 +15,9 @@ import finlife.engine.Investments
 import finlife.engine.LifeFactory
 import finlife.engine.LoanRates
 import finlife.engine.MarketRules
+import finlife.engine.PensionPay
+import finlife.engine.PensionRules
+import finlife.engine.Pensions
 import finlife.engine.PeopleFactory
 import finlife.engine.PocketMoney
 import finlife.engine.Relationships
@@ -36,6 +39,7 @@ import finlife.engine.year.LoanStep
 import finlife.engine.year.MarketStep
 import finlife.engine.year.MortalityStep
 import finlife.engine.year.NewYearStep
+import finlife.engine.year.PensionStep
 import finlife.engine.year.PeopleStep
 import finlife.engine.year.QuietYearStep
 import finlife.engine.year.SchoolStep
@@ -99,6 +103,13 @@ class EngineConfig {
     ) = Investments(market, taxes)
 
     @Bean
+    fun pensions(
+        json: JsonMapper,
+        careers: Careers,
+        taxes: TaxRules,
+    ) = Pensions(json.load<PensionRules>("pension.json"), careers, taxes)
+
+    @Bean
     fun budget(
         content: GameContent,
         careers: Careers,
@@ -106,6 +117,7 @@ class EngineConfig {
         finance: FinanceRules,
         market: MarketRules,
         doctor: Doctor,
+        pensions: Pensions,
     ) = Budget(
         listOf(
             PocketMoney(content),
@@ -117,6 +129,7 @@ class EngineConfig {
             SavingsPlans(market),
             SportPay(taxes),
             InsuranceCost(doctor),
+            PensionPay(pensions, taxes),
         ),
     )
 
@@ -174,12 +187,14 @@ class EngineConfig {
         investments: Investments,
         sports: Sports,
         doctor: Doctor,
+        pensions: Pensions,
     ) = YearPipeline(
         listOf(
             IncomeStep(content, budget),
             TaxReportStep(careers, taxes),
             LoanStep(),
             MarketStep(investments),
+            PensionStep(pensions, investments),
             AgingStep(content),
             PeopleStep(),
             SchoolStep(content, people),

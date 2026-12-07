@@ -112,6 +112,9 @@ data class GameState(
     /** Illnesses waiting for treatment. */
     val illnesses: List<String> = emptyList(),
     val insurance: String = "basic",
+    val pensionPoints: Double = 0.0,
+    val retiredAt: Int? = null,
+    val provisions: Map<String, Provision> = emptyMap(),
 ) {
     fun log(
         text: String,

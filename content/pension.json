@@ -1,0 +1,20 @@
+{
+  "averageIncome": 45000,
+  "pointValue": 40,
+  "age": 67,
+  "earliest": 63,
+  "deduction": 0.036,
+  "payoutYears": 20,
+  "products": [
+    {
+      "id": "sicherplus", "name": "SicherPlus Privatrente", "kind": "INSURANCE",
+      "description": "Vom netten Berater empfohlen: garantierter Mini-Zins, dafür schlucken Abschluss- und Verwaltungskosten 12 % jeder Zahlung. Kündigen kostet 30 %.",
+      "costShare": 0.12, "rate": 0.01, "surrender": 0.7
+    },
+    {
+      "id": "vorsorgedepot", "name": "Altersvorsorgedepot", "kind": "DEPOT",
+      "description": "Staatlich gefördert und günstig: investiert in den Globus Welt, 20 % Zulage auf bis zu 1.800 € im Jahr, wenn du mindestens 120 € im Jahr einzahlst. Bis zur Rente gesperrt, versteuert bei Auszahlung.",
+      "bonusRate": 0.2, "bonusCap": 1800, "minYearly": 120, "fund": "world"
+    }
+  ]
+}

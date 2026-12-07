@@ -36,6 +36,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/provisions/{product}/{monthly}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['provide']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/invest/{product}/plan/{monthly}': {
     parameters: {
       query?: never
@@ -174,6 +190,22 @@ export interface paths {
     get?: never
     put?: never
     post: operations['answerOffer']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/retire/{payout}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['retire']
     delete?: never
     options?: never
     head?: never
@@ -351,6 +383,22 @@ export interface paths {
     put?: never
     post?: never
     delete: operations['quitSport']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/provisions/{product}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete: operations['cancelProvision']
     options?: never
     head?: never
     patch?: never
@@ -553,6 +601,7 @@ export interface components {
       finance: components['schemas']['FinanceDto']
       sport: components['schemas']['SportsDto']
       health: components['schemas']['HealthDto']
+      pension: components['schemas']['PensionDto']
       activities: components['schemas']['OptionDto'][]
       sideJobs: components['schemas']['SideJobDto'][]
     }
@@ -661,6 +710,22 @@ export interface components {
       requires?: string | null
       blocker?: string | null
     }
+    PensionDto: {
+      /** Format: double */
+      points: number
+      /** Format: int32 */
+      now: number
+      /** Format: int32 */
+      expected: number
+      /** Format: int32 */
+      regularAge: number
+      /** Format: int32 */
+      earliestAge: number
+      /** Format: int32 */
+      retiredAt?: number | null
+      retireBlocker?: string | null
+      products: components['schemas']['ProvisionDto'][]
+    }
     PersonDto: {
       /** Format: int32 */
       id: number
@@ -692,6 +757,19 @@ export interface components {
       /** Format: int32 */
       monthlyPlan: number
       blocker?: string | null
+    }
+    ProvisionDto: {
+      id: string
+      name: string
+      description: string
+      /** @enum {string} */
+      kind: 'INSURANCE' | 'DEPOT'
+      /** Format: int32 */
+      monthly: number
+      /** Format: int64 */
+      valueCents: number
+      /** Format: int32 */
+      payout: number
     }
     SchoolDto: {
       name: string
@@ -812,6 +890,32 @@ export interface operations {
       path: {
         game: string
         job: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  provide: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        product: string
+        monthly: number
       }
       cookie?: never
     }
@@ -1032,6 +1136,31 @@ export interface operations {
         game: string
         index: number
         answer: 'ACCEPT' | 'REJECT' | 'NEGOTIATE'
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  retire: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        payout: 'PLAN' | 'LUMP_SUM'
       }
       cookie?: never
     }
@@ -1305,6 +1434,31 @@ export interface operations {
       }
       path: {
         game: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  cancelProvision: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        product: string
       }
       cookie?: never
     }

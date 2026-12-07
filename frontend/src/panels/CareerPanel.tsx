@@ -3,6 +3,7 @@ import { api, type Game } from '../api/client'
 import { Choice } from '../components/Modal'
 import { Tabs } from '../components/Tabs'
 import { eur, grade, optionHint } from '../format'
+import { PensionPanel } from './PensionPanel'
 import { Row } from './PeoplePanel'
 import type { PanelProps } from './types'
 
@@ -227,6 +228,7 @@ export const CareerPanel = ({ game, run }: PanelProps) => (
           ]),
       { label: 'Nebenjobs', content: <Jobs game={game} run={run} /> },
       ...(game.degrees.length ? [{ label: 'Abschlüsse', content: <Degrees game={game} /> }] : []),
+      ...(game.age >= 18 ? [{ label: 'Rente', content: <PensionPanel game={game} run={run} /> }] : []),
     ]}
   />
 )

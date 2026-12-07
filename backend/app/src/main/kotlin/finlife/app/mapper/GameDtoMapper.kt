@@ -10,7 +10,9 @@ import finlife.app.dto.HealthDto
 import finlife.app.dto.IllnessDto
 import finlife.app.dto.OptionDto
 import finlife.app.dto.PathDto
+import finlife.app.dto.PensionDto
 import finlife.app.dto.PersonDto
+import finlife.app.dto.ProvisionDto
 import finlife.app.dto.SchoolDto
 import finlife.app.dto.SideJobDto
 import finlife.app.dto.SportChoiceDto
@@ -23,6 +25,7 @@ import finlife.engine.Doctor
 import finlife.engine.GameContent
 import finlife.engine.GameState
 import finlife.engine.Path
+import finlife.engine.Pensions
 import finlife.engine.Person
 import finlife.engine.Profession
 import finlife.engine.Schedule
@@ -45,6 +48,7 @@ class GameDtoMapper(
     private val financeMapper: FinanceDtoMapper,
     private val sports: Sports,
     private val doctor: Doctor,
+    private val pensions: Pensions,
 ) {
     fun toDto(
         id: UUID,
@@ -83,6 +87,20 @@ class GameDtoMapper(
                 },
             finance = financeMapper.toDto(s),
             sport = sport(s),
+            pension =
+                PensionDto(
+                    s.pensionPoints,
+                    pensions.pension(s.pensionPoints, s.retiredAt ?: s.age),
+                    pensions.expected(s),
+                    pensions.rules.age,
+                    pensions.rules.earliest,
+                    s.retiredAt,
+                    pensions.retireBlocker(s),
+                    pensions.rules.products.map {
+                        val p = s.provisions[it.id]
+                        ProvisionDto(it.id, it.name, it.description, it.kind, p?.monthly ?: 0, p?.valueCents ?: 0, p?.payout ?: 0)
+                    },
+                ),
             health =
                 HealthDto(
                     s.insurance,

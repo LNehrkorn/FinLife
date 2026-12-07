@@ -74,6 +74,10 @@ export const api = {
   checkUp: (game: string) => call('POST', `/games/${game}/doctor/check-up`),
   treat: (game: string, illness: string) => call('POST', `/games/${game}/doctor/treat/${illness}`),
   insure: (game: string, plan: string) => call('PUT', `/games/${game}/insurance/${plan}`),
+  retire: (game: string, payout: 'PLAN' | 'LUMP_SUM') => call('POST', `/games/${game}/retire/${payout}`),
+  provide: (game: string, product: string, monthly: number) =>
+    call('PUT', `/games/${game}/provisions/${product}/${monthly}`),
+  cancelProvision: (game: string, product: string) => call('DELETE', `/games/${game}/provisions/${product}`),
   takeSideJob: (game: string, job: string) => call('PUT', `/games/${game}/side-jobs/${job}`),
   quitSideJob: (game: string, job: string) => call('DELETE', `/games/${game}/side-jobs/${job}`),
 }
