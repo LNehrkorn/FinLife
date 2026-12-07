@@ -9,10 +9,13 @@ fun GameState.blocker(action: Action) =
     when {
         !alive -> "Dieses Leben ist vorbei."
         age < action.minAge -> "Ab ${action.minAge} Jahren möglich."
+        usesLeft(action) == 0 -> "Für dieses Jahr ist Schluss, nächstes Jahr wieder."
         timeLeft < action.timeCost -> "Keine Zeit mehr in diesem Jahr."
         money < Money.euros(action.cost) -> "Nicht genug Geld."
         else -> null
     }
+
+fun GameState.usesLeft(action: Action) = action.maxPerYear?.let { it - (uses[action.id] ?: 0) }
 
 /** Pays for the action and returns the effect factor, which shrinks with each repeat in the same year. */
 private fun GameState.spend(action: Action): Pair<GameState, Double> {

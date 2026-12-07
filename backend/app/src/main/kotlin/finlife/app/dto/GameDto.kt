@@ -18,6 +18,7 @@ data class OptionDto(
     val timeCost: Int,
     val cost: Int,
     val blocker: String?,
+    val usesLeft: Int?,
 )
 
 data class SideJobDto(

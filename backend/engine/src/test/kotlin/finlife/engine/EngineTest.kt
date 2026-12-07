@@ -58,6 +58,13 @@ class ActivitiesTest {
     fun `odd job earns money`() = assertEquals(Money.euros(15), activities.perform(life(age = 10), "lawn").money)
 
     @Test
+    fun `odd jobs are limited per year`() {
+        val twice = activities.perform(activities.perform(life(age = 10), "lawn"), "lawn")
+        assertEquals(0, twice.usesLeft(testContent.activity("lawn")))
+        assertFailsWith<RuleViolation> { activities.perform(twice, "lawn") }
+    }
+
+    @Test
     fun `too young is refused`() {
         assertFailsWith<RuleViolation> { activities.perform(life(age = 3), "walk") }
     }

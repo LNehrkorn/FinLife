@@ -15,8 +15,10 @@ export const STATS: { key: Stat; label: string; icon: ArtName; color: string }[]
 
 const price = (cost: number) => (cost < 0 ? `+${eur(-cost * 100)}` : cost > 0 ? eur(cost * 100) : 'kostenlos')
 
+const left = (n?: number | null) => (n == null ? null : `noch ${n}× dieses Jahr`)
+
 export const optionHint = (o: Option) =>
-  o.blocker ?? [o.description, `${price(o.cost)} · ${o.timeCost} Zeit`].filter(Boolean).join(' · ')
+  o.blocker ?? [o.description, `${price(o.cost)} · ${o.timeCost} Zeit`, left(o.usesLeft)].filter(Boolean).join(' · ')
 
 /** "Gesundheit +2, Stress −3" between two versions of the game. */
 export const statChanges = (before: Game, after: Game) =>

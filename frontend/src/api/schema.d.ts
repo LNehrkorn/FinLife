@@ -174,6 +174,8 @@ export interface components {
       /** Format: int32 */
       cost: number
       blocker?: string | null
+      /** Format: int32 */
+      usesLeft?: number | null
     }
     Person: {
       /** Format: int32 */

@@ -10,6 +10,7 @@ import finlife.engine.GameState
 import finlife.engine.Schedule
 import finlife.engine.SideJobs
 import finlife.engine.blocker
+import finlife.engine.usesLeft
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -46,8 +47,23 @@ class GameDtoMapper(
         weeklyCapacity = schedule.capacity(s),
         feed = s.feed,
         people = s.people,
-        activities = content.activities.map { OptionDto(it.id, it.name, it.description, it.kind, it.timeCost, it.cost, s.blocker(it)) },
-        socialActions = content.socialActions.map { OptionDto(it.id, it.name, null, null, it.timeCost, it.cost, s.blocker(it)) },
+        activities =
+            content.activities.map {
+                OptionDto(it.id, it.name, it.description, it.kind, it.timeCost, it.cost, s.blocker(it), s.usesLeft(it))
+            },
+        socialActions =
+            content.socialActions.map {
+                OptionDto(
+                    it.id,
+                    it.name,
+                    null,
+                    null,
+                    it.timeCost,
+                    it.cost,
+                    s.blocker(it),
+                    s.usesLeft(it),
+                )
+            },
         sideJobs =
             content.sideJobs.map {
                 val active = it.id in s.sideJobs

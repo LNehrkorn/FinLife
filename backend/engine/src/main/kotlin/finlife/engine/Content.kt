@@ -10,6 +10,9 @@ sealed interface Action : Identified {
     val minAge: Int
     val timeCost: Int
     val cost: Int
+
+    /** How often per year, null for no limit. */
+    val maxPerYear: Int? get() = null
 }
 
 enum class ActivityKind { LEISURE, ODD_JOB }
@@ -24,6 +27,7 @@ data class Activity(
     override val cost: Int = 0,
     val effects: Effects = emptyMap(),
     val feedText: String,
+    override val maxPerYear: Int? = null,
 ) : Action
 
 data class SocialAction(
