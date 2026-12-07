@@ -1,7 +1,7 @@
 package finlife.engine
 
-/** Earned counts for banks, support does not; taxes and costs are negative. */
-enum class LineKind { EARNED, SUPPORT, TAX, COST }
+/** Earned counts for banks, support does not; taxes, costs and savings are negative. */
+enum class LineKind { EARNED, SUPPORT, TAX, COST, SAVING }
 
 /** One monthly line; negative for costs. */
 data class BudgetLine(

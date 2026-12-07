@@ -101,6 +101,13 @@ data class GameState(
     val home: String? = null,
     val car: String? = null,
     val loans: List<Loan> = emptyList(),
+    /** Null until the first market year; then prices since birth. */
+    val market: Market? = null,
+    val holdings: Map<String, Holding> = emptyMap(),
+    /** Monthly savings plan in euros per product. */
+    val plans: Map<String, Int> = emptyMap(),
+    /** Part of this year's tax-free allowance on capital gains already used, in euros. */
+    val allowanceUsed: Int = 0,
 ) {
     fun log(
         text: String,

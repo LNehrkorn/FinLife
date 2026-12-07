@@ -2,6 +2,7 @@ import { api, type Game } from '../api/client'
 import { Choice } from '../components/Modal'
 import { Tabs } from '../components/Tabs'
 import { eur } from '../format'
+import { InvestPanel } from './InvestPanel'
 import type { PanelProps } from './types'
 
 type Line = Game['budget'][number]
@@ -47,6 +48,10 @@ const Overview = ({ game }: { game: Game }) => {
         <tr>
           <td>Wohnen</td>
           <td>{home?.name ?? 'bei den Eltern'}</td>
+        </tr>
+        <tr>
+          <td>Depot</td>
+          <td>{eur(game.finance.depot.valueCents)}</td>
         </tr>
         <tr>
           <td>Schulden</td>
@@ -146,8 +151,8 @@ const Loans = ({ game, run }: PanelProps) => (
 )
 
 export const FinancePanel = ({ game, run }: PanelProps) => {
-  const income = game.budget.filter((l) => l.kind !== 'COST')
-  const costs = game.budget.filter((l) => l.kind === 'COST')
+  const income = game.budget.filter((l) => l.kind !== 'COST' && l.kind !== 'SAVING')
+  const costs = game.budget.filter((l) => l.kind === 'COST' || l.kind === 'SAVING')
   return (
     <Tabs
       tabs={[
@@ -167,6 +172,7 @@ export const FinancePanel = ({ game, run }: PanelProps) => {
         { label: 'Wohnen', content: <Homes game={game} run={run} /> },
         { label: 'Auto', content: <Cars game={game} run={run} /> },
         { label: 'Kredite', content: <Loans game={game} run={run} /> },
+        { label: 'Investieren', content: <InvestPanel game={game} run={run} /> },
       ]}
     />
   )

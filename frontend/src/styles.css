@@ -534,3 +534,61 @@ button:focus-visible {
   text-align: center;
   padding: 40px;
 }
+.prod {
+  display: grid;
+  grid-template-columns: 1fr 90px;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 10px 14px;
+  margin-top: 8px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+}
+.prod small {
+  display: block;
+  color: var(--mute);
+  font-size: 13px;
+}
+.spark {
+  width: 90px;
+  height: 32px;
+}
+.trade {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.trade button {
+  border: 0;
+  border-radius: 99px;
+  padding: 6px 12px;
+  min-height: 36px;
+  background: var(--line);
+  font-weight: 800;
+  font-size: 13px;
+}
+.trade button:hover:not(:disabled) {
+  background: var(--hl);
+  color: #fff;
+}
+.trade button:disabled {
+  opacity: 0.45;
+}
+.amount {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 700;
+}
+.amount input {
+  width: 100px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  font: inherit;
+  background: none;
+  color: inherit;
+}

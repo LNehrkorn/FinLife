@@ -74,19 +74,52 @@ describe('careerLabel', () => {
   })
 })
 
+const depot = {
+  regime: 'Normal',
+  valueCents: 0,
+  investedCents: 0,
+  products: [
+    {
+      id: 'world',
+      name: 'Globus Welt',
+      description: 'Breit gestreut.',
+      kind: 'FUND',
+      dividend: 0,
+      history: [6000, 6500],
+      valueCents: 0,
+      investedCents: 0,
+      monthlyPlan: 0,
+      blocker: null,
+    },
+  ],
+}
+
 describe('FinancePanel', () => {
   it('splits the budget into income and costs', () => {
     const budget = [
       { label: 'Gehalt (brutto)', monthlyCents: 300000, kind: 'EARNED' },
       { label: 'Lohnsteuer', monthlyCents: -30000, kind: 'TAX' },
       { label: 'Miete WG', monthlyCents: -45000, kind: 'COST' },
+      { label: 'Sparplan Welt', monthlyCents: -10000, kind: 'SAVING' },
     ]
-    const finance = { homes: [], cars: [], loans: [], loanOffers: [] }
+    const finance = { homes: [], cars: [], loans: [], loanOffers: [], depot }
     render(<FinancePanel game={{ ...game, budget, finance, moneyCents: 0 } as unknown as Game} run={vi.fn()} />)
     fireEvent.click(screen.getByText('Einkommen'))
     expect(screen.getByText('Netto').nextSibling?.textContent).toMatch(/2.700/)
     fireEvent.click(screen.getByText('Ausgaben'))
     expect(screen.getByText('Miete WG')).toBeTruthy()
+    expect(screen.getByText('Sparplan Welt')).toBeTruthy()
+  })
+
+  it('buys the chosen amount of a fund', () => {
+    const run = vi.fn()
+    const finance = { homes: [], cars: [], loans: [], loanOffers: [], depot }
+    render(<FinancePanel game={{ ...game, budget: [], finance, moneyCents: 0 } as unknown as Game} run={run} />)
+    fireEvent.click(screen.getByText('Investieren'))
+    fireEvent.click(screen.getByText('Fonds'))
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '250' } })
+    fireEvent.click(screen.getByText('Kaufen'))
+    expect(run).toHaveBeenCalledOnce()
   })
 })
 

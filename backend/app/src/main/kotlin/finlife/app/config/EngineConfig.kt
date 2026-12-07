@@ -9,12 +9,15 @@ import finlife.engine.FinanceRules
 import finlife.engine.Finances
 import finlife.engine.GameContent
 import finlife.engine.Housing
+import finlife.engine.Investments
 import finlife.engine.LifeFactory
 import finlife.engine.LoanRates
+import finlife.engine.MarketRules
 import finlife.engine.PeopleFactory
 import finlife.engine.PocketMoney
 import finlife.engine.Relationships
 import finlife.engine.Salary
+import finlife.engine.SavingsPlans
 import finlife.engine.Schedule
 import finlife.engine.SideJobPay
 import finlife.engine.SideJobs
@@ -25,6 +28,7 @@ import finlife.engine.year.ChoiceStep
 import finlife.engine.year.EventStep
 import finlife.engine.year.IncomeStep
 import finlife.engine.year.LoanStep
+import finlife.engine.year.MarketStep
 import finlife.engine.year.MortalityStep
 import finlife.engine.year.NewYearStep
 import finlife.engine.year.PeopleStep
@@ -77,11 +81,21 @@ class EngineConfig {
     fun financeRules(json: JsonMapper): FinanceRules = json.load("finance.json")
 
     @Bean
+    fun marketRules(json: JsonMapper): MarketRules = json.load("markets.json")
+
+    @Bean
+    fun investments(
+        market: MarketRules,
+        taxes: TaxRules,
+    ) = Investments(market, taxes)
+
+    @Bean
     fun budget(
         content: GameContent,
         careers: Careers,
         taxes: TaxRules,
         finance: FinanceRules,
+        market: MarketRules,
     ) = Budget(
         listOf(
             PocketMoney(content),
@@ -90,6 +104,7 @@ class EngineConfig {
             Housing(content, finance),
             CarCosts(content),
             LoanRates(),
+            SavingsPlans(market),
         ),
     )
 
@@ -138,11 +153,13 @@ class EngineConfig {
         budget: Budget,
         careers: Careers,
         taxes: TaxRules,
+        investments: Investments,
     ) = YearPipeline(
         listOf(
             IncomeStep(content, budget),
             TaxReportStep(careers, taxes),
             LoanStep(),
+            MarketStep(investments),
             AgingStep(content),
             PeopleStep(),
             SchoolStep(content, people),

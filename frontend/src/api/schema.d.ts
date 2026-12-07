@@ -20,6 +20,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/invest/{product}/plan/{monthly}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['plan']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/home/{home}': {
     parameters: {
       query?: never
@@ -142,6 +158,38 @@ export interface paths {
     get?: never
     put?: never
     post: operations['borrow']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/invest/{product}/sell/{euros}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['sell']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/invest/{product}/buy/{euros}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['buy']
     delete?: never
     options?: never
     head?: never
@@ -289,7 +337,7 @@ export interface components {
       /** Format: int64 */
       monthlyCents: number
       /** @enum {string} */
-      kind: 'EARNED' | 'SUPPORT' | 'TAX' | 'COST'
+      kind: 'EARNED' | 'SUPPORT' | 'TAX' | 'COST' | 'SAVING'
     }
     CarDto: {
       id: string
@@ -330,6 +378,14 @@ export interface components {
       /** Format: int32 */
       age: number
     }
+    DepotDto: {
+      regime: string
+      /** Format: int64 */
+      valueCents: number
+      /** Format: int64 */
+      investedCents: number
+      products: components['schemas']['ProductDto'][]
+    }
     FeedEntry: {
       /** Format: int32 */
       age: number
@@ -342,6 +398,7 @@ export interface components {
       cars: components['schemas']['CarDto'][]
       loans: components['schemas']['LoanDto'][]
       loanOffers: components['schemas']['LoanOfferDto'][]
+      depot: components['schemas']['DepotDto']
     }
     GameDto: {
       /** Format: uuid */
@@ -465,6 +522,23 @@ export interface components {
       look: number
       actions: components['schemas']['OptionDto'][]
     }
+    ProductDto: {
+      id: string
+      name: string
+      description: string
+      /** @enum {string} */
+      kind: 'FUND' | 'STOCK' | 'BOND' | 'CASH'
+      /** Format: double */
+      dividend: number
+      history: number[]
+      /** Format: int64 */
+      valueCents: number
+      /** Format: int64 */
+      investedCents: number
+      /** Format: int32 */
+      monthlyPlan: number
+      blocker?: string | null
+    }
     SchoolDto: {
       name: string
       grades: number[]
@@ -532,6 +606,32 @@ export interface operations {
       path: {
         game: string
         job: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  plan: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        product: string
+        monthly: number
       }
       cookie?: never
     }
@@ -726,6 +826,58 @@ export interface operations {
       path: {
         game: string
         offer: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  sell: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        product: string
+        euros: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  buy: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        product: string
+        euros: number
       }
       cookie?: never
     }

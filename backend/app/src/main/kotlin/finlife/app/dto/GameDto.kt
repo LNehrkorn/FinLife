@@ -5,6 +5,7 @@ import finlife.engine.Degree
 import finlife.engine.FeedEntry
 import finlife.engine.HomeKind
 import finlife.engine.LineKind
+import finlife.engine.ProductKind
 import finlife.engine.Role
 import finlife.engine.Stat
 import finlife.engine.Track
@@ -134,11 +135,33 @@ data class LoanOfferDto(
     val blocker: String?,
 )
 
+/** A security with its yearly price history and what you hold of it. */
+data class ProductDto(
+    val id: String,
+    val name: String,
+    val description: String,
+    val kind: ProductKind,
+    val dividend: Double,
+    val history: List<Long>,
+    val valueCents: Long,
+    val investedCents: Long,
+    val monthlyPlan: Int,
+    val blocker: String?,
+)
+
+data class DepotDto(
+    val regime: String,
+    val valueCents: Long,
+    val investedCents: Long,
+    val products: List<ProductDto>,
+)
+
 data class FinanceDto(
     val homes: List<HomeDto>,
     val cars: List<CarDto>,
     val loans: List<LoanDto>,
     val loanOffers: List<LoanOfferDto>,
+    val depot: DepotDto,
 )
 
 data class BudgetLineDto(

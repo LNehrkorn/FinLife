@@ -62,6 +62,11 @@ export const api = {
   sellCar: (game: string) => call('DELETE', `/games/${game}/car`),
   borrow: (game: string, offer: string) => call('POST', `/games/${game}/loans/${offer}`),
   repay: (game: string, index: number) => call('DELETE', `/games/${game}/loans/${index}`),
+  buy: (game: string, product: string, euros: number) => call('POST', `/games/${game}/invest/${product}/buy/${euros}`),
+  sell: (game: string, product: string, euros: number) =>
+    call('POST', `/games/${game}/invest/${product}/sell/${euros}`),
+  plan: (game: string, product: string, monthly: number) =>
+    call('PUT', `/games/${game}/invest/${product}/plan/${monthly}`),
   takeSideJob: (game: string, job: string) => call('PUT', `/games/${game}/side-jobs/${job}`),
   quitSideJob: (game: string, job: string) => call('DELETE', `/games/${game}/side-jobs/${job}`),
 }

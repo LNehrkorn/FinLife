@@ -236,7 +236,7 @@ class NewYearStep(
     override fun apply(
         state: GameState,
         random: Random,
-    ) = state.copy(timeLeft = schedule.timePerYear(state), uses = emptyMap(), effort = 0)
+    ) = state.copy(timeLeft = schedule.timePerYear(state), uses = emptyMap(), effort = 0, allowanceUsed = 0)
 }
 
 /** Up to two situations a year that wait for the player's answer. */

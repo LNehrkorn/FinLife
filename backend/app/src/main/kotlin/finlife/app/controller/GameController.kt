@@ -117,6 +117,30 @@ class GameController(
         @PathVariable index: Int,
     ) = games.repay(player, game, index)
 
+    @PostMapping("/{game}/invest/{product}/buy/{euros}")
+    fun buy(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable product: String,
+        @PathVariable euros: Int,
+    ) = games.buy(player, game, product, euros)
+
+    @PostMapping("/{game}/invest/{product}/sell/{euros}")
+    fun sell(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable product: String,
+        @PathVariable euros: Int,
+    ) = games.sell(player, game, product, euros)
+
+    @PutMapping("/{game}/invest/{product}/plan/{monthly}")
+    fun plan(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable product: String,
+        @PathVariable monthly: Int,
+    ) = games.plan(player, game, product, monthly)
+
     @PutMapping("/{game}/side-jobs/{job}")
     fun takeSideJob(
         @RequestHeader(PLAYER) player: UUID,
