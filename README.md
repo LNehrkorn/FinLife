@@ -5,10 +5,9 @@ siehst, was sie mit Glücklichkeit, Gesundheit, Intelligenz, Aussehen und Stress
 
 ## Spielen (Windows)
 
-`start-finlife.bat` auf den Desktop kopieren und doppelklicken. Das Skript holt beim ersten Start das Repo nach
-`%USERPROFILE%\FinLife`, danach bei jedem Start den neuesten Stand von `main`, baut das Spiel und öffnet
-<http://localhost:8765>. Voraussetzung: Git und Java ab 17 (Java 21 und Node lädt der Build selbst). Die Datenbank läuft
-eingebettet mit, Spielstände liegen in `%USERPROFILE%\.finlife\db`.
+Doppelklick auf `start-finlife.bat` im Repo-Ordner. Das Skript baut das Spiel aus diesem Ordner, startet es und öffnet
+<http://localhost:8765>. Für den Desktop eine Verknüpfung zur Datei anlegen. Voraussetzung: Java ab 17 (Java 21 und Node
+lädt der Build selbst). Die Datenbank läuft eingebettet mit, Spielstände liegen in `%USERPROFILE%\.finlife\db`.
 
 Auf anderen Systemen: `cd backend && ./gradlew desktop`.
 

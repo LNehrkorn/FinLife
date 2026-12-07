@@ -1,19 +1,10 @@
 @echo off
 setlocal
-rem SickLIfe lokal spielen: holt den neuesten Stand, startet das Spiel und oeffnet den Browser.
-rem Einmal auf den Desktop kopieren, danach einfach doppelklicken. Braucht Git und Java (ab 17).
+rem SickLIfe lokal starten: baut das Spiel aus diesem Ordner, startet es und oeffnet den Browser.
+rem Braucht Java ab 17 (Java 21 und Node laedt der Build selbst).
 
-set "REPO=%USERPROFILE%\FinLife"
 set "URL=http://localhost:8765"
 title SickLIfe
-
-if exist "%REPO%\.git" (
-    echo Hole den neuesten Stand ...
-    git -C "%REPO%" pull --ff-only || echo Aktualisieren hat nicht geklappt, starte den vorhandenen Stand.
-) else (
-    echo Lade das Spiel herunter nach %REPO% ...
-    git clone -b main https://github.com/lnehrkorn/finlife.git "%REPO%" || goto :fail
-)
 
 if not defined JAVA_HOME (
     where java >nul 2>nul || for /d %%J in ("%USERPROFILE%\.jdks\*") do set "JAVA_HOME=%%J"
@@ -21,7 +12,7 @@ if not defined JAVA_HOME (
 
 echo Starte SickLIfe. Der erste Start dauert ein paar Minuten. Dieses Fenster schliessen beendet das Spiel.
 start "" /b powershell -NoProfile -Command "for ($i = 0; $i -lt 600; $i++) { try { Invoke-WebRequest -UseBasicParsing '%URL%' | Out-Null; Start-Process '%URL%'; break } catch { Start-Sleep 1 } }"
-cd /d "%REPO%\backend" && call gradlew.bat desktop --quiet || goto :fail
+cd /d "%~dp0backend" && call gradlew.bat desktop --quiet || goto :fail
 exit /b 0
 
 :fail
