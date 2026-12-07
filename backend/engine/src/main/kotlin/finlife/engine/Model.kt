@@ -109,6 +109,9 @@ data class GameState(
     /** Part of this year's tax-free allowance on capital gains already used, in euros. */
     val allowanceUsed: Int = 0,
     val athlete: Athlete? = null,
+    /** Illnesses waiting for treatment. */
+    val illnesses: List<String> = emptyList(),
+    val insurance: String = "basic",
 ) {
     fun log(
         text: String,

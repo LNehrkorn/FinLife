@@ -163,6 +163,26 @@ class GameController(
         @PathVariable answer: OfferAnswer,
     ) = games.answerOffer(player, game, index, answer)
 
+    @PostMapping("/{game}/doctor/check-up")
+    fun checkUp(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+    ) = games.checkUp(player, game)
+
+    @PostMapping("/{game}/doctor/treat/{illness}")
+    fun treat(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable illness: String,
+    ) = games.treat(player, game, illness)
+
+    @PutMapping("/{game}/insurance/{plan}")
+    fun insure(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable plan: String,
+    ) = games.insure(player, game, plan)
+
     @PutMapping("/{game}/side-jobs/{job}")
     fun takeSideJob(
         @RequestHeader(PLAYER) player: UUID,

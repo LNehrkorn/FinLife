@@ -9,13 +9,14 @@ import { careerLabel, statChanges } from './format'
 import { ActivitiesPanel } from './panels/ActivitiesPanel'
 import { CareerPanel } from './panels/CareerPanel'
 import { DecisionPanel } from './panels/DecisionPanel'
+import { DoctorPanel } from './panels/DoctorPanel'
 import { FinancePanel } from './panels/FinancePanel'
 import { EndPanel, YearPanel } from './panels/LifePanels'
 import { PeoplePanel } from './panels/PeoplePanel'
 import { useGame, type Change } from './useGame'
 import { useTheme } from './useTheme'
 
-type PanelName = 'job' | 'finance' | 'people' | 'activities' | 'decision' | 'year' | 'end'
+type PanelName = 'job' | 'finance' | 'people' | 'activities' | 'decision' | 'doctor' | 'year' | 'end'
 
 const PANELS: Record<PanelName, { title: string; color: string; art: ArtName[] }> = {
   job: { title: 'Beruf', color: '#f6e3d3', art: ['case'] },
@@ -23,6 +24,7 @@ const PANELS: Record<PanelName, { title: string; color: string; art: ArtName[] }
   people: { title: 'Freunde & Familie', color: '#ffdbe9', art: ['people'] },
   activities: { title: 'Aktivitäten', color: '#d6e4ff', art: ['dumbbell'] },
   decision: { title: 'Was machst du?', color: '#fff0c7', art: ['people'] },
+  doctor: { title: 'Beim Arzt', color: '#dff3dc', art: ['sick', 'medkit'] },
   year: { title: 'Ein schweres Jahr', color: '#dff3dc', art: ['sick', 'medkit'] },
   end: { title: 'Lebensbilanz', color: '#e7e2f3', art: ['avatar'] },
 }
@@ -54,6 +56,7 @@ export const App = () => {
     change(api.advance).then((after) => {
       if (!after.alive) open('end')
       else if (after.decisions.length) open('decision')
+      else if (after.health.illnesses.length) open('doctor')
       else if (after.feed.some((e) => e.age === after.age && e.tone === 'BAD')) open('year')
     })
 
@@ -65,6 +68,7 @@ export const App = () => {
     people: <PeoplePanel game={game} run={run} />,
     activities: <ActivitiesPanel game={game} run={run} />,
     decision: <DecisionPanel game={game} run={run} />,
+    doctor: <DoctorPanel game={game} run={run} />,
     year: <YearPanel game={game} />,
     end: <EndPanel game={game} onNewLife={newLife} />,
   }

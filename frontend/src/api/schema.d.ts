@@ -52,6 +52,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/insurance/{plan}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['insure']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/home/{home}': {
     parameters: {
       query?: never
@@ -222,6 +238,38 @@ export interface paths {
     get?: never
     put?: never
     post: operations['buy']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/doctor/treat/{illness}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['treat']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/doctor/check-up': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['checkUp']
     delete?: never
     options?: never
     head?: never
@@ -504,8 +552,18 @@ export interface components {
       paths: components['schemas']['PathDto'][]
       finance: components['schemas']['FinanceDto']
       sport: components['schemas']['SportsDto']
+      health: components['schemas']['HealthDto']
       activities: components['schemas']['OptionDto'][]
       sideJobs: components['schemas']['SideJobDto'][]
+    }
+    HealthDto: {
+      insurance: string
+      viaParents: boolean
+      plans: components['schemas']['InsurancePlan'][]
+      illnesses: components['schemas']['IllnessDto'][]
+      /** Format: int32 */
+      checkUpCost: number
+      checkUpBlocker?: string | null
     }
     HomeDto: {
       id: string
@@ -525,6 +583,23 @@ export interface components {
       /** Format: int64 */
       leftMonthlyCents?: number | null
       blocker?: string | null
+    }
+    IllnessDto: {
+      id: string
+      name: string
+      /** Format: int32 */
+      fullCost: number
+      /** Format: int32 */
+      cost: number
+    }
+    InsurancePlan: {
+      id: string
+      name: string
+      description: string
+      /** Format: int32 */
+      monthly: number
+      /** Format: double */
+      share: number
     }
     LoanDto: {
       name: string
@@ -763,6 +838,31 @@ export interface operations {
         game: string
         product: string
         monthly: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  insure: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        plan: string
       }
       cookie?: never
     }
@@ -1035,6 +1135,55 @@ export interface operations {
         game: string
         product: string
         euros: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  treat: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        illness: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  checkUp: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
       }
       cookie?: never
     }

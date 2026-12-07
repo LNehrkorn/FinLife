@@ -2,6 +2,7 @@ import { api, type Game } from '../api/client'
 import { Choice } from '../components/Modal'
 import { Tabs } from '../components/Tabs'
 import { eur } from '../format'
+import { InsurancePanel } from './DoctorPanel'
 import { InvestPanel } from './InvestPanel'
 import type { PanelProps } from './types'
 
@@ -172,6 +173,7 @@ export const FinancePanel = ({ game, run }: PanelProps) => {
         { label: 'Wohnen', content: <Homes game={game} run={run} /> },
         { label: 'Auto', content: <Cars game={game} run={run} /> },
         { label: 'Kredite', content: <Loans game={game} run={run} /> },
+        { label: 'Versicherung', content: <InsurancePanel game={game} run={run} /> },
         { label: 'Investieren', content: <InvestPanel game={game} run={run} /> },
       ]}
     />

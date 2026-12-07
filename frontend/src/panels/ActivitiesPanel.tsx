@@ -3,6 +3,7 @@ import { api } from '../api/client'
 import { Choice } from '../components/Modal'
 import { Tabs } from '../components/Tabs'
 import { optionHint } from '../format'
+import { DoctorPanel } from './DoctorPanel'
 import { SportPanel } from './SportPanel'
 import type { PanelProps } from './types'
 
@@ -31,6 +32,7 @@ export const ActivitiesPanel = ({ game, run }: PanelProps) => (
     tabs={[
       { label: 'Freizeit', content: <Leisure game={game} run={run} /> },
       { label: 'Sport', content: <SportPanel game={game} run={run} /> },
+      { label: 'Arzt', content: <DoctorPanel game={game} run={run} /> },
     ]}
   />
 )

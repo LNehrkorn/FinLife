@@ -71,6 +71,9 @@ export const api = {
   quitSport: (game: string) => call('DELETE', `/games/${game}/sport`),
   answerOffer: (game: string, index: number, answer: 'ACCEPT' | 'REJECT' | 'NEGOTIATE') =>
     call('POST', `/games/${game}/sport/offers/${index}/${answer}`),
+  checkUp: (game: string) => call('POST', `/games/${game}/doctor/check-up`),
+  treat: (game: string, illness: string) => call('POST', `/games/${game}/doctor/treat/${illness}`),
+  insure: (game: string, plan: string) => call('PUT', `/games/${game}/insurance/${plan}`),
   takeSideJob: (game: string, job: string) => call('PUT', `/games/${game}/side-jobs/${job}`),
   quitSideJob: (game: string, job: string) => call('DELETE', `/games/${game}/side-jobs/${job}`),
 }

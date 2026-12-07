@@ -1,0 +1,9 @@
+[
+  { "id": "flu", "name": "Grippe", "text": "Eine echte Grippe hat dich erwischt. Ab zum Arzt?", "chance": 0.05, "cost": 150, "effects": { "HEALTH": -4, "HAPPINESS": -2 }, "healed": { "HEALTH": 3 }, "untreated": { "HEALTH": -4, "STRESS": 3 } },
+  { "id": "broken-arm", "name": "Knochenbruch", "text": "Unglücklich gestürzt: Arm gebrochen.", "chance": 0.03, "minAge": 4, "cost": 2500, "effects": { "HEALTH": -5, "HAPPINESS": -3 }, "healed": { "HEALTH": 4 }, "untreated": { "HEALTH": -10, "STRESS": 5 } },
+  { "id": "toothache", "name": "Zahnschmerzen", "text": "Ein Backenzahn pocht seit Tagen.", "chance": 0.06, "minAge": 8, "cost": 400, "effects": { "HEALTH": -2, "HAPPINESS": -2 }, "healed": { "HEALTH": 2, "HAPPINESS": 1 }, "untreated": { "HEALTH": -5, "STRESS": 4 } },
+  { "id": "appendicitis", "name": "Blinddarmentzündung", "text": "Heftige Bauchschmerzen. Das sieht nach dem Blinddarm aus!", "chance": 0.01, "minAge": 6, "cost": 5000, "effects": { "HEALTH": -10 }, "healed": { "HEALTH": 8 }, "untreated": { "HEALTH": -30, "STRESS": 10 } },
+  { "id": "back-pain", "name": "Rückenschmerzen", "text": "Der Rücken macht dicht, jede Bewegung tut weh.", "chance": 0.06, "minAge": 25, "cost": 900, "effects": { "HEALTH": -3, "STRESS": 3 }, "healed": { "HEALTH": 3, "STRESS": -2 }, "untreated": { "HEALTH": -6, "STRESS": 5 } },
+  { "id": "burnout", "name": "Erschöpfung", "text": "Du bist völlig ausgebrannt und kommst morgens kaum aus dem Bett.", "chance": 0.02, "minAge": 18, "cost": 4000, "effects": { "HEALTH": -5, "HAPPINESS": -8, "STRESS": 8 }, "healed": { "HAPPINESS": 6, "STRESS": -15 }, "untreated": { "HEALTH": -8, "HAPPINESS": -8, "STRESS": 10 } },
+  { "id": "heart", "name": "Herzprobleme", "text": "Engegefühl in der Brust. Das sollte sich ein Kardiologe ansehen.", "chance": 0.02, "minAge": 45, "cost": 12000, "effects": { "HEALTH": -8, "STRESS": 5 }, "healed": { "HEALTH": 6 }, "untreated": { "HEALTH": -25, "STRESS": 8 } }
+]

@@ -1,7 +1,5 @@
 [
   { "id": "cold", "text": "Eine Erkältung hat dich ein paar Tage erwischt.", "chance": 0.12, "effects": { "HEALTH": -2 }, "tone": "BAD" },
-  { "id": "flu", "text": "Eine echte Grippe legt dich zwei Wochen lahm.", "chance": 0.04, "effects": { "HEALTH": -4, "HAPPINESS": -2 }, "tone": "BAD" },
-  { "id": "broken-arm", "text": "Vom Klettergerüst gefallen: Arm gebrochen.", "chance": 0.03, "minAge": 4, "effects": { "HEALTH": -5, "HAPPINESS": -3 }, "tone": "BAD" },
   { "id": "found-money", "text": "Du hast einen Zehner auf dem Gehweg gefunden. Glückstag!", "chance": 0.05, "minAge": 5, "effects": { "HAPPINESS": 2 }, "money": 10, "tone": "GOOD" },
   { "id": "good-summer", "text": "Ein richtig schöner Sommer mit Freibad und Eis.", "chance": 0.2, "minAge": 3, "effects": { "HAPPINESS": 3, "STRESS": -2 }, "tone": "GOOD" }
 ]

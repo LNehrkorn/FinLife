@@ -4,6 +4,7 @@ import type { Game } from './api/client'
 import { careerLabel, optionHint, statChanges } from './format'
 import { CareerPanel } from './panels/CareerPanel'
 import { DecisionPanel } from './panels/DecisionPanel'
+import { DoctorPanel } from './panels/DoctorPanel'
 import { FinancePanel } from './panels/FinancePanel'
 import { SportPanel } from './panels/SportPanel'
 import { PeoplePanel } from './panels/PeoplePanel'
@@ -165,5 +166,23 @@ describe('SportPanel', () => {
     expect(run).toHaveBeenCalledOnce()
     fireEvent.click(screen.getByText('Tabelle'))
     expect(screen.getByText('2. SC Talheim')).toBeTruthy()
+  })
+})
+
+describe('DoctorPanel', () => {
+  it('shows your share of a treatment', () => {
+    const run = vi.fn()
+    const health = {
+      insurance: 'basic',
+      viaParents: false,
+      plans: [{ id: 'basic', name: 'Basis', description: '', monthly: 90, share: 0.3 }],
+      illnesses: [{ id: 'flu', name: 'Grippe', fullCost: 150, cost: 45 }],
+      checkUpCost: 36,
+      checkUpBlocker: null,
+    }
+    render(<DoctorPanel game={{ ...game, health } as unknown as Game} run={run} />)
+    expect(screen.getByText(/45 € Eigenanteil/)).toBeTruthy()
+    fireEvent.click(screen.getByText('Behandeln: Grippe'))
+    expect(run).toHaveBeenCalledOnce()
   })
 })

@@ -5,10 +5,12 @@ import finlife.engine.Budget
 import finlife.engine.CarCosts
 import finlife.engine.Careers
 import finlife.engine.Decisions
+import finlife.engine.Doctor
 import finlife.engine.FinanceRules
 import finlife.engine.Finances
 import finlife.engine.GameContent
 import finlife.engine.Housing
+import finlife.engine.InsuranceCost
 import finlife.engine.Investments
 import finlife.engine.LifeFactory
 import finlife.engine.LoanRates
@@ -28,6 +30,7 @@ import finlife.engine.year.AgingStep
 import finlife.engine.year.CareerStep
 import finlife.engine.year.ChoiceStep
 import finlife.engine.year.EventStep
+import finlife.engine.year.IllnessStep
 import finlife.engine.year.IncomeStep
 import finlife.engine.year.LoanStep
 import finlife.engine.year.MarketStep
@@ -70,6 +73,8 @@ class EngineConfig {
             cars = json.load("cars.json"),
             loans = json.load("loans.json"),
             sports = json.load("sports.json"),
+            illnesses = json.load("illnesses.json"),
+            insurance = json.load("insurance.json"),
         )
 
     @Bean
@@ -100,6 +105,7 @@ class EngineConfig {
         taxes: TaxRules,
         finance: FinanceRules,
         market: MarketRules,
+        doctor: Doctor,
     ) = Budget(
         listOf(
             PocketMoney(content),
@@ -110,6 +116,7 @@ class EngineConfig {
             LoanRates(),
             SavingsPlans(market),
             SportPay(taxes),
+            InsuranceCost(doctor),
         ),
     )
 
@@ -139,6 +146,9 @@ class EngineConfig {
     fun activities(content: GameContent) = Activities(content)
 
     @Bean
+    fun doctor(content: GameContent) = Doctor(content)
+
+    @Bean
     fun sports(content: GameContent) = Sports(content)
 
     @Bean
@@ -163,6 +173,7 @@ class EngineConfig {
         taxes: TaxRules,
         investments: Investments,
         sports: Sports,
+        doctor: Doctor,
     ) = YearPipeline(
         listOf(
             IncomeStep(content, budget),
@@ -175,6 +186,7 @@ class EngineConfig {
             CareerStep(careers, people),
             SportStep(sports, taxes),
             EventStep(content),
+            IllnessStep(content, doctor),
             ChoiceStep(content),
             StressStep(content, schedule),
             MortalityStep(),

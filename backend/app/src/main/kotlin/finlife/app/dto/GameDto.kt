@@ -4,6 +4,7 @@ import finlife.engine.ActivityKind
 import finlife.engine.Degree
 import finlife.engine.FeedEntry
 import finlife.engine.HomeKind
+import finlife.engine.InsurancePlan
 import finlife.engine.LineKind
 import finlife.engine.Offer
 import finlife.engine.ProductKind
@@ -205,6 +206,23 @@ data class SportsDto(
     val athlete: AthleteDto?,
 )
 
+/** An illness with your share of the treatment cost under the current insurance. */
+data class IllnessDto(
+    val id: String,
+    val name: String,
+    val fullCost: Int,
+    val cost: Int,
+)
+
+data class HealthDto(
+    val insurance: String,
+    val viaParents: Boolean,
+    val plans: List<InsurancePlan>,
+    val illnesses: List<IllnessDto>,
+    val checkUpCost: Int,
+    val checkUpBlocker: String?,
+)
+
 /** Everything the main screen shows, with the server deciding what is possible. */
 data class GameDto(
     val id: UUID,
@@ -230,6 +248,7 @@ data class GameDto(
     val paths: List<PathDto>,
     val finance: FinanceDto,
     val sport: SportsDto,
+    val health: HealthDto,
     val activities: List<OptionDto>,
     val sideJobs: List<SideJobDto>,
 )

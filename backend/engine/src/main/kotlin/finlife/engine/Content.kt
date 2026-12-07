@@ -177,6 +177,8 @@ data class GameContent(
     val cars: List<Car> = emptyList(),
     val loans: List<LoanOffer> = emptyList(),
     val sports: List<Sport> = emptyList(),
+    val illnesses: List<Illness> = emptyList(),
+    val insurance: List<InsurancePlan> = emptyList(),
 ) {
     init {
         listOf(
@@ -193,6 +195,8 @@ data class GameContent(
             cars,
             loans,
             sports,
+            illnesses,
+            insurance,
         ).map { list -> list.map(Identified::id) }
             .forEach { ids -> require(ids.size == ids.toSet().size) { "Doppelte Inhalts-IDs: $ids" } }
         require(listOf(names.female, names.male, names.last).none { it.isEmpty() }) { "Namensliste ist leer" }
