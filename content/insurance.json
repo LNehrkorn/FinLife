@@ -1,0 +1,6 @@
+[
+  { "id": "none", "name": "Keine", "description": "Spart den Beitrag, aber jede Behandlung zahlst du komplett selbst.", "monthly": 0, "share": 1.0 },
+  { "id": "basic", "name": "Basis", "description": "Günstig, aber 30 % jeder Behandlung zahlst du selbst.", "monthly": 90, "share": 0.3 },
+  { "id": "standard", "name": "Standard", "description": "Solider Schutz, nur 10 % Eigenanteil.", "monthly": 180, "share": 0.1 },
+  { "id": "premium", "name": "Premium", "description": "Alles drin, kein Eigenanteil, Chefarzt inklusive.", "monthly": 320, "share": 0.0 }
+]

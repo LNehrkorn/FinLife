@@ -1,0 +1,209 @@
+package finlife.engine
+
+import kotlin.math.exp
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.random.Random
+
+enum class SportKind { TEAM, SOLO }
+
+data class Team(
+    val name: String,
+    val strength: Int,
+)
+
+/** A sport with its invented league: teams for team sports, tournaments for solo sports. */
+data class Sport(
+    override val id: String,
+    val name: String,
+    val kind: SportKind,
+    val league: String,
+    /** What the season stat counts, e.g. "Punkte pro Spiel". */
+    val stat: String,
+    val statFactor: Double,
+    val teams: List<Team> = emptyList(),
+    val tournaments: List<String> = emptyList(),
+    /** Yearly salary in euros for a rookie and for the best player in the best team. */
+    val minSalary: Int = 0,
+    val topSalary: Int = 0,
+    /** Prize money in euros for the first round won; it doubles each round. */
+    val prize: Int = 0,
+) : Identified {
+    fun team(name: String) = teams.first { it.name == name }
+
+    /** What a team pays a player of [skill] per year: steep at the top, scaled by the club's size. */
+    fun salary(
+        skill: Int,
+        team: Team,
+    ) = ((minSalary + (topSalary - minSalary) * ((skill - 60).coerceIn(0, 40) / 40.0).pow(3)) * team.strength / 80).roundToInt()
+}
+
+data class Contract(
+    val team: String,
+    val salary: Int,
+    val years: Int,
+)
+
+data class Offer(
+    val team: String,
+    val salary: Int,
+    val years: Int,
+    val negotiated: Boolean = false,
+)
+
+/** One season: where you stood, how you played, and for team sports the final table. */
+data class Season(
+    val age: Int,
+    val team: String,
+    val rank: Int,
+    val rating: Int,
+    val stat: Double,
+    val injured: Boolean = false,
+    val table: List<String> = emptyList(),
+    val prize: Int = 0,
+)
+
+/** You in a sport: club player first, maybe a pro later. Tennis pros play the tour without a contract. */
+data class Athlete(
+    val sport: String,
+    val skill: Int,
+    val pro: Boolean = false,
+    val contract: Contract? = null,
+    val offers: List<Offer> = emptyList(),
+    val seasons: List<Season> = emptyList(),
+    val trophies: List<String> = emptyList(),
+    val retired: Boolean = false,
+) {
+    val weeklyHours get() =
+        if (retired) {
+            0
+        } else if (pro) {
+            PRO_HOURS
+        } else {
+            CLUB_HOURS
+        }
+
+    /** Training helps a lot at first and hardly at the top. */
+    fun train(gain: Double) = copy(skill = skill + (gain * (100 - skill) / 40).roundToInt())
+}
+
+private const val CLUB_HOURS = 4
+private const val PRO_HOURS = 30
+private const val MIN_AGE = 6
+private const val NEGOTIATE_CHANCE = 0.55
+private const val NEGOTIATE_RAISE = 1.2
+
+/** Joining a club, training, and deciding on offers. The seasons themselves are simulated in SportStep. */
+class Sports(
+    private val content: GameContent,
+) {
+    fun sport(id: String) = content.sports.find { it.id == id } ?: throw RuleViolation("Unbekannte Sportart: $id")
+
+    fun blocker(state: GameState) =
+        when {
+            !state.alive -> "Dieses Leben ist vorbei."
+            state.age < MIN_AGE -> "Vereine nehmen dich ab $MIN_AGE Jahren."
+            state.athlete?.pro == true -> "Du bist schon Profi."
+            else -> null
+        }
+
+    fun join(
+        state: GameState,
+        id: String,
+        random: Random = state.random(),
+    ): GameState {
+        val sport = sport(id)
+        blocker(state)?.let { throw RuleViolation(it) }
+        rule(state.athlete?.sport != id || state.athlete.retired) { "Da bist du schon im Verein." }
+        val talent = 20 + random.nextInt(25) + state.stats[Stat.HEALTH] / 10
+        return state.copy(athlete = Athlete(id, talent)).log("Du spielst jetzt ${sport.name} im Verein.", Tone.GOOD)
+    }
+
+    fun quit(state: GameState): GameState {
+        val athlete = state.athlete ?: throw RuleViolation("Du bist in keinem Verein.")
+        val sport = sport(athlete.sport)
+        return if (athlete.pro) {
+            state.copy(athlete = retire(athlete)).log("Du beendest deine Profikarriere im ${sport.name}.")
+        } else {
+            state.copy(athlete = null).log("Du hörst mit ${sport.name} im Verein auf.")
+        }
+    }
+
+    fun accept(
+        state: GameState,
+        index: Int,
+    ): GameState {
+        val athlete = state.athlete ?: throw RuleViolation("Du bist in keinem Verein.")
+        val offer = athlete.offers.getOrNull(index) ?: throw RuleViolation("Dieses Angebot gibt es nicht mehr.")
+        rule(state.school == null) { "Erst die Schule beenden." }
+        val quitJob =
+            state.occupation?.let { state.copy(occupation = null).log("Für den Sport hörst du in deinem bisherigen Job auf.") } ?: state
+        val signed =
+            athlete.copy(
+                pro = true,
+                contract = if (offer.years > 0) Contract(offer.team, offer.salary, offer.years) else null,
+                offers = emptyList(),
+            )
+        val text =
+            if (offer.years > 0) {
+                "Unterschrieben! ${offer.years} Jahre bei ${offer.team} für ${offer.salary} € im Jahr."
+            } else {
+                "Du spielst ab jetzt auf der ${sport(athlete.sport).league}."
+            }
+        return quitJob.copy(athlete = signed).log(text, Tone.GOOD)
+    }
+
+    fun reject(
+        state: GameState,
+        index: Int,
+    ): GameState {
+        val athlete = state.athlete ?: throw RuleViolation("Du bist in keinem Verein.")
+        val offer = athlete.offers.getOrNull(index) ?: throw RuleViolation("Dieses Angebot gibt es nicht mehr.")
+        return state.copy(athlete = athlete.copy(offers = athlete.offers - offer)).log("Angebot von ${offer.team} abgelehnt.")
+    }
+
+    /** Ask for 20 % more: works about every second time, otherwise the offer is gone. Only once per offer. */
+    fun negotiate(
+        state: GameState,
+        index: Int,
+        random: Random = state.random(),
+    ): GameState {
+        val athlete = state.athlete ?: throw RuleViolation("Du bist in keinem Verein.")
+        val offer = athlete.offers.getOrNull(index) ?: throw RuleViolation("Dieses Angebot gibt es nicht mehr.")
+        rule(offer.years > 0 && !offer.negotiated) { "Hier gibt es nichts mehr zu verhandeln." }
+        if (!random.chance(NEGOTIATE_CHANCE)) {
+            return state
+                .copy(athlete = athlete.copy(offers = athlete.offers - offer))
+                .log("${offer.team} zieht das Angebot beleidigt zurück.", Tone.BAD)
+        }
+        val better = offer.copy(salary = (offer.salary * NEGOTIATE_RAISE).roundToInt(), negotiated = true)
+        return state
+            .copy(athlete = athlete.copy(offers = athlete.offers.map { if (it == offer) better else it }))
+            .log("${offer.team} legt nach: ${better.salary} € im Jahr.", Tone.GOOD)
+    }
+
+    companion object {
+        fun retire(athlete: Athlete) = athlete.copy(pro = false, contract = null, offers = emptyList(), retired = true)
+
+        /** Chance to win a round against an opponent of [opponent] strength. */
+        fun winChance(
+            rating: Int,
+            opponent: Int,
+        ) = 1 / (1 + exp((opponent - rating) / 5.0))
+    }
+}
+
+/** Pro salary, taxed like any other. Tennis prize money is paid in SportStep. */
+class SportPay(
+    private val taxes: TaxRules,
+) : BudgetSource {
+    override fun lines(state: GameState): List<BudgetLine> {
+        val gross = (state.athlete?.contract?.salary ?: return emptyList()) / 12
+        return listOf(
+            BudgetLine("Profigehalt (brutto)", Money.euros(gross), LineKind.EARNED),
+            BudgetLine("Sozialabgaben Sport", Money.euros(-taxes.social(gross)), LineKind.TAX),
+            BudgetLine("Lohnsteuer Sport", Money.euros(-taxes.incomeTax(gross)), LineKind.TAX),
+            BudgetLine("Soli Sport", Money.euros(-taxes.soli(gross)), LineKind.TAX),
+        )
+    }
+}

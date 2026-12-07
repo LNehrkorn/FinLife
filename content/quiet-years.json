@@ -1,0 +1,12 @@
+[
+  { "text": "Viel geschlafen, viel gelacht, ein bisschen gewachsen.", "untilAge": 2 },
+  { "text": "Die ersten Wörter sitzen, jetzt wird ständig gefragt: Warum?", "fromAge": 1, "untilAge": 3 },
+  { "text": "Ein Jahr voller Bauklötze, Buddelkasten und Gutenachtgeschichten.", "fromAge": 2, "untilAge": 5 },
+  { "text": "Fahrradfahren gelernt, nur zweimal hingefallen.", "fromAge": 4, "untilAge": 8 },
+  { "text": "Ein ruhiges Jahr mit Freunden, Schule und Kinderzimmer-Chaos.", "fromAge": 6, "untilAge": 12 },
+  { "text": "Ein Jahr ohne große Aufregung. Manchmal ist das genau richtig.", "fromAge": 6 },
+  { "text": "Neue Musik entdeckt und das Zimmer umdekoriert.", "fromAge": 12, "untilAge": 19 },
+  { "text": "Viel nachgedacht, wer du eigentlich sein willst.", "fromAge": 14, "untilAge": 25 },
+  { "text": "Der Alltag läuft. Arbeit, Freunde, Wochenende, wiederholen.", "fromAge": 20, "untilAge": 66 },
+  { "text": "Ein gemütliches Jahr mit Garten, Büchern und langen Spaziergängen.", "fromAge": 60 }
+]

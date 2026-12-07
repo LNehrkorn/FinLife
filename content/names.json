@@ -1,0 +1,5 @@
+{
+  "female": ["Mia", "Lea", "Emma", "Sofia", "Lina", "Hannah", "Clara", "Ida", "Mila", "Ella", "Marie", "Lena", "Frieda", "Nora", "Paula", "Greta", "Ayla", "Zoe"],
+  "male": ["Jonas", "Ben", "Paul", "Finn", "Elias", "Noah", "Luis", "Theo", "Leon", "Anton", "Emil", "Felix", "Henry", "Karl", "Milan", "Oskar", "Yusuf", "Matteo"],
+  "last": ["Wagner", "Berger", "Krüger", "Lorenz", "Vogt", "Hahn", "Brandt", "Seidel", "Neumann", "Schuster", "Kaya", "Winter", "Fuchs", "Roth", "Busch", "Arnold"]
+}

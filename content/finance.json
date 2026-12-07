@@ -1,0 +1,9 @@
+{
+  "livingCosts": 350,
+  "mortgageRate": 0.038,
+  "mortgageYears": 25,
+  "minEquity": 0.2,
+  "purchaseCosts": 0.1,
+  "maxRateShare": 0.4,
+  "carResale": 0.5
+}

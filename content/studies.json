@@ -1,0 +1,7 @@
+[
+  { "id": "informatics", "name": "Informatik", "description": "Programmieren, Mathe, Algorithmen. Bachelor in drei Jahren.", "years": 3, "degree": "Bachelor Informatik", "monthlyGrant": 850, "requires": [ { "degree": "Abitur" } ] },
+  { "id": "engineering", "name": "Maschinenbau", "description": "Technische Mechanik und Konstruktion, an der TU in einer anderen Stadt. Bachelor in drei Jahren.", "years": 3, "degree": "Bachelor Maschinenbau", "monthlyGrant": 850, "movesTo": "wg", "requires": [ { "degree": "Abitur", "maxGrade": 3.0 } ] },
+  { "id": "teaching", "name": "Lehramt", "description": "Zwei Fächer und Pädagogik. Bachelor und Master in fünf Jahren.", "years": 5, "degree": "Master Lehramt", "monthlyGrant": 850, "requires": [ { "degree": "Abitur" } ] },
+  { "id": "law", "name": "Jura", "description": "Paragrafen pauken bis zum Staatsexamen, fünf Jahre, in der Unistadt.", "years": 5, "degree": "Staatsexamen Jura", "monthlyGrant": 850, "movesTo": "wg", "requires": [ { "degree": "Abitur", "maxGrade": 2.5 } ] },
+  { "id": "medicine", "name": "Medizin", "description": "Sechs harte Jahre bis zum Staatsexamen, Studienplatz in einer anderen Stadt. Nur mit Top-Abitur.", "years": 6, "degree": "Staatsexamen Medizin", "monthlyGrant": 850, "movesTo": "wg", "requires": [ { "degree": "Abitur", "maxGrade": 1.5 } ] }
+]

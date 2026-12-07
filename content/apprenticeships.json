@@ -1,0 +1,8 @@
+[
+  { "id": "electrician", "name": "Elektroniker:in", "description": "Drei Jahre Betrieb und Berufsschule.", "years": 3, "monthlyPay": [1050, 1120, 1200], "degree": "Elektroniker:in (Ausbildung)", "profession": "electrician",
+    "requires": [ { "degree": "Hauptschulabschluss", "maxGrade": 3.0 }, { "degree": "Mittlere Reife" }, { "degree": "Abitur" } ] },
+  { "id": "nurse", "name": "Pflegefachkraft", "description": "Drei Jahre Klinik und Pflegeschule, gut bezahlt.", "years": 3, "monthlyPay": [1340, 1400, 1500], "degree": "Pflegefachkraft (Ausbildung)", "profession": "nurse",
+    "requires": [ { "degree": "Mittlere Reife" }, { "degree": "Abitur" } ] },
+  { "id": "banker", "name": "Bankkaufleute", "description": "Drei Jahre in der Filiale und in der Berufsschule.", "years": 3, "monthlyPay": [1240, 1300, 1370], "degree": "Bankkaufleute (Ausbildung)", "profession": "banker",
+    "requires": [ { "degree": "Mittlere Reife", "maxGrade": 2.5 }, { "degree": "Abitur", "maxGrade": 3.0 } ] }
+]

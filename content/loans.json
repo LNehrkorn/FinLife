@@ -1,0 +1,5 @@
+[
+  { "id": "small", "name": "Kleinkredit", "description": "Schnelles Geld für Möbel oder einen Laptop.", "amount": 2000, "rate": 0.089, "years": 2 },
+  { "id": "installment", "name": "Ratenkredit", "description": "Für größere Wünsche, fünf Jahre Laufzeit.", "amount": 10000, "rate": 0.065, "years": 5 },
+  { "id": "car-loan", "name": "Autokredit", "description": "Günstiger Zins, gedacht fürs Auto.", "amount": 25000, "rate": 0.049, "years": 6 }
+]

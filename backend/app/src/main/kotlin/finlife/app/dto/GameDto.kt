@@ -1,0 +1,279 @@
+package finlife.app.dto
+
+import finlife.engine.ActivityKind
+import finlife.engine.Degree
+import finlife.engine.FeedEntry
+import finlife.engine.HomeKind
+import finlife.engine.InsurancePlan
+import finlife.engine.LineKind
+import finlife.engine.Offer
+import finlife.engine.ProductKind
+import finlife.engine.ProvisionKind
+import finlife.engine.Role
+import finlife.engine.Season
+import finlife.engine.SportKind
+import finlife.engine.Stat
+import finlife.engine.Track
+import java.util.UUID
+
+data class PlayerDto(
+    val id: UUID,
+)
+
+data class OptionDto(
+    val id: String,
+    val name: String,
+    val description: String?,
+    val kind: ActivityKind?,
+    val timeCost: Int,
+    val cost: Int,
+    val blocker: String?,
+    val usesLeft: Int?,
+)
+
+data class SideJobDto(
+    val id: String,
+    val name: String,
+    val description: String,
+    val weeklyHours: Int,
+    val monthlyPay: Int,
+    val active: Boolean,
+    val blocker: String?,
+)
+
+data class PersonDto(
+    val id: Int,
+    val name: String,
+    val role: Role,
+    val female: Boolean,
+    val age: Int,
+    val bond: Int,
+    val look: Int,
+    val actions: List<OptionDto>,
+)
+
+data class AnswerDto(
+    val id: String,
+    val label: String,
+)
+
+data class DecisionDto(
+    val id: Int,
+    val text: String,
+    val person: PersonDto?,
+    val options: List<AnswerDto>,
+)
+
+data class SchoolDto(
+    val name: String,
+    val grades: List<Double>,
+    val average: Double?,
+    val untilAge: Int,
+    val degree: String?,
+)
+
+/** What you do now: training, studies or a job. */
+data class CareerDto(
+    val track: Track,
+    val name: String,
+    val title: String,
+    val since: Int,
+    val years: Int?,
+    val monthlyGross: Int,
+    val overtime: Boolean,
+    val grades: List<Double>,
+)
+
+/** A training, study or job you could start, with what it needs and pays. */
+data class PathDto(
+    val track: Track,
+    val id: String,
+    val name: String,
+    val description: String,
+    val years: Int?,
+    val weeklyHours: Int,
+    val monthlyGross: Int,
+    val requires: String?,
+    val blocker: String?,
+)
+
+/** A home with what it costs and what would be left each month after moving in. */
+data class HomeDto(
+    val id: String,
+    val name: String,
+    val description: String,
+    val kind: HomeKind,
+    val monthly: Int,
+    val price: Int,
+    val upfront: Int,
+    val mortgageRate: Long?,
+    val current: Boolean,
+    val leftMonthlyCents: Long?,
+    val blocker: String?,
+)
+
+data class CarDto(
+    val id: String,
+    val name: String,
+    val description: String,
+    val price: Int,
+    val monthly: Int,
+    val owned: Boolean,
+    val blocker: String?,
+)
+
+data class LoanDto(
+    val name: String,
+    val balanceCents: Long,
+    val monthlyCents: Long,
+    val rate: Double,
+)
+
+data class LoanOfferDto(
+    val id: String,
+    val name: String,
+    val description: String,
+    val amount: Int,
+    val rate: Double,
+    val years: Int,
+    val monthlyCents: Long,
+    val blocker: String?,
+)
+
+/** A security with its yearly price history and what you hold of it. */
+data class ProductDto(
+    val id: String,
+    val name: String,
+    val description: String,
+    val kind: ProductKind,
+    val dividend: Double,
+    val history: List<Long>,
+    val valueCents: Long,
+    val investedCents: Long,
+    val monthlyPlan: Int,
+    val blocker: String?,
+)
+
+data class DepotDto(
+    val regime: String,
+    val valueCents: Long,
+    val investedCents: Long,
+    val products: List<ProductDto>,
+)
+
+data class FinanceDto(
+    val homes: List<HomeDto>,
+    val cars: List<CarDto>,
+    val loans: List<LoanDto>,
+    val loanOffers: List<LoanOfferDto>,
+    val depot: DepotDto,
+)
+
+data class BudgetLineDto(
+    val label: String,
+    val monthlyCents: Long,
+    val kind: LineKind,
+)
+
+data class SportChoiceDto(
+    val id: String,
+    val name: String,
+    val kind: SportKind,
+    val league: String,
+)
+
+/** Your sport: skill, contract, offers, seasons with tables, trophies. */
+data class AthleteDto(
+    val sport: String,
+    val kind: SportKind,
+    val league: String,
+    val stat: String,
+    val skill: Int,
+    val pro: Boolean,
+    val retired: Boolean,
+    val team: String?,
+    val salary: Int?,
+    val yearsLeft: Int?,
+    val offers: List<Offer>,
+    val seasons: List<Season>,
+    val trophies: List<String>,
+    /** Team strengths for the league table, by name. */
+    val strengths: Map<String, Int>,
+)
+
+data class SportsDto(
+    val choices: List<SportChoiceDto>,
+    val blocker: String?,
+    val athlete: AthleteDto?,
+)
+
+/** An illness with your share of the treatment cost under the current insurance. */
+data class IllnessDto(
+    val id: String,
+    val name: String,
+    val fullCost: Int,
+    val cost: Int,
+)
+
+data class HealthDto(
+    val insurance: String,
+    val viaParents: Boolean,
+    val plans: List<InsurancePlan>,
+    val illnesses: List<IllnessDto>,
+    val checkUpCost: Int,
+    val checkUpBlocker: String?,
+)
+
+data class ProvisionDto(
+    val id: String,
+    val name: String,
+    val description: String,
+    val kind: ProvisionKind,
+    val monthly: Int,
+    val valueCents: Long,
+    val payout: Int,
+)
+
+/** Statutory pension so far and as expected, retiring, and private contracts. */
+data class PensionDto(
+    val points: Double,
+    /** Gross pension if you retired now, with deduction. */
+    val now: Int,
+    val expected: Int,
+    val regularAge: Int,
+    val earliestAge: Int,
+    val retiredAt: Int?,
+    val retireBlocker: String?,
+    val products: List<ProvisionDto>,
+)
+
+/** Everything the main screen shows, with the server deciding what is possible. */
+data class GameDto(
+    val id: UUID,
+    val seed: Long,
+    val name: String,
+    val female: Boolean,
+    val look: Int,
+    val age: Int,
+    val stage: String,
+    val alive: Boolean,
+    val stats: Map<Stat, Int>,
+    val moneyCents: Long,
+    val budget: List<BudgetLineDto>,
+    val timeLeft: Int,
+    val weeklyHours: Int,
+    val weeklyCapacity: Int,
+    val feed: List<FeedEntry>,
+    val people: List<PersonDto>,
+    val decisions: List<DecisionDto>,
+    val school: SchoolDto?,
+    val degrees: List<Degree>,
+    val career: CareerDto?,
+    val paths: List<PathDto>,
+    val finance: FinanceDto,
+    val sport: SportsDto,
+    val health: HealthDto,
+    val pension: PensionDto,
+    val activities: List<OptionDto>,
+    val sideJobs: List<SideJobDto>,
+)

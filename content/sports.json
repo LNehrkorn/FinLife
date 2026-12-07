@@ -1,0 +1,41 @@
+[
+  {
+    "id": "basketball", "name": "Basketball", "kind": "TEAM", "league": "Kontinentale Basketball-Liga",
+    "stat": "Punkte pro Spiel", "statFactor": 0.3, "minSalary": 80000, "topSalary": 9000000,
+    "teams": [
+      { "name": "Hafenstadt Haie", "strength": 88 },
+      { "name": "Nordlicht Wölfe", "strength": 85 },
+      { "name": "Südtal Falken", "strength": 82 },
+      { "name": "Eisenberg Bären", "strength": 79 },
+      { "name": "Rheinufer Raketen", "strength": 77 },
+      { "name": "Kupferstadt Kometen", "strength": 74 },
+      { "name": "Waldheim Luchse", "strength": 71 },
+      { "name": "Seeblick Stürmer", "strength": 68 },
+      { "name": "Mühlental Mustangs", "strength": 65 },
+      { "name": "Altdorf Adler", "strength": 62 }
+    ]
+  },
+  {
+    "id": "football", "name": "Fußball", "kind": "TEAM", "league": "Erste Liga",
+    "stat": "Tore", "statFactor": 0.22, "minSalary": 60000, "topSalary": 12000000,
+    "teams": [
+      { "name": "FC Sternbach", "strength": 90 },
+      { "name": "Union Hafenstadt", "strength": 86 },
+      { "name": "Borussia Kreidefels", "strength": 83 },
+      { "name": "SV Grünwiesen", "strength": 80 },
+      { "name": "Eintracht Mühlheim", "strength": 77 },
+      { "name": "Fortuna Seeberg", "strength": 75 },
+      { "name": "VfL Lindenau", "strength": 72 },
+      { "name": "Kickers Rabenstein", "strength": 70 },
+      { "name": "SC Talheim", "strength": 67 },
+      { "name": "TuS Birkenfeld", "strength": 65 },
+      { "name": "Viktoria Steinach", "strength": 63 },
+      { "name": "SpVgg Nebelau", "strength": 60 }
+    ]
+  },
+  {
+    "id": "tennis", "name": "Tennis", "kind": "SOLO", "league": "Welttour",
+    "stat": "Matchsiege", "statFactor": 1, "prize": 8000,
+    "tournaments": ["Wüsten-Classic", "Sandplatz-Open", "Rasen-Masters", "Hafen-Cup", "Hallen-Open", "Saisonfinale"]
+  }
+]

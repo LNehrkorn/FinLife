@@ -1,0 +1,9 @@
+[
+  { "id": "time", "name": "Zeit verbringen", "minAge": 0, "timeCost": 1, "bond": 8, "effects": { "HAPPINESS": 2, "STRESS": -1 }, "feedText": "Schöne Zeit mit {name} verbracht." },
+  { "id": "play", "name": "Zusammen spielen", "minAge": 3, "timeCost": 1, "bond": 10, "effects": { "HAPPINESS": 3 }, "feedText": "Mit {name} gespielt und viel gelacht." },
+  { "id": "cook", "name": "Zusammen kochen", "minAge": 10, "timeCost": 1, "cost": 15, "bond": 10, "effects": { "HAPPINESS": 2, "HEALTH": 1 }, "freeWithFamily": true, "feedText": "Mit {name} gekocht. Lecker!" },
+  { "id": "gift", "name": "Geschenk machen", "minAge": 6, "timeCost": 1, "cost": 20, "bond": 12, "effects": { "HAPPINESS": 1 }, "feedText": "{name} hat sich über dein Geschenk gefreut." },
+  { "id": "cinema", "name": "Ins Kino gehen", "minAge": 8, "timeCost": 1, "cost": 15, "bond": 12, "effects": { "HAPPINESS": 3, "STRESS": -2 }, "freeWithFamily": true, "feedText": "Mit {name} im Kino gewesen." },
+  { "id": "concert", "name": "Konzert besuchen", "minAge": 14, "timeCost": 2, "cost": 60, "bond": 16, "effects": { "HAPPINESS": 6, "STRESS": -4 }, "freeWithFamily": true, "feedText": "Mit {name} auf einem Konzert. Unvergesslich!" },
+  { "id": "befriend", "name": "Freundschaft anbieten", "minAge": 5, "timeCost": 1, "bond": 5, "roles": ["CLASSMATE", "COLLEAGUE"], "befriend": true, "maxPerYear": 2, "feedText": "" }
+]
