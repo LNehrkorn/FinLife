@@ -1,0 +1,95 @@
+package finlife.app.service
+
+import finlife.app.dto.GameDto
+import finlife.app.entity.GameEntity
+import finlife.app.mapper.GameDtoMapper
+import finlife.app.mapper.GameStateMapper
+import finlife.app.repository.GameRepository
+import finlife.app.repository.GameStateRepository
+import finlife.app.repository.PlayerRepository
+import finlife.engine.Activities
+import finlife.engine.GameState
+import finlife.engine.LifeFactory
+import finlife.engine.Relationships
+import finlife.engine.SideJobs
+import finlife.engine.year.YearPipeline
+import org.springframework.http.HttpStatus
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.server.ResponseStatusException
+import java.util.UUID
+import kotlin.random.Random
+
+/** Loads a life, lets the engine apply one decision, stores the result. No game rules live here. */
+@Service
+@Transactional
+class GameService(
+    private val players: PlayerRepository,
+    private val games: GameRepository,
+    private val states: GameStateRepository,
+    private val stateMapper: GameStateMapper,
+    private val dtoMapper: GameDtoMapper,
+    private val lives: LifeFactory,
+    private val year: YearPipeline,
+    private val activities: Activities,
+    private val relationships: Relationships,
+    private val sideJobs: SideJobs,
+) {
+    fun start(playerId: UUID): GameDto {
+        if (!players.exists(playerId)) throw notFound("Spieler")
+        val game = GameEntity(UUID.randomUUID(), playerId).also(games::save)
+        return save(game, lives.create(Random.nextInt(Int.MAX_VALUE).toLong()))
+    }
+
+    @Transactional(readOnly = true)
+    fun current(playerId: UUID) =
+        (games.findLatestByPlayer(playerId) ?: throw notFound("Spielstand")).let { dtoMapper.toDto(it.id, load(it)) }
+
+    fun advance(
+        playerId: UUID,
+        gameId: UUID,
+    ) = update(playerId, gameId, year::advance)
+
+    fun perform(
+        playerId: UUID,
+        gameId: UUID,
+        activity: String,
+    ) = update(playerId, gameId) { activities.perform(it, activity) }
+
+    fun interact(
+        playerId: UUID,
+        gameId: UUID,
+        person: Int,
+        action: String,
+    ) = update(playerId, gameId) { relationships.interact(it, person, action) }
+
+    fun takeSideJob(
+        playerId: UUID,
+        gameId: UUID,
+        job: String,
+    ) = update(playerId, gameId) { sideJobs.take(it, job) }
+
+    fun quitSideJob(
+        playerId: UUID,
+        gameId: UUID,
+        job: String,
+    ) = update(playerId, gameId) { sideJobs.quit(it, job) }
+
+    private fun load(game: GameEntity) = stateMapper.toDomain(states.findLatest(game.id))
+
+    private fun save(
+        game: GameEntity,
+        state: GameState,
+    ): GameDto {
+        states.save(stateMapper.toEntity(game.id, state))
+        return dtoMapper.toDto(game.id, state)
+    }
+
+    private fun update(
+        playerId: UUID,
+        gameId: UUID,
+        change: (GameState) -> GameState,
+    ) = (games.findByIdAndPlayer(gameId, playerId) ?: throw notFound("Spielstand")).let { save(it, change(load(it))) }
+
+    private fun notFound(what: String) = ResponseStatusException(HttpStatus.NOT_FOUND, "$what nicht gefunden.")
+}

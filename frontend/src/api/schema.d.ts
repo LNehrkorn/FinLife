@@ -29,7 +29,7 @@ export interface paths {
     }
     get?: never
     put?: never
-    post: operations['createPlayer']
+    post: operations['create']
     delete?: never
     options?: never
     head?: never
@@ -120,7 +120,7 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
-    BudgetLineView: {
+    BudgetLineDto: {
       label: string
       /** Format: int64 */
       monthlyCents: number
@@ -132,7 +132,7 @@ export interface components {
       /** @enum {string} */
       tone: 'NEUTRAL' | 'GOOD' | 'BAD'
     }
-    GameView: {
+    GameDto: {
       /** Format: uuid */
       id: string
       /** Format: int64 */
@@ -150,7 +150,7 @@ export interface components {
       }
       /** Format: int64 */
       moneyCents: number
-      budget: components['schemas']['BudgetLineView'][]
+      budget: components['schemas']['BudgetLineDto'][]
       /** Format: int32 */
       timeLeft: number
       /** Format: int32 */
@@ -159,11 +159,11 @@ export interface components {
       weeklyCapacity: number
       feed: components['schemas']['FeedEntry'][]
       people: components['schemas']['Person'][]
-      activities: components['schemas']['OptionView'][]
-      socialActions: components['schemas']['OptionView'][]
-      sideJobs: components['schemas']['SideJobView'][]
+      activities: components['schemas']['OptionDto'][]
+      socialActions: components['schemas']['OptionDto'][]
+      sideJobs: components['schemas']['SideJobDto'][]
     }
-    OptionView: {
+    OptionDto: {
       id: string
       name: string
       description?: string | null
@@ -189,7 +189,7 @@ export interface components {
       /** Format: int32 */
       look: number
     }
-    SideJobView: {
+    SideJobDto: {
       id: string
       name: string
       description: string
@@ -200,7 +200,7 @@ export interface components {
       active: boolean
       blocker?: string | null
     }
-    PlayerView: {
+    PlayerDto: {
       /** Format: uuid */
       id: string
     }
@@ -233,7 +233,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['GameView']
+          '*/*': components['schemas']['GameDto']
         }
       }
     }
@@ -258,12 +258,12 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['GameView']
+          '*/*': components['schemas']['GameDto']
         }
       }
     }
   }
-  createPlayer: {
+  create: {
     parameters: {
       query?: never
       header?: never
@@ -278,7 +278,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['PlayerView']
+          '*/*': components['schemas']['PlayerDto']
         }
       }
     }
@@ -300,7 +300,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['GameView']
+          '*/*': components['schemas']['GameDto']
         }
       }
     }
@@ -326,7 +326,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['GameView']
+          '*/*': components['schemas']['GameDto']
         }
       }
     }
@@ -350,7 +350,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['GameView']
+          '*/*': components['schemas']['GameDto']
         }
       }
     }
@@ -375,7 +375,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['GameView']
+          '*/*': components['schemas']['GameDto']
         }
       }
     }
@@ -397,7 +397,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['GameView']
+          '*/*': components['schemas']['GameDto']
         }
       }
     }

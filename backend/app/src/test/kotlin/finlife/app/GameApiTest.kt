@@ -1,8 +1,8 @@
 package finlife.app
 
-import finlife.app.api.GameView
-import finlife.app.api.PLAYER
-import finlife.app.api.PlayerView
+import finlife.app.controller.PLAYER
+import finlife.app.dto.GameDto
+import finlife.app.dto.PlayerDto
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.boot.test.web.server.LocalServerPort
@@ -34,7 +34,7 @@ class GameApiTest(
             .post()
             .uri("/players")
             .retrieve()
-            .body<PlayerView>()!!
+            .body<PlayerDto>()!!
             .id
 
     private fun call(
@@ -45,7 +45,7 @@ class GameApiTest(
         .uri(uri)
         .header(PLAYER, player.toString())
         .retrieve()
-        .body<GameView>()!!
+        .body<GameDto>()!!
 
     @Test
     fun `a life is created, played and found again`() {

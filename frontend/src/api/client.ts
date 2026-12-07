@@ -1,8 +1,8 @@
 import type { components } from './schema'
 
-export type Game = components['schemas']['GameView']
+export type Game = components['schemas']['GameDto']
 export type Person = components['schemas']['Person']
-export type Option = components['schemas']['OptionView']
+export type Option = components['schemas']['OptionDto']
 export type Stat = 'HAPPINESS' | 'HEALTH' | 'INTELLIGENCE' | 'LOOKS' | 'STRESS'
 
 export class ApiError extends Error {

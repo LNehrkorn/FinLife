@@ -1,0 +1,59 @@
+package finlife.app.dto
+
+import finlife.engine.ActivityKind
+import finlife.engine.FeedEntry
+import finlife.engine.Person
+import finlife.engine.Stat
+import java.util.UUID
+
+data class PlayerDto(
+    val id: UUID,
+)
+
+data class OptionDto(
+    val id: String,
+    val name: String,
+    val description: String?,
+    val kind: ActivityKind?,
+    val timeCost: Int,
+    val cost: Int,
+    val blocker: String?,
+)
+
+data class SideJobDto(
+    val id: String,
+    val name: String,
+    val description: String,
+    val weeklyHours: Int,
+    val monthlyPay: Int,
+    val active: Boolean,
+    val blocker: String?,
+)
+
+data class BudgetLineDto(
+    val label: String,
+    val monthlyCents: Long,
+)
+
+/** Everything the main screen shows, with the server deciding what is possible. */
+data class GameDto(
+    val id: UUID,
+    val seed: Long,
+    val name: String,
+    val female: Boolean,
+    val look: Int,
+    val age: Int,
+    val stage: String,
+    val alive: Boolean,
+    val stats: Map<Stat, Int>,
+    val moneyCents: Long,
+    val budget: List<BudgetLineDto>,
+    val timeLeft: Int,
+    val weeklyHours: Int,
+    val weeklyCapacity: Int,
+    val feed: List<FeedEntry>,
+    val people: List<Person>,
+    val activities: List<OptionDto>,
+    val socialActions: List<OptionDto>,
+    val sideJobs: List<SideJobDto>,
+)
