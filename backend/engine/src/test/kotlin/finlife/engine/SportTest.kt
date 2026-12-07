@@ -73,4 +73,22 @@ class SportTest {
         assertTrue(season.prize > 0)
         assertTrue(after.money > pro.money)
     }
+
+    @Test
+    fun `even with maximum training few make it to the pros and stars are rare`() {
+        val skills =
+            (0L until 1000L).map { seed ->
+                val random = Random(seed)
+                (6 until 23)
+                    .fold(sports.join(life(age = 6), "ball", random)) { s, age ->
+                        val trained = (0..3).fold(s.athlete!!) { a, i -> a.train(Math.pow(0.8, i.toDouble())) }.train(2.0)
+                        step.apply(s.copy(age = age, athlete = trained.copy(offers = emptyList())), random)
+                    }.athlete!!
+                    .skill
+            }
+        val pros = skills.count { it >= 68 } / 1000.0
+        val stars = skills.count { it >= 90 } / 1000.0
+        assertTrue(pros in 0.05..0.35, "Profi-Niveau: $pros")
+        assertTrue(stars < 0.03, "Superstars: $stars")
+    }
 }

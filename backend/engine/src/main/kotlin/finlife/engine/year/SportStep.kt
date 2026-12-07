@@ -21,6 +21,7 @@ private const val GOOD_RATING = 72
 private const val BAD_RATING = 55
 private const val MVP_RATING = 93
 private const val ROUNDS = 7
+private const val SCOUT_CHANCE = 0.4
 
 /** A sports year: skill grows and later fades, scouts call, seasons are played, contracts run out. */
 class SportStep(
@@ -33,7 +34,7 @@ class SportStep(
     ): GameState {
         val athlete = state.athlete?.takeUnless { it.retired } ?: return state
         val sport = sports.sport(athlete.sport)
-        val grown = athlete.copy(skill = (athlete.skill + growth(state, random)).coerceIn(0, 100), offers = emptyList())
+        val grown = athlete.copy(skill = grow(athlete, growth(state, random)), offers = emptyList())
         val after = if (grown.pro) season(state, sport, grown, random) else scout(state.copy(athlete = grown), sport, grown, random)
         val a = after.athlete ?: return after
         return if (a.pro && (state.age >= 35 || state.age >= 31 && a.skill < 70)) {
@@ -42,6 +43,12 @@ class SportStep(
             after
         }
     }
+
+    /** Gains stop at your talent, losses do not. */
+    private fun grow(
+        athlete: Athlete,
+        delta: Int,
+    ) = (athlete.skill + delta).coerceAtMost(maxOf(athlete.skill, athlete.talent)).coerceIn(0, 100)
 
     /** Fast progress while young, a plateau in the mid-twenties, decline from 30. Fitness helps. */
     private fun growth(
@@ -63,7 +70,7 @@ class SportStep(
             state.age > 23 &&
             athlete.seasons.isEmpty() ||
             athlete.skill < DISCOVERY_SKILL ||
-            !random.chance(0.6)
+            !random.chance(SCOUT_CHANCE)
         ) {
             return state
         }

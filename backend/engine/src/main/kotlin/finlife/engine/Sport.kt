@@ -73,6 +73,8 @@ data class Athlete(
     val seasons: List<Season> = emptyList(),
     val trophies: List<String> = emptyList(),
     val retired: Boolean = false,
+    /** Hidden ceiling: training and growth fade out as skill gets close to it. Few are born for the top. */
+    val talent: Int = 100,
 ) {
     val weeklyHours get() =
         if (retired) {
@@ -83,13 +85,15 @@ data class Athlete(
             CLUB_HOURS
         }
 
-    /** Training helps a lot at first and hardly at the top. */
-    fun train(gain: Double) = copy(skill = skill + (gain * (100 - skill) / 40).roundToInt())
+    /** Training helps a lot at first and not at all once you reach your talent. */
+    fun train(gain: Double) = copy(skill = skill + (gain * (talent - skill) / 20).roundToInt().coerceAtLeast(0))
 }
 
 private const val CLUB_HOURS = 4
 private const val PRO_HOURS = 30
 private const val MIN_AGE = 6
+private const val TALENT_MEAN = 55
+private const val TALENT_SPREAD = 13
 private const val NEGOTIATE_CHANCE = 0.55
 private const val NEGOTIATE_RAISE = 1.2
 
@@ -115,8 +119,9 @@ class Sports(
         val sport = sport(id)
         blocker(state)?.let { throw RuleViolation(it) }
         rule(state.athlete?.sport != id || state.athlete.retired) { "Da bist du schon im Verein." }
-        val talent = 20 + random.nextInt(25) + state.stats[Stat.HEALTH] / 10
-        return state.copy(athlete = Athlete(id, talent)).log("Du spielst jetzt ${sport.name} im Verein.", Tone.GOOD)
+        val talent = (TALENT_MEAN + TALENT_SPREAD * random.gaussian()).roundToInt().coerceIn(20, 99)
+        val start = 15 + random.nextInt(15) + state.stats[Stat.HEALTH] / 10
+        return state.copy(athlete = Athlete(id, start, talent = talent)).log("Du spielst jetzt ${sport.name} im Verein.", Tone.GOOD)
     }
 
     fun quit(state: GameState): GameState {
