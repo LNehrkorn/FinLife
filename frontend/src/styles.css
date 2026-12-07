@@ -592,6 +592,9 @@ button:focus-visible {
   background: none;
   color: inherit;
 }
+.bud.plain tr:last-child td {
+  font-weight: inherit;
+}
 .bud tr.me td {
   color: var(--hl);
   font-weight: 800;

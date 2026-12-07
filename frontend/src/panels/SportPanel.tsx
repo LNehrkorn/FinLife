@@ -43,7 +43,7 @@ const Offers = ({ athlete, run }: { athlete: Athlete; run: PanelProps['run'] }) 
 
 const Overview = ({ game, run, athlete }: PanelProps & { athlete: Athlete }) => (
   <>
-    <table className="bud">
+    <table className="bud plain">
       <tbody>
         <tr>
           <td>Sportart</td>
@@ -70,7 +70,9 @@ const Overview = ({ game, run, athlete }: PanelProps & { athlete: Athlete }) => 
     <div className="meter">
       <i style={{ width: `${athlete.skill}%` }} />
     </div>
-    {!athlete.pro && <p>Ab 16 schauen Scouts zu. Wer richtig gut ist, bekommt ein Profi-Angebot.</p>}
+    {!athlete.pro && !athlete.seasons.length && (
+      <p>Ab 16 schauen Scouts zu. Wer richtig gut ist, bekommt ein Profi-Angebot.</p>
+    )}
     <Offers athlete={athlete} run={run} />
     <Training game={game} run={run} />
     <Choice
@@ -85,7 +87,7 @@ const Table = ({ athlete }: { athlete: Athlete }) => {
   const last = athlete.seasons.at(-1)
   if (!last?.table.length) return <p>Noch keine Saison gespielt.</p>
   return (
-    <table className="bud">
+    <table className="bud plain">
       <tbody>
         {last.table.map((team, i) => (
           <tr key={team} className={team === last.team ? 'me' : ''}>
@@ -101,7 +103,7 @@ const Table = ({ athlete }: { athlete: Athlete }) => {
 }
 
 const Stats = ({ athlete }: { athlete: Athlete }) => (
-  <table className="bud">
+  <table className="bud plain">
     <tbody>
       {athlete.seasons.map((s) => (
         <tr key={s.age}>
@@ -147,7 +149,7 @@ export const SportPanel = ({ game, run }: PanelProps) => {
         {
           label: 'Trophäen',
           content: athlete.trophies.length ? (
-            <table className="bud">
+            <table className="bud plain">
               <tbody>
                 {athlete.trophies.map((t, i) => (
                   <tr key={i}>
