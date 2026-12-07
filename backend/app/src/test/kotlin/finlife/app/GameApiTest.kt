@@ -3,23 +3,24 @@ package finlife.app
 import finlife.app.controller.PLAYER
 import finlife.app.dto.GameDto
 import finlife.app.dto.PlayerDto
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.boot.test.web.server.LocalServerPort
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
-import org.testcontainers.postgresql.PostgreSQLContainer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @TestConfiguration(proxyBeanMethods = false)
 class Postgres {
+    @Bean(destroyMethod = "close")
+    fun postgres(): EmbeddedPostgres = EmbeddedPostgres.start()
+
     @Bean
-    @ServiceConnection
-    fun postgres() = PostgreSQLContainer("postgres:17-alpine")
+    fun dataSource(postgres: EmbeddedPostgres) = postgres.postgresDatabase
 }
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
