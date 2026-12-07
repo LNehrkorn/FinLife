@@ -19,7 +19,6 @@ class DesktopDatabase {
             .builder()
             .setDataDirectory(dataDir)
             .setCleanDataDirectory(false)
-            .setPort(54329)
             .start()
 
     @Bean
