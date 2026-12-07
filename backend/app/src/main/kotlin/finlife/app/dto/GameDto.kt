@@ -42,6 +42,18 @@ data class PersonDto(
     val actions: List<OptionDto>,
 )
 
+data class AnswerDto(
+    val id: String,
+    val label: String,
+)
+
+data class DecisionDto(
+    val id: Int,
+    val text: String,
+    val person: PersonDto?,
+    val options: List<AnswerDto>,
+)
+
 data class BudgetLineDto(
     val label: String,
     val monthlyCents: Long,
@@ -65,6 +77,7 @@ data class GameDto(
     val weeklyCapacity: Int,
     val feed: List<FeedEntry>,
     val people: List<PersonDto>,
+    val decisions: List<DecisionDto>,
     val activities: List<OptionDto>,
     val sideJobs: List<SideJobDto>,
 )

@@ -33,6 +33,21 @@ val testContent =
             listOf(
                 SocialAction("talk", "Zeit verbringen", 0, 1, bond = 10, feedText = "Zeit mit {name}."),
                 SocialAction("cinema", "Kino", 0, 1, cost = 15, bond = 10, feedText = "Kino.", freeWithFamily = true),
+                SocialAction("befriend", "Freundschaft", 0, 1, bond = 0, feedText = "", roles = setOf(Role.CLASSMATE), befriend = true),
+            ),
+        choices =
+            listOf(
+                ChoiceEvent(
+                    "friend-request",
+                    "{name} will befreundet sein.",
+                    chance = 1.0,
+                    person = Role.CLASSMATE,
+                    options =
+                        listOf(
+                            ChoiceOption("yes", "Ja", "Freunde mit {name}.", bond = 10, befriend = true),
+                            ChoiceOption("no", "Nein", "Abgelehnt.", bond = -10),
+                        ),
+                ),
             ),
         sideJobs = listOf(SideJob("paper", "Zeitung austragen", "", 13, 6, 80, mapOf(Stat.STRESS to 2))),
         events = emptyList(),

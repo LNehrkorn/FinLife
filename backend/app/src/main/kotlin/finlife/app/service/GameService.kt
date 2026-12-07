@@ -8,6 +8,7 @@ import finlife.app.repository.GameRepository
 import finlife.app.repository.GameStateRepository
 import finlife.app.repository.PlayerRepository
 import finlife.engine.Activities
+import finlife.engine.Decisions
 import finlife.engine.GameState
 import finlife.engine.LifeFactory
 import finlife.engine.Relationships
@@ -33,6 +34,7 @@ class GameService(
     private val year: YearPipeline,
     private val activities: Activities,
     private val relationships: Relationships,
+    private val decisions: Decisions,
     private val sideJobs: SideJobs,
 ) {
     fun start(playerId: UUID): GameDto {
@@ -62,6 +64,13 @@ class GameService(
         person: Int,
         action: String,
     ) = update(playerId, gameId) { relationships.interact(it, person, action) }
+
+    fun answer(
+        playerId: UUID,
+        gameId: UUID,
+        decision: Int,
+        option: String,
+    ) = update(playerId, gameId) { decisions.answer(it, decision, option) }
 
     fun takeSideJob(
         playerId: UUID,

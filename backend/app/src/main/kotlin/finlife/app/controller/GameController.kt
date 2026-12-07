@@ -47,6 +47,14 @@ class GameController(
         @PathVariable action: String,
     ) = games.interact(player, game, person, action)
 
+    @PostMapping("/{game}/decisions/{decision}/{option}")
+    fun answer(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable decision: Int,
+        @PathVariable option: String,
+    ) = games.answer(player, game, decision, option)
+
     @PutMapping("/{game}/side-jobs/{job}")
     fun takeSideJob(
         @RequestHeader(PLAYER) player: UUID,

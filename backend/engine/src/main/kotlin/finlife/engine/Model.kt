@@ -51,6 +51,7 @@ enum class Role(
     FATHER(true),
     SIBLING(true),
     CLASSMATE(false),
+    COLLEAGUE(false),
     FRIEND(false),
     ;
 
@@ -66,6 +67,8 @@ data class Person(
     val bond: Int,
     val look: Int,
 ) {
+    val firstName get() = name.substringBefore(' ')
+
     fun bondedBy(delta: Int) = copy(bond = (bond + delta).coerceIn(0, 100))
 }
 
@@ -83,6 +86,7 @@ data class GameState(
     val people: List<Person>,
     val feed: List<FeedEntry>,
     val alive: Boolean = true,
+    val decisions: List<Decision> = emptyList(),
 ) {
     fun log(
         text: String,
@@ -95,7 +99,17 @@ data class GameState(
     ) = copy(stats = stats.with(effects, factor))
 
     fun person(id: Int) = people.find { it.id == id } ?: throw RuleViolation("Diese Person gibt es nicht.")
+
+    fun withPerson(person: Person) = copy(people = people.map { if (it.id == person.id) person else it })
 }
+
+/** A question waiting for the player's answer; the options come from the choice event in the content. */
+data class Decision(
+    val id: Int,
+    val eventId: String,
+    val text: String,
+    val personId: Int? = null,
+)
 
 class RuleViolation(
     message: String,

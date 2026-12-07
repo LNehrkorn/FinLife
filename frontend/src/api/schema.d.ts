@@ -68,6 +68,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/decisions/{decision}/{option}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['answer']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/advance': {
     parameters: {
       query?: never
@@ -120,10 +136,21 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    AnswerDto: {
+      id: string
+      label: string
+    }
     BudgetLineDto: {
       label: string
       /** Format: int64 */
       monthlyCents: number
+    }
+    DecisionDto: {
+      /** Format: int32 */
+      id: number
+      text: string
+      person?: components['schemas']['PersonDto'] | null
+      options: components['schemas']['AnswerDto'][]
     }
     FeedEntry: {
       /** Format: int32 */
@@ -159,6 +186,7 @@ export interface components {
       weeklyCapacity: number
       feed: components['schemas']['FeedEntry'][]
       people: components['schemas']['PersonDto'][]
+      decisions: components['schemas']['DecisionDto'][]
       activities: components['schemas']['OptionDto'][]
       sideJobs: components['schemas']['SideJobDto'][]
     }
@@ -181,7 +209,7 @@ export interface components {
       id: number
       name: string
       /** @enum {string} */
-      role: 'MOTHER' | 'FATHER' | 'SIBLING' | 'CLASSMATE' | 'FRIEND'
+      role: 'MOTHER' | 'FATHER' | 'SIBLING' | 'CLASSMATE' | 'COLLEAGUE' | 'FRIEND'
       female: boolean
       /** Format: int32 */
       age: number
@@ -317,6 +345,32 @@ export interface operations {
         game: string
         person: number
         action: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  answer: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        decision: number
+        option: string
       }
       cookie?: never
     }

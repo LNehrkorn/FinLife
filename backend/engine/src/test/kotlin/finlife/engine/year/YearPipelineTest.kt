@@ -1,8 +1,10 @@
 package finlife.engine.year
 
 import finlife.engine.Budget
+import finlife.engine.Decision
 import finlife.engine.Money
 import finlife.engine.Role
+import finlife.engine.RuleViolation
 import finlife.engine.Schedule
 import finlife.engine.SideJob
 import finlife.engine.Stat
@@ -13,6 +15,7 @@ import finlife.engine.testContent
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -46,6 +49,12 @@ class YearPipelineTest {
         assertEquals("Erster Schultag!", state.feed.last { it.age == 6 }.text)
         assertEquals(4, state.people.count { it.role == Role.CLASSMATE })
         assertEquals(12 - 20 / 8, state.timeLeft)
+    }
+
+    @Test
+    fun `open questions must be answered before the year ends`() {
+        val asked = life().copy(decisions = listOf(Decision(1, "friend-request", "?")))
+        assertFailsWith<RuleViolation> { pipeline.advance(asked) }
     }
 
     @Test

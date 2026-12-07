@@ -1,6 +1,8 @@
 package finlife.app.mapper
 
+import finlife.app.dto.AnswerDto
 import finlife.app.dto.BudgetLineDto
+import finlife.app.dto.DecisionDto
 import finlife.app.dto.GameDto
 import finlife.app.dto.OptionDto
 import finlife.app.dto.PersonDto
@@ -50,6 +52,11 @@ class GameDtoMapper(
         weeklyCapacity = schedule.capacity(s),
         feed = s.feed,
         people = s.people.map { person(s, it) },
+        decisions =
+            s.decisions.map { d ->
+                val person = s.people.find { it.id == d.personId }?.let { person(s, it) }
+                DecisionDto(d.id, d.text, person, content.choice(d.eventId).options.map { AnswerDto(it.id, it.label) })
+            },
         activities = content.activities.map { activity(s, it) },
         sideJobs =
             content.sideJobs.map {
@@ -74,7 +81,7 @@ class GameDtoMapper(
         p.age,
         p.bond,
         p.look,
-        content.socialActions.map {
+        content.socialActions.filter { it.appliesTo(p) }.map {
             val cost = it.costFor(p)
             OptionDto(it.id, it.name, null, null, it.timeCost, cost, s.blocker(it, cost), s.usesLeft(it))
         },

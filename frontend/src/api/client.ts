@@ -51,6 +51,8 @@ export const api = {
   perform: (game: string, activity: string) => call('POST', `/games/${game}/activities/${activity}`),
   interact: (game: string, person: number, action: string) =>
     call('POST', `/games/${game}/people/${person}/actions/${action}`),
+  answer: (game: string, decision: number, option: string) =>
+    call('POST', `/games/${game}/decisions/${decision}/${option}`),
   takeSideJob: (game: string, job: string) => call('PUT', `/games/${game}/side-jobs/${job}`),
   quitSideJob: (game: string, job: string) => call('DELETE', `/games/${game}/side-jobs/${job}`),
 }

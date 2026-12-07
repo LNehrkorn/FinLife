@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api, type Person } from '../api/client'
 import { Portrait } from '../art/Portrait'
 import { Choice } from '../components/Modal'
+import { Tabs } from '../components/Tabs'
 import { optionHint } from '../format'
 import type { PanelProps } from './types'
 
@@ -10,16 +11,18 @@ const ROLES: Record<Person['role'], string> = {
   FATHER: 'Vater',
   SIBLING: 'Geschwister',
   CLASSMATE: 'Klasse',
+  COLLEAGUE: 'Arbeit',
   FRIEND: 'Freund:in',
 }
 
-const TABS = [
+const TABS: { label: string; roles: Person['role'][] }[] = [
   { label: 'Familie', roles: ['MOTHER', 'FATHER', 'SIBLING'] },
   { label: 'Klasse', roles: ['CLASSMATE'] },
+  { label: 'Arbeit', roles: ['COLLEAGUE'] },
   { label: 'Freunde', roles: ['FRIEND'] },
 ]
 
-const Row = ({ person, onClick }: { person: Person; onClick?: () => void }) => (
+export const Row = ({ person, onClick }: { person: Person; onClick?: () => void }) => (
   <button className="person" onClick={onClick} disabled={!onClick}>
     <Portrait person={person} />
     <span>
@@ -35,7 +38,6 @@ const Row = ({ person, onClick }: { person: Person; onClick?: () => void }) => (
 )
 
 export const PeoplePanel = ({ game, run }: PanelProps) => {
-  const [tab, setTab] = useState(0)
   const [selected, setSelected] = useState<number | null>(null)
   const person = game.people.find((p) => p.id === selected)
 
@@ -56,24 +58,21 @@ export const PeoplePanel = ({ game, run }: PanelProps) => {
       </>
     )
 
-  const people = game.people.filter((p) => TABS[tab].roles.includes(p.role))
+  const list = (roles: Person['role'][]) => {
+    const people = game.people.filter((p) => roles.includes(p.role))
+    return people.length ? (
+      people.map((p) => <Row key={p.id} person={p} onClick={() => setSelected(p.id)} />)
+    ) : (
+      <p className="sub">Hier ist gerade niemand.</p>
+    )
+  }
   return (
     <>
       <p>
-        Gemeinsame Zeit stärkt eure Beziehung. Wer sich nicht meldet, entfernt sich langsam. Aus der Klasse bleiben dir
-        nach dem Schulwechsel alle mit einer Beziehung ab 50 als Freunde.
+        Gemeinsame Zeit stärkt eure Beziehung. Wer sich nicht meldet, entfernt sich langsam. Aus Klasse und Arbeit
+        kannst du Leuten Freundschaft anbieten, je enger ihr seid, desto eher sagen sie ja.
       </p>
-      <div className="tabs">
-        {TABS.map(({ label }, i) => (
-          <button key={label} aria-pressed={i === tab} onClick={() => setTab(i)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      {people.map((p) => (
-        <Row key={p.id} person={p} onClick={() => setSelected(p.id)} />
-      ))}
-      {!people.length && <p className="sub">Hier ist gerade niemand.</p>}
+      <Tabs tabs={TABS.map(({ label, roles }) => ({ label, content: list(roles) }))} />
     </>
   )
 }

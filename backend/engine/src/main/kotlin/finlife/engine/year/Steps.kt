@@ -1,6 +1,7 @@
 package finlife.engine.year
 
 import finlife.engine.Budget
+import finlife.engine.Decision
 import finlife.engine.GameContent
 import finlife.engine.GameState
 import finlife.engine.Money
@@ -58,7 +59,7 @@ class PeopleStep : YearStep {
                             mapOf(Stat.HAPPINESS to -10),
                         ).log("${p.name} ist mit ${aged.age} Jahren gestorben.", Tone.BAD)
                 p.role == Role.FRIEND && aged.bond < 10 ->
-                    s.log("Du und ${p.name.substringBefore(' ')} habt euch aus den Augen verloren.")
+                    s.log("Du und ${p.firstName} habt euch aus den Augen verloren.")
                 else -> s.copy(people = s.people + aged)
             }
         }
@@ -177,4 +178,24 @@ class NewYearStep(
         state: GameState,
         random: Random,
     ) = state.copy(timeLeft = schedule.timePerYear(state), uses = emptyMap())
+}
+
+/** Up to two situations a year that wait for the player's answer. */
+class ChoiceStep(
+    private val content: GameContent,
+) : YearStep {
+    override fun apply(
+        state: GameState,
+        random: Random,
+    ) = content.choices
+        .filter { state.age in it.minAge..it.maxAge && random.chance(it.chance) }
+        .shuffled(random)
+        .take(2)
+        .fold(state) { s, event ->
+            val candidates = s.people.filter { it.role == event.person && it.bond >= event.minBond }
+            val person = candidates.randomOrNull(random)
+            if (event.person != null && person == null) return@fold s
+            val id = (s.decisions.maxOfOrNull { it.id } ?: 0) + 1
+            s.copy(decisions = s.decisions + Decision(id, event.id, event.text.replace("{name}", person?.firstName.orEmpty()), person?.id))
+        }
 }

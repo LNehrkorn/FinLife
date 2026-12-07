@@ -56,12 +56,16 @@ class Relationships(
     ): GameState {
         val person = state.person(personId)
         val action = content.socialAction(actionId)
+        rule(action.appliesTo(person)) { "Das passt bei ${person.firstName} nicht." }
         val (paid, factor) = state.spend(action, action.costFor(person))
         val bonded = person.bondedBy((action.bond * factor).toInt())
-        return paid
-            .copy(people = paid.people.map { if (it.id == personId) bonded else it })
-            .affect(action.effects, factor)
-            .log(action.feedText.replace("{name}", person.name.substringBefore(' ')), Tone.GOOD)
+        val done = paid.withPerson(bonded).affect(action.effects, factor)
+        return when {
+            !action.befriend -> done.log(action.feedText.replace("{name}", person.firstName), Tone.GOOD)
+            state.random().chance(bonded.bond / 60.0) ->
+                done.withPerson(bonded.copy(role = Role.FRIEND)).log("${person.firstName} ist jetzt mit dir befreundet!", Tone.GOOD)
+            else -> done.withPerson(bonded.bondedBy(-10)).log("${person.firstName} möchte lieber nicht. Vielleicht später.", Tone.BAD)
+        }
     }
 }
 

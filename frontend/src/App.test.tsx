@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Game } from './api/client'
 import { optionHint, statChanges } from './format'
+import { DecisionPanel } from './panels/DecisionPanel'
 import { PeoplePanel } from './panels/PeoplePanel'
 
 const stats = { HAPPINESS: 70, HEALTH: 80, INTELLIGENCE: 50, LOOKS: 60, STRESS: 20 }
@@ -31,6 +32,16 @@ describe('optionHint', () => {
   it('shows how often a limited job is still possible', () => {
     const lawn = { id: 'lawn', name: 'Rasen', description: 'Nachbarn', timeCost: 1, cost: -15, usesLeft: 2 }
     expect(optionHint(lawn)).toContain('1 Zeit · noch 2× dieses Jahr')
+  })
+})
+
+describe('DecisionPanel', () => {
+  it('answers the open question', () => {
+    const run = vi.fn()
+    const decisions = [{ id: 1, text: 'Ida fragt: Freunde?', options: [{ id: 'yes', label: 'Klar!' }] }]
+    render(<DecisionPanel game={{ ...game, decisions }} run={run} />)
+    fireEvent.click(screen.getByText('Klar!'))
+    expect(run).toHaveBeenCalledOnce()
   })
 })
 

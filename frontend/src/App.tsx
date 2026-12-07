@@ -8,19 +8,21 @@ import { TopBar } from './components/TopBar'
 import { statChanges } from './format'
 import { ActivitiesPanel } from './panels/ActivitiesPanel'
 import { BankPanel } from './panels/BankPanel'
+import { DecisionPanel } from './panels/DecisionPanel'
 import { JobPanel } from './panels/JobPanel'
 import { EndPanel, YearPanel } from './panels/LifePanels'
 import { PeoplePanel } from './panels/PeoplePanel'
 import { useGame, type Change } from './useGame'
 import { useTheme } from './useTheme'
 
-type PanelName = 'job' | 'bank' | 'people' | 'activities' | 'year' | 'end'
+type PanelName = 'job' | 'bank' | 'people' | 'activities' | 'decision' | 'year' | 'end'
 
 const PANELS: Record<PanelName, { title: string; color: string; art: ArtName[] }> = {
   job: { title: 'Beruf', color: '#f6e3d3', art: ['case'] },
   bank: { title: 'Bank', color: '#dfe4fb', art: ['bank', 'coin'] },
   people: { title: 'Freunde & Familie', color: '#ffdbe9', art: ['people'] },
   activities: { title: 'Aktivitäten', color: '#d6e4ff', art: ['dumbbell'] },
+  decision: { title: 'Was machst du?', color: '#fff0c7', art: ['people'] },
   year: { title: 'Ein schweres Jahr', color: '#dff3dc', art: ['sick', 'medkit'] },
   end: { title: 'Lebensbilanz', color: '#e7e2f3', art: ['avatar'] },
 }
@@ -51,6 +53,7 @@ export const App = () => {
   const advance = () =>
     change(api.advance).then((after) => {
       if (!after.alive) open('end')
+      else if (after.decisions.length) open('decision')
       else if (after.feed.some((e) => e.age === after.age && e.tone === 'BAD')) open('year')
     })
 
@@ -61,6 +64,7 @@ export const App = () => {
     bank: <BankPanel game={game} />,
     people: <PeoplePanel game={game} run={run} />,
     activities: <ActivitiesPanel game={game} run={run} />,
+    decision: <DecisionPanel game={game} run={run} />,
     year: <YearPanel game={game} />,
     end: <EndPanel game={game} onNewLife={newLife} />,
   }
@@ -78,8 +82,15 @@ export const App = () => {
       <Feed feed={game.feed} />
       <nav className="acts">
         {NAV.slice(0, 2).map(button)}
-        <button className="card year" disabled={busy || !game.alive} onClick={advance}>
-          +1 Jahr<small>{game.alive ? `${game.timeLeft} Zeit übrig` : 'Leben beendet'}</small>
+        <button
+          className="card year"
+          disabled={busy || !game.alive}
+          onClick={game.decisions.length ? () => open('decision') : advance}
+        >
+          +1 Jahr
+          <small>
+            {!game.alive ? 'Leben beendet' : game.decisions.length ? 'Erst entscheiden' : `${game.timeLeft} Zeit übrig`}
+          </small>
         </button>
         {NAV.slice(2).map(button)}
       </nav>

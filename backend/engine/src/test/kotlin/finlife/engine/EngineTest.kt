@@ -1,5 +1,6 @@
 package finlife.engine
 
+import finlife.engine.year.ChoiceStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -108,5 +109,32 @@ class SideJobsTest {
         assertEquals(30, schedule.capacity(life(stress = 100)))
         val busy = testContent.copy(sideJobs = listOf(SideJob("shift", "Schicht", "", 13, 50, 900)))
         assertFailsWith<RuleViolation> { SideJobs(busy, Schedule(busy)).take(life(age = 13), "shift") }
+    }
+}
+
+class FriendshipTest {
+    private val classmate = people.create(kotlin.random.Random(1), 9, Role.CLASSMATE, 8, 30)
+    private val school = life(age = 8).let { it.copy(people = it.people + classmate) }
+
+    @Test
+    fun `a close classmate accepts a friendship offer`() {
+        val state = Relationships(testContent).interact(school.withPerson(classmate.copy(bond = 80)), 9, "befriend")
+        assertEquals(Role.FRIEND, state.person(9).role)
+    }
+
+    @Test
+    fun `friendship is offered to classmates only`() {
+        assertFailsWith<RuleViolation> { Relationships(testContent).interact(school, 1, "befriend") }
+    }
+
+    @Test
+    fun `answering a request resolves it`() {
+        val asked = ChoiceStep(testContent).apply(school, kotlin.random.Random(1))
+        val decision = asked.decisions.single()
+        assertEquals("Ben will befreundet sein.", decision.text.replace("Mia", "Ben"))
+        val answered = Decisions(testContent).answer(asked, decision.id, "yes")
+        assertEquals(Role.FRIEND, answered.person(9).role)
+        assertEquals(40, answered.person(9).bond)
+        assertTrue(answered.decisions.isEmpty())
     }
 }

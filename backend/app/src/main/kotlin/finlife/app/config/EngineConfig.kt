@@ -2,6 +2,7 @@ package finlife.app.config
 
 import finlife.engine.Activities
 import finlife.engine.Budget
+import finlife.engine.Decisions
 import finlife.engine.GameContent
 import finlife.engine.LifeFactory
 import finlife.engine.PeopleFactory
@@ -9,6 +10,7 @@ import finlife.engine.Relationships
 import finlife.engine.Schedule
 import finlife.engine.SideJobs
 import finlife.engine.year.AgingStep
+import finlife.engine.year.ChoiceStep
 import finlife.engine.year.ClassmatesStep
 import finlife.engine.year.EventStep
 import finlife.engine.year.IncomeStep
@@ -39,6 +41,7 @@ class EngineConfig {
             events = json.load("events.json"),
             names = json.load("names.json"),
             quietYears = json.load("quiet-years.json"),
+            choices = json.load("choices.json"),
         )
 
     @Bean
@@ -58,6 +61,9 @@ class EngineConfig {
 
     @Bean
     fun activities(content: GameContent) = Activities(content)
+
+    @Bean
+    fun decisions(content: GameContent) = Decisions(content)
 
     @Bean
     fun relationships(content: GameContent) = Relationships(content)
@@ -81,6 +87,7 @@ class EngineConfig {
             PeopleStep(),
             ClassmatesStep(content, people),
             EventStep(content),
+            ChoiceStep(content),
             StressStep(content, schedule),
             MortalityStep(),
             QuietYearStep(content),

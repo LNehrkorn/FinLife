@@ -40,7 +40,14 @@ data class SocialAction(
     val effects: Effects = emptyMap(),
     val feedText: String,
     val freeWithFamily: Boolean = false,
+    /** Who this action is for, null for everyone. */
+    val roles: Set<Role>? = null,
+    /** Asks for friendship: the closer you are, the likelier a yes. */
+    val befriend: Boolean = false,
+    override val maxPerYear: Int? = null,
 ) : Action {
+    fun appliesTo(person: Person) = roles == null || person.role in roles
+
     /** Parents pay for family outings. */
     fun costFor(person: Person) = if (freeWithFamily && person.role.parent) 0 else cost
 }
@@ -68,6 +75,41 @@ data class LifeStage(
 ) {
     fun covers(age: Int) = age in fromAge..untilAge
 }
+
+/** A situation that asks the player what to do, e.g. a classmate wanting to be friends. */
+data class ChoiceEvent(
+    override val id: String,
+    val text: String,
+    val chance: Double,
+    val minAge: Int = 0,
+    val maxAge: Int = Int.MAX_VALUE,
+    /** Someone with this role and at least [minBond] asks; the text can use {name}. */
+    val person: Role? = null,
+    val minBond: Int = 0,
+    val options: List<ChoiceOption>,
+) : Identified {
+    fun option(id: String) = options.find { it.id == id } ?: throw RuleViolation("Diese Antwort gibt es nicht.")
+}
+
+data class ChoiceOption(
+    val id: String,
+    val label: String,
+    val text: String,
+    val tone: Tone = Tone.NEUTRAL,
+    val effects: Effects = emptyMap(),
+    val money: Int = 0,
+    val bond: Int = 0,
+    val befriend: Boolean = false,
+    /** Something may go wrong afterwards, e.g. getting caught. */
+    val risk: Risk? = null,
+)
+
+data class Risk(
+    val chance: Double,
+    val text: String,
+    val effects: Effects = emptyMap(),
+    val money: Int = 0,
+)
 
 data class RandomEvent(
     override val id: String,
@@ -102,9 +144,10 @@ data class GameContent(
     val events: List<RandomEvent>,
     val names: NamePool,
     val quietYears: List<QuietYear> = emptyList(),
+    val choices: List<ChoiceEvent> = emptyList(),
 ) {
     init {
-        listOf(activities, socialActions, sideJobs, events)
+        listOf(activities, socialActions, sideJobs, events, choices)
             .map { list -> list.map(Identified::id) }
             .forEach { ids -> require(ids.size == ids.toSet().size) { "Doppelte Inhalts-IDs: $ids" } }
         require(listOf(names.female, names.male, names.last).none { it.isEmpty() }) { "Namensliste ist leer" }
@@ -115,6 +158,8 @@ data class GameContent(
     fun activity(id: String) = activities.find { it.id == id } ?: throw RuleViolation("Unbekannte Aktivität: $id")
 
     fun socialAction(id: String) = socialActions.find { it.id == id } ?: throw RuleViolation("Unbekannte Aktion: $id")
+
+    fun choice(id: String) = choices.find { it.id == id } ?: throw RuleViolation("Unbekannte Frage: $id")
 
     fun sideJob(id: String) = sideJobs.find { it.id == id } ?: throw RuleViolation("Unbekannter Nebenjob: $id")
 }

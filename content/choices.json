@@ -1,0 +1,16 @@
+[
+  {
+    "id": "friend-request", "text": "{name} aus deiner Klasse fragt, ob ihr Freunde sein wollt.", "chance": 0.4, "minAge": 6, "person": "CLASSMATE", "minBond": 25,
+    "options": [
+      { "id": "yes", "label": "Klar, gerne!", "text": "Du und {name} seid jetzt Freunde.", "tone": "GOOD", "bond": 15, "befriend": true, "effects": { "HAPPINESS": 4 } },
+      { "id": "no", "label": "Lieber nicht", "text": "Du hast {name} abblitzen lassen. Etwas peinlich für euch beide.", "bond": -15 }
+    ]
+  },
+  {
+    "id": "colleague-request", "text": "{name} fragt, ob ihr nach Feierabend mal was trinken geht. Freundschaft?", "chance": 0.3, "minAge": 16, "person": "COLLEAGUE", "minBond": 25,
+    "options": [
+      { "id": "yes", "label": "Gute Idee!", "text": "Aus Kollegin oder Kollege wird Freundschaft: {name} gehört jetzt zu deinen Freunden.", "tone": "GOOD", "bond": 15, "befriend": true, "effects": { "HAPPINESS": 3 } },
+      { "id": "no", "label": "Lieber Arbeit und Privat trennen", "text": "Du hältst {name} auf Abstand.", "bond": -10 }
+    ]
+  }
+]
