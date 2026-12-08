@@ -42,9 +42,7 @@ export const PensionPanel = ({ game, run }: PanelProps) => {
           </tr>
         </tbody>
       </table>
-      <p>
-        Jedes Jahr mit Durchschnittsverdienst bringt einen Punkt. Die Lücke schließt du mit Vorsorge in den Finanzen.
-      </p>
+      <p>Jedes Jahr mit Durchschnittsverdienst bringt einen Punkt. Die Lücke schließt du mit privater Vorsorge.</p>
       {(['PLAN', 'LUMP_SUM'] as const).map((payout) => (
         <Choice
           key={payout}

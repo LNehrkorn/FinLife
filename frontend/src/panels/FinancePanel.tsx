@@ -1,10 +1,9 @@
 import { api, type Game } from '../api/client'
-import { Choice } from '../components/Modal'
-import { Tabs } from '../components/Tabs'
+import { Choice, Menu } from '../components/Modal'
 import { eur } from '../format'
 import { InsurancePanel } from './DoctorPanel'
 import { InvestPanel } from './InvestPanel'
-import { ProvisionPanel } from './PensionPanel'
+import { PensionPanel, ProvisionPanel } from './PensionPanel'
 import type { PanelProps } from './types'
 
 type Line = Game['budget'][number]
@@ -155,29 +154,75 @@ const Loans = ({ game, run }: PanelProps) => (
 export const FinancePanel = ({ game, run }: PanelProps) => {
   const income = game.budget.filter((l) => l.kind !== 'COST' && l.kind !== 'SAVING')
   const costs = game.budget.filter((l) => l.kind === 'COST' || l.kind === 'SAVING')
+  const home = game.finance.homes.find((h) => h.current)
+  const car = game.finance.cars.find((c) => c.owned)
   return (
-    <Tabs
-      tabs={[
-        { label: 'Übersicht', content: <Overview game={game} /> },
+    <Menu
+      items={[
         {
-          label: 'Einkommen',
-          content: income.length ? <Lines lines={income} total="Netto" /> : <p>Noch kein Einkommen.</p>,
-        },
-        {
-          label: 'Ausgaben',
-          content: costs.length ? (
-            <Lines lines={costs} total="Summe" />
-          ) : (
-            <p>Keine festen Ausgaben. Danke, Mama und Papa!</p>
+          label: 'Budget',
+          hint: 'Einkommen und Ausgaben im Monat',
+          content: (
+            <Menu
+              items={[
+                {
+                  label: 'Einkommen',
+                  hint: eur(sum(income)),
+                  content: income.length ? <Lines lines={income} total="Netto" /> : <p>Noch kein Einkommen.</p>,
+                },
+                {
+                  label: 'Ausgaben',
+                  hint: eur(sum(costs)),
+                  content: costs.length ? (
+                    <Lines lines={costs} total="Summe" />
+                  ) : (
+                    <p>Keine festen Ausgaben. Danke, Mama und Papa!</p>
+                  ),
+                },
+              ]}
+            />
           ),
         },
-        { label: 'Wohnen', content: <Homes game={game} run={run} /> },
-        { label: 'Auto', content: <Cars game={game} run={run} /> },
-        { label: 'Kredite', content: <Loans game={game} run={run} /> },
-        { label: 'Versicherung', content: <InsurancePanel game={game} run={run} /> },
-        { label: 'Investieren', content: <InvestPanel game={game} run={run} /> },
-        { label: 'Vorsorge', content: <ProvisionPanel game={game} run={run} /> },
+        {
+          label: 'Wohnen & Auto',
+          hint: [home?.name ?? 'bei den Eltern', car?.name].filter(Boolean).join(' · '),
+          content: (
+            <Menu
+              items={[
+                { label: 'Wohnen', content: <Homes game={game} run={run} /> },
+                { label: 'Auto', content: <Cars game={game} run={run} /> },
+              ]}
+            />
+          ),
+        },
+        {
+          label: 'Kredite',
+          hint: game.finance.loans.length ? `${game.finance.loans.length} laufend` : 'Geld leihen',
+          content: <Loans game={game} run={run} />,
+        },
+        { label: 'Versicherung', hint: 'Krankenversicherung', content: <InsurancePanel game={game} run={run} /> },
+        {
+          label: 'Investieren',
+          hint: `Depot ${eur(game.finance.depot.valueCents)}`,
+          content: <InvestPanel game={game} run={run} />,
+        },
+        {
+          label: 'Rente & Vorsorge',
+          hint: 'Gesetzliche Rente und private Vorsorge',
+          content: (
+            <Menu
+              items={[
+                ...(game.age >= 18
+                  ? [{ label: 'Gesetzliche Rente', content: <PensionPanel game={game} run={run} /> }]
+                  : []),
+                { label: 'Private Vorsorge', content: <ProvisionPanel game={game} run={run} /> },
+              ]}
+            />
+          ),
+        },
       ]}
-    />
+    >
+      <Overview game={game} />
+    </Menu>
   )
 }

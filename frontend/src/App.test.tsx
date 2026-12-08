@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Game } from './api/client'
+import { Modal } from './components/Modal'
 import { careerLabel, optionHint, statChanges } from './format'
 import { CareerPanel } from './panels/CareerPanel'
 import { DecisionPanel } from './panels/DecisionPanel'
@@ -29,6 +30,15 @@ const game = {
 
 afterEach(cleanup)
 
+/** Panels navigate their sub-screens through the pop-up around them. */
+const show = (ui: React.ReactNode) =>
+  render(
+    <Modal title="Test" scene={{ color: '', art: [] }} result={null} onContinue={vi.fn()} onClose={vi.fn()}>
+      {ui}
+    </Modal>,
+  )
+const back = () => fireEvent.click(screen.getByLabelText(/^Zurück/))
+
 describe('statChanges', () => {
   it('lists only what changed', () => {
     expect(statChanges(game, { ...game, stats: { ...stats, HEALTH: 82, STRESS: 17 } })).toBe('Gesundheit +2, Stress −3')
@@ -53,7 +63,7 @@ describe('DecisionPanel', () => {
 })
 
 describe('CareerPanel', () => {
-  it('shows the school with its grades and classmates', () => {
+  it('shows school actions first and grades and classmates one screen deeper', () => {
     const school = { name: 'Gymnasium', grades: [2.3, 1.9], average: 2.1, untilAge: 17, degree: 'Abitur' }
     const props = {
       ...game,
@@ -65,8 +75,13 @@ describe('CareerPanel', () => {
       weeklyHours: 34,
       weeklyCapacity: 40,
     }
-    render(<CareerPanel game={props} run={vi.fn()} />)
+    show(<CareerPanel game={props} run={vi.fn()} />)
+    expect(screen.queryByText('Ida Roth')).toBeNull()
+    fireEvent.click(screen.getByText('Zeugnisse'))
     expect(screen.getByText('2,1')).toBeTruthy()
+    back()
+    fireEvent.click(screen.getByText('Meine Klasse'))
+    expect(screen.getByRole('heading').textContent).toBe('Meine Klasse')
     expect(screen.getByText('Ida Roth')).toBeTruthy()
   })
 })
@@ -106,9 +121,11 @@ describe('FinancePanel', () => {
       { label: 'Sparplan Welt', monthlyCents: -10000, kind: 'SAVING' },
     ]
     const finance = { homes: [], cars: [], loans: [], loanOffers: [], depot }
-    render(<FinancePanel game={{ ...game, budget, finance, moneyCents: 0 } as unknown as Game} run={vi.fn()} />)
+    show(<FinancePanel game={{ ...game, budget, finance, moneyCents: 0 } as unknown as Game} run={vi.fn()} />)
+    fireEvent.click(screen.getByText('Budget'))
     fireEvent.click(screen.getByText('Einkommen'))
     expect(screen.getByText('Netto').nextSibling?.textContent).toMatch(/2.700/)
+    back()
     fireEvent.click(screen.getByText('Ausgaben'))
     expect(screen.getByText('Miete WG')).toBeTruthy()
     expect(screen.getByText('Sparplan Welt')).toBeTruthy()
@@ -117,7 +134,7 @@ describe('FinancePanel', () => {
   it('buys the chosen amount of a fund', () => {
     const run = vi.fn()
     const finance = { homes: [], cars: [], loans: [], loanOffers: [], depot }
-    render(<FinancePanel game={{ ...game, budget: [], finance, moneyCents: 0 } as unknown as Game} run={run} />)
+    show(<FinancePanel game={{ ...game, budget: [], finance, moneyCents: 0 } as unknown as Game} run={run} />)
     fireEvent.click(screen.getByText('Investieren'))
     fireEvent.click(screen.getByText('Fonds'))
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '250' } })
@@ -127,9 +144,9 @@ describe('FinancePanel', () => {
 })
 
 describe('PeoplePanel', () => {
-  it('shows classmates in their own tab and lets you spend time with them', () => {
+  it('shows classmates in their own group and lets you spend time with them', () => {
     const run = vi.fn()
-    render(<PeoplePanel game={game} run={run} />)
+    show(<PeoplePanel game={game} run={run} />)
     expect(screen.queryByText('Ida Roth')).toBeNull()
 
     fireEvent.click(screen.getByText('Klasse'))
@@ -162,7 +179,7 @@ describe('SportPanel', () => {
       strengths: { 'FC Sternbach': 90, 'SC Talheim': 67 },
     }
     const sport = { choices: [], blocker: 'Du bist schon Profi.', athlete }
-    render(<SportPanel game={{ ...game, activities: [], sport } as unknown as Game} run={run} />)
+    show(<SportPanel game={{ ...game, activities: [], sport } as unknown as Game} run={run} />)
     fireEvent.click(screen.getByText('Mehr Gehalt fordern'))
     expect(run).toHaveBeenCalledOnce()
     fireEvent.click(screen.getByText('Tabelle'))

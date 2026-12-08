@@ -1,7 +1,6 @@
 import { Art } from '../art/Art'
 import { api, type Game } from '../api/client'
-import { Choice } from '../components/Modal'
-import { Tabs } from '../components/Tabs'
+import { Choice, Menu } from '../components/Modal'
 import { eur, optionHint } from '../format'
 import type { PanelProps } from './types'
 
@@ -141,13 +140,13 @@ export const SportPanel = ({ game, run }: PanelProps) => {
     )
   if (!athlete.pro && !athlete.seasons.length) return <Overview game={game} run={run} athlete={athlete} />
   return (
-    <Tabs
-      tabs={[
-        { label: 'Karriere', content: <Overview game={game} run={run} athlete={athlete} /> },
+    <Menu
+      items={[
         ...(athlete.kind === 'TEAM' ? [{ label: 'Tabelle', content: <Table athlete={athlete} /> }] : []),
-        { label: 'Statistik', content: <Stats athlete={athlete} /> },
+        { label: 'Statistik', hint: `${athlete.seasons.length} Saisons`, content: <Stats athlete={athlete} /> },
         {
           label: 'Trophäen',
+          hint: `${athlete.trophies.length} Titel`,
           content: athlete.trophies.length ? (
             <table className="bud plain">
               <tbody>
@@ -163,6 +162,8 @@ export const SportPanel = ({ game, run }: PanelProps) => {
           ),
         },
       ]}
-    />
+    >
+      <Overview game={game} run={run} athlete={athlete} />
+    </Menu>
   )
 }

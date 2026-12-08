@@ -232,25 +232,6 @@ button:focus-visible {
   background: light-dark(#fff3e6, #2d2648);
   flex: none;
 }
-.tabs {
-  display: flex;
-  gap: 6px;
-  margin: 8px 0 2px;
-  flex-wrap: wrap;
-}
-.tabs button {
-  border: 0;
-  border-radius: 99px;
-  padding: 8px 14px;
-  min-height: 40px;
-  background: var(--line);
-  font-weight: 800;
-  font-size: 14px;
-}
-.tabs button[aria-pressed='true'] {
-  background: var(--hl);
-  color: #fff;
-}
 .link {
   border: 0;
   background: none;
@@ -342,6 +323,9 @@ button:focus-visible {
   z-index: 2;
   box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.3);
 }
+.x.back {
+  right: 64px;
+}
 .mb {
   padding: 18px 22px 22px;
 }
@@ -382,6 +366,13 @@ button:focus-visible {
   display: block;
   color: var(--mute);
   font-size: 14px;
+}
+.opt.more::after {
+  content: '›';
+  margin-left: auto;
+  color: var(--mute);
+  font-size: 26px;
+  font-weight: 800;
 }
 .opt.main {
   background: var(--sun);

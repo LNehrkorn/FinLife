@@ -1,7 +1,6 @@
 import { Art, type ArtName } from '../art/Art'
 import { api } from '../api/client'
-import { Choice } from '../components/Modal'
-import { Tabs } from '../components/Tabs'
+import { Choice, Menu } from '../components/Modal'
 import { optionHint } from '../format'
 import { DoctorPanel } from './DoctorPanel'
 import { SportPanel } from './SportPanel'
@@ -27,12 +26,26 @@ const Leisure = ({ game, run }: PanelProps) => (
   </>
 )
 
-export const ActivitiesPanel = ({ game, run }: PanelProps) => (
-  <Tabs
-    tabs={[
-      { label: 'Freizeit', content: <Leisure game={game} run={run} /> },
-      { label: 'Sport', content: <SportPanel game={game} run={run} /> },
-      { label: 'Arzt', content: <DoctorPanel game={game} run={run} /> },
-    ]}
-  />
-)
+export const ActivitiesPanel = ({ game, run }: PanelProps) => {
+  const { athlete } = game.sport
+  return (
+    <Menu
+      items={[
+        {
+          label: 'Sport',
+          hint: athlete && !athlete.retired ? athlete.sport : 'Im Verein anfangen',
+          icon: <Art name="dumbbell" size={36} />,
+          content: <SportPanel game={game} run={run} />,
+        },
+        {
+          label: 'Arzt',
+          hint: game.health.illnesses.length ? 'Du bist krank' : 'Vorsorge und Behandlung',
+          icon: <Art name="medkit" size={36} />,
+          content: <DoctorPanel game={game} run={run} />,
+        },
+      ]}
+    >
+      <Leisure game={game} run={run} />
+    </Menu>
+  )
+}
