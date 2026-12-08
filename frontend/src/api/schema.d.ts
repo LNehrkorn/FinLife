@@ -132,6 +132,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/career/employer': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['switchEmployer']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/car/{car}': {
     parameters: {
       query?: never
@@ -190,6 +206,22 @@ export interface paths {
     get?: never
     put?: never
     post: operations['answerOffer']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/sport/apply/{team}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['applyToTeam']
     delete?: never
     options?: never
     head?: never
@@ -557,6 +589,13 @@ export interface components {
       investedCents: number
       products: components['schemas']['ProductDto'][]
     }
+    EconomyDto: {
+      phase: string
+      /** Format: double */
+      inflation: number
+      /** Format: double */
+      priceLevel: number
+    }
     FeedEntry: {
       /** Format: int32 */
       age: number
@@ -602,6 +641,7 @@ export interface components {
       }
       /** Format: int64 */
       moneyCents: number
+      economy: components['schemas']['EconomyDto']
       budget: components['schemas']['BudgetLineDto'][]
       /** Format: int32 */
       timeLeft: number
@@ -1016,7 +1056,9 @@ export interface operations {
   }
   moveTo: {
     parameters: {
-      query?: never
+      query?: {
+        cash?: boolean
+      }
       header: {
         'X-Player-Id': string
       }
@@ -1074,6 +1116,30 @@ export interface operations {
       path: {
         game: string
         on: boolean
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  switchEmployer: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
       }
       cookie?: never
     }
@@ -1167,6 +1233,31 @@ export interface operations {
         game: string
         index: number
         answer: 'ACCEPT' | 'REJECT' | 'NEGOTIATE'
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  applyToTeam: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        team: string
       }
       cookie?: never
     }
@@ -1412,7 +1503,9 @@ export interface operations {
   }
   perform: {
     parameters: {
-      query?: never
+      query?: {
+        travel?: 'ECONOMY' | 'BUSINESS' | 'FIRST'
+      }
       header: {
         'X-Player-Id': string
       }

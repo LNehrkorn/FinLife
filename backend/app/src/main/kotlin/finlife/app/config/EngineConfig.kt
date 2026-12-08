@@ -33,6 +33,7 @@ import finlife.engine.TaxRules
 import finlife.engine.year.AgingStep
 import finlife.engine.year.CareerStep
 import finlife.engine.year.ChoiceStep
+import finlife.engine.year.EconomyStep
 import finlife.engine.year.EventStep
 import finlife.engine.year.IllnessStep
 import finlife.engine.year.IncomeStep
@@ -199,6 +200,7 @@ class EngineConfig {
             TaxReportStep(careers, taxes),
             LoanStep(),
             MarketStep(investments),
+            EconomyStep(investments.rules, people),
             PensionStep(pensions, investments),
             AgingStep(content),
             PeopleStep(),

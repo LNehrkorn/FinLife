@@ -94,12 +94,13 @@ class Finances(
 
     /** Cash needed for buying: equity plus purchase costs, or the full price plus purchase costs when paying [cash]. */
     fun upfront(
+        state: GameState,
         home: Home,
         cash: Boolean = false,
     ) = when {
         home.kind == HomeKind.RENT -> 0
-        cash -> (home.price * (1 + rules.purchaseCosts)).toInt()
-        else -> (home.price * (rules.minEquity + rules.purchaseCosts)).toInt()
+        cash -> (state.price(home.price) * (1 + rules.purchaseCosts)).toInt()
+        else -> (state.price(home.price) * (rules.minEquity + rules.purchaseCosts)).toInt()
     }
 
     /** What is still owed on the home, or null if it is not financed. */
@@ -108,14 +109,16 @@ class Finances(
         home: Home,
     ) = state.loans.find { it.homeId == home.id }?.balance
 
-    fun mortgage(home: Home) =
-        Loan.annuity(
-            "Baukredit ${home.name}",
-            (home.price * (1 - rules.minEquity)).toInt(),
-            rules.mortgageRate,
-            rules.mortgageYears,
-            home.id,
-        )
+    fun mortgage(
+        state: GameState,
+        home: Home,
+    ) = Loan.annuity(
+        "Baukredit ${home.name}",
+        (state.price(home.price) * (1 - rules.minEquity)).toInt(),
+        rules.mortgageRate,
+        rules.mortgageYears,
+        home.id,
+    )
 
     fun homeBlocker(
         state: GameState,
@@ -125,17 +128,17 @@ class Finances(
         !state.alive -> "Dieses Leben ist vorbei."
         state.age < home.minAge -> "Ab ${home.minAge} Jahren möglich."
         state.home == home.id -> "Hier wohnst du schon."
-        state.money + sale(state) < Money.euros(upfront(home, cash)) ->
+        state.money + sale(state) < Money.euros(upfront(state, home, cash)) ->
             when {
                 home.kind == HomeKind.RENT -> "Mit Minus auf dem Konto vermietet dir niemand etwas."
-                cash -> "Bar reicht es nicht: ${upfront(home, true)} € nötig."
-                else -> "Dafür fehlt Eigenkapital: ${upfront(home)} € nötig."
+                cash -> "Bar reicht es nicht: ${upfront(state, home, true)} € nötig."
+                else -> "Dafür fehlt Eigenkapital: ${upfront(state, home)} € nötig."
             }
         home.kind == HomeKind.BUY &&
             !cash &&
             !bankAgrees(
                 state,
-                mortgage(home).monthly,
+                mortgage(state, home).monthly,
             ) -> "Die Bank sagt nein: Die Rate wäre zu hoch für dein Einkommen."
         else -> null
     }
@@ -149,11 +152,15 @@ class Finances(
         val home = home(homeId)
         homeBlocker(state, home, cash)?.let { throw RuleViolation(it) }
         val sold = sellHome(state)
-        val moved = sold.copy(home = home.id, money = sold.money - Money.euros(upfront(home, cash)))
+        val moved = sold.copy(home = home.id, money = sold.money - Money.euros(upfront(state, home, cash)))
         return when {
             home.kind == HomeKind.RENT -> moved.log("Umgezogen: ${home.name}.", Tone.GOOD)
             cash -> moved.log("Bar gekauft: ${home.name}! Schuldenfrei und der Schlüssel gehört dir.", Tone.GOOD)
-            else -> moved.copy(loans = moved.loans + mortgage(home)).log("Gekauft: ${home.name}! Der Schlüssel gehört dir.", Tone.GOOD)
+            else ->
+                moved
+                    .copy(
+                        loans = moved.loans + mortgage(state, home),
+                    ).log("Gekauft: ${home.name}! Der Schlüssel gehört dir.", Tone.GOOD)
         }
     }
 
@@ -170,7 +177,7 @@ class Finances(
         !state.alive -> "Dieses Leben ist vorbei."
         state.age < 18 -> "Erst mit Führerschein ab 18."
         state.car == car.id -> "Fährst du schon."
-        state.money < Money.euros(car.price) -> "Nicht genug Geld."
+        state.money < Money.euros(state.price(car.price)) -> "Nicht genug Geld."
         else -> null
     }
 
@@ -182,13 +189,13 @@ class Finances(
         carBlocker(state, car)?.let { throw RuleViolation(it) }
         return sellCar(state)
             .let {
-                it.copy(car = car.id, money = it.money - Money.euros(car.price))
+                it.copy(car = car.id, money = it.money - Money.euros(state.price(car.price)))
             }.log("Neues Auto: ${car.name}. Brumm!", Tone.GOOD)
     }
 
     fun sellCar(state: GameState): GameState {
         val car = state.car?.let(::car) ?: return state
-        val resale = (car.price * rules.carResale).toInt()
+        val resale = (state.price(car.price) * rules.carResale).toInt()
         return state.copy(car = null, money = state.money + Money.euros(resale)).log("${car.name} für $resale € verkauft.")
     }
 
@@ -248,7 +255,7 @@ class Finances(
         state.home
             ?.let(::home)
             ?.takeIf { it.kind == HomeKind.BUY }
-            ?.let { h -> Money.euros(h.price) - (debt(state, h) ?: Money.ZERO) } ?: Money.ZERO
+            ?.let { h -> Money.euros(state.price(h.price)) - (debt(state, h) ?: Money.ZERO) } ?: Money.ZERO
 
     private fun sellHome(state: GameState): GameState {
         val owned = state.home?.let(::home)?.takeIf { it.kind == HomeKind.BUY } ?: return state
@@ -274,10 +281,10 @@ class Housing(
                 } else {
                     "Nebenkosten ${home.name}"
                 },
-                Money.euros(-home.monthly),
+                Money.euros(-state.price(home.monthly)),
                 LineKind.COST,
             ),
-            BudgetLine("Lebensmittel & Alltag", Money.euros(-rules.livingCosts), LineKind.COST),
+            BudgetLine("Lebensmittel & Alltag", Money.euros(-state.price(rules.livingCosts)), LineKind.COST),
         )
     }
 }
@@ -290,7 +297,7 @@ class CarCosts(
             state.car?.let { id ->
                 content.cars.first { it.id == id }
             },
-        ).map { BudgetLine("Auto: ${it.name}", Money.euros(-it.monthly), LineKind.COST) }
+        ).map { BudgetLine("Auto: ${it.name}", Money.euros(-state.price(it.monthly)), LineKind.COST) }
 }
 
 class LoanRates : BudgetSource {

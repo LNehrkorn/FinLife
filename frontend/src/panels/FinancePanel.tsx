@@ -8,6 +8,8 @@ import type { PanelProps } from './types'
 
 type Line = Game['budget'][number]
 
+const percent = (rate: number) => `${(rate * 100).toFixed(1).replace('.', ',')} %`
+
 const sum = (lines: Line[]) => lines.reduce((total, line) => total + line.monthlyCents, 0)
 
 const Lines = ({ lines, total }: { lines: Line[]; total: string }) => (
@@ -57,6 +59,16 @@ const Overview = ({ game }: { game: Game }) => {
         <tr>
           <td>Schulden</td>
           <td>{eur(debt)}</td>
+        </tr>
+        <tr>
+          <td>Wirtschaft</td>
+          <td>
+            {game.economy.phase}, Inflation {percent(game.economy.inflation)}
+          </td>
+        </tr>
+        <tr>
+          <td>Preise seit deiner Geburt</td>
+          <td>+{percent(game.economy.priceLevel - 1)}</td>
         </tr>
       </tbody>
     </table>
@@ -166,8 +178,6 @@ const Cars = ({ game, run }: PanelProps) => (
     )}
   </>
 )
-
-const percent = (rate: number) => `${(rate * 100).toFixed(1).replace('.', ',')} %`
 
 const Loans = ({ game, run }: PanelProps) => (
   <>

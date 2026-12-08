@@ -8,7 +8,7 @@ private const val DIMINISHING = 0.8
 /** Why the action is not possible right now, or null if it is. */
 fun GameState.blocker(
     action: Action,
-    cost: Int = action.cost,
+    cost: Int = price(action.cost),
 ) = when {
     !alive -> "Dieses Leben ist vorbei."
     age < action.minAge -> "Ab ${action.minAge} Jahren möglich."
@@ -26,7 +26,7 @@ fun GameState.usesLeft(action: Action) = action.maxPerYear?.let { it - (uses[act
 /** Pays for the action and returns the effect factor, which shrinks with each repeat in the same year. */
 private fun GameState.spend(
     action: Action,
-    cost: Int = action.cost,
+    cost: Int = price(action.cost),
 ): Pair<GameState, Double> {
     blocker(action, cost)?.let { throw RuleViolation(it) }
     val used = uses[action.id] ?: 0
@@ -47,7 +47,7 @@ class Activities(
     ): GameState {
         val activity = content.activity(activityId)
         rule(travel == Travel.ECONOMY || activity.flight > 0) { "Dahin geht es ohne Flug." }
-        val (paid, spent) = state.spend(activity, activity.price(travel))
+        val (paid, spent) = state.spend(activity, state.price(activity.price(travel)))
         val factor = spent * travel.comfort
         val done =
             paid
@@ -78,7 +78,7 @@ class Relationships(
         val action = content.socialAction(actionId)
         rule(action.appliesTo(person)) { "Das passt bei ${person.firstName} nicht." }
         if (action.romance == Romance.ASK_OUT) rule(state.people.none { it.role.partner }) { "Du bist schon vergeben." }
-        val (paid, factor) = state.spend(action, action.costFor(person))
+        val (paid, factor) = state.spend(action, state.price(action.costFor(person)))
         val bonded = person.bondedBy((action.bond * factor).toInt())
         val done = paid.withPerson(bonded).affect(action.effects, factor)
         action.romance?.let { return romance(state, done, bonded, it) }

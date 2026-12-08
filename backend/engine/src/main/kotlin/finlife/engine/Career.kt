@@ -178,8 +178,16 @@ class Careers(
         val job = path(Track.JOB, id) as Profession
         val level = ((state.experience[id] ?: 0) / YEARS_PER_LEVEL).coerceAtMost(job.levels.lastIndex)
         return state
-            .copy(occupation = Occupation(Track.JOB, id, state.age, level = level, monthlyGross = job.levels[level].monthlyGross))
-            .log("Neuer Job: ${job.levels[level].title}. Auf gute Zusammenarbeit!", Tone.GOOD)
+            .copy(
+                occupation =
+                    Occupation(
+                        Track.JOB,
+                        id,
+                        state.age,
+                        level = level,
+                        monthlyGross = state.price(job.levels[level].monthlyGross),
+                    ),
+            ).log("Neuer Job: ${job.levels[level].title}. Auf gute Zusammenarbeit!", Tone.GOOD)
             .newCircle(Role.COLLEAGUE, 4, factory, random)
     }
 
@@ -252,7 +260,7 @@ class Careers(
         val o = state.occupation ?: return 0
         return when (val path = path(o.track, o.id)) {
             is Profession -> if (o.overtime) (o.monthlyGross * OVERTIME_BONUS).toInt() else o.monthlyGross
-            is Apprenticeship -> path.monthlyPay[(state.age - o.since).coerceIn(0, path.monthlyPay.lastIndex)]
+            is Apprenticeship -> state.price(path.monthlyPay[(state.age - o.since).coerceIn(0, path.monthlyPay.lastIndex)])
             is Study -> 0
         }
     }

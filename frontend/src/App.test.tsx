@@ -27,6 +27,7 @@ const person = (id: number, name: string, role: Game['people'][number]['role']) 
 const game = {
   id: 'g',
   stats,
+  economy: { phase: 'Normal', inflation: 0.02, priceLevel: 1.1 },
   people: [person(1, 'Mia Berger', 'MOTHER'), person(2, 'Ida Roth', 'CLASSMATE')],
 } as unknown as Game
 

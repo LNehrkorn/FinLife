@@ -5,6 +5,7 @@ import finlife.app.dto.AthleteDto
 import finlife.app.dto.BudgetLineDto
 import finlife.app.dto.CareerDto
 import finlife.app.dto.DecisionDto
+import finlife.app.dto.EconomyDto
 import finlife.app.dto.GameDto
 import finlife.app.dto.HealthDto
 import finlife.app.dto.IllnessDto
@@ -24,6 +25,7 @@ import finlife.engine.Careers
 import finlife.engine.Doctor
 import finlife.engine.GameContent
 import finlife.engine.GameState
+import finlife.engine.Investments
 import finlife.engine.Path
 import finlife.engine.Pensions
 import finlife.engine.Person
@@ -50,6 +52,7 @@ class GameDtoMapper(
     private val sports: Sports,
     private val doctor: Doctor,
     private val pensions: Pensions,
+    private val investments: Investments,
 ) {
     fun toDto(
         id: UUID,
@@ -73,6 +76,10 @@ class GameDtoMapper(
             alive = s.alive,
             stats = s.stats.values,
             moneyCents = s.money.cents,
+            economy =
+                investments.market(s).regime.let { id ->
+                    EconomyDto(investments.rules.regime(id).name, s.inflation, s.priceLevel)
+                },
             budget = budget.lines(s).map { BudgetLineDto(it.label, it.monthly.cents, it.kind) },
             timeLeft = s.timeLeft,
             weeklyHours = schedule.occupiedHours(s),
@@ -101,7 +108,7 @@ class GameDtoMapper(
             pension =
                 PensionDto(
                     s.pensionPoints,
-                    pensions.pension(s.pensionPoints, s.retiredAt ?: s.age),
+                    pensions.pension(s.pensionPoints, s.retiredAt ?: s.age, s.priceLevel),
                     pensions.expected(s),
                     pensions.rules.age,
                     pensions.rules.earliest,
@@ -116,7 +123,7 @@ class GameDtoMapper(
                 HealthDto(
                     s.insurance,
                     doctor.viaParents(s),
-                    content.insurance,
+                    content.insurance.map { it.copy(monthly = s.price(it.monthly)) },
                     s.illnesses.map(doctor::illness).map { IllnessDto(it.id, it.name, it.cost, doctor.cost(s, it)) },
                     doctor.checkUpCost(s),
                     doctor.checkUpBlocker(s),
@@ -130,7 +137,7 @@ class GameDtoMapper(
                         it.description,
                         years(it),
                         it.weeklyHours,
-                        pay(it),
+                        s.price(pay(it)),
                         it.requires.joinToString(" oder ") { r -> r.describe() }.ifEmpty { null },
                         careers.blocker(s, it),
                         (it as? Profession)?.let { job -> (careers.hireChance(s, job) * 100).roundToInt() },
@@ -202,7 +209,7 @@ class GameDtoMapper(
     private fun activity(
         s: GameState,
         a: Activity,
-    ) = OptionDto(a.id, a.name, a.description, a.kind, a.timeCost, a.cost, s.blocker(a), s.usesLeft(a), a.focus, a.flight)
+    ) = OptionDto(a.id, a.name, a.description, a.kind, a.timeCost, s.price(a.cost), s.blocker(a), s.usesLeft(a), a.focus, s.price(a.flight))
 
     private fun person(
         s: GameState,
@@ -216,7 +223,7 @@ class GameDtoMapper(
         p.bond,
         p.look,
         content.socialActions.filter { it.appliesTo(p) }.map {
-            val cost = it.costFor(p)
+            val cost = s.price(it.costFor(p))
             OptionDto(it.id, it.name, null, null, it.timeCost, cost, s.blocker(it, cost), s.usesLeft(it))
         },
     )
