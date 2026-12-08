@@ -194,6 +194,7 @@ describe('SportPanel', () => {
       league: 'Erste Liga',
       stat: 'Tore',
       skill: 82,
+      attributes: { Schuss: 85, Tempo: 80, Technik: 81 },
       pro: true,
       retired: false,
       team: 'SC Talheim',
@@ -207,11 +208,32 @@ describe('SportPanel', () => {
       strengths: { 'FC Sternbach': 90, 'SC Talheim': 67 },
     }
     const sport = { choices: [], blocker: 'Du bist schon Profi.', athlete }
-    show(<SportPanel game={{ ...game, activities: [], sport } as unknown as Game} run={run} />)
+    const drill = { id: 'sport-drill-1', name: 'Einzeltraining', kind: 'SPORT', timeCost: 1, cost: 0, focus: 1 }
+    show(<SportPanel game={{ ...game, activities: [drill], sport } as unknown as Game} run={run} />)
+    expect(screen.getByText('Tempo trainieren')).toBeTruthy()
     fireEvent.click(screen.getByText('Mehr Gehalt fordern'))
     expect(run).toHaveBeenCalledOnce()
     fireEvent.click(screen.getByText('Tabelle'))
     expect(screen.getByText('2. SC Talheim')).toBeTruthy()
+  })
+})
+
+describe('CareerPanel for a pro', () => {
+  it('shows the pro career as your job', () => {
+    const athlete = {
+      sport: 'Tennis',
+      league: 'Welttour',
+      skill: 80,
+      attributes: {},
+      pro: true,
+      offers: [],
+      seasons: [],
+      trophies: [],
+    }
+    const props = { ...game, sport: { athlete }, activities: [], sideJobs: [], degrees: [], paths: [] }
+    show(<CareerPanel game={props as unknown as Game} run={vi.fn()} />)
+    expect(screen.getByText('Dein Beruf ist Tennis: Profi auf der Welttour.')).toBeTruthy()
+    expect(screen.getByText('Karriere beenden')).toBeTruthy()
   })
 })
 

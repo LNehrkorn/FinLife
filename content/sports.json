@@ -1,7 +1,7 @@
 [
   {
     "id": "basketball", "name": "Basketball", "kind": "TEAM", "league": "Kontinentale Basketball-Liga",
-    "stat": "Punkte pro Spiel", "statFactor": 0.3, "minSalary": 80000, "topSalary": 9000000,
+    "stat": "Punkte pro Spiel", "statFactor": 0.3, "attributes": ["Wurf", "Athletik", "Verteidigung"], "minSalary": 80000, "topSalary": 9000000,
     "teams": [
       { "name": "Hafenstadt Haie", "strength": 88 },
       { "name": "Nordlicht Wölfe", "strength": 85 },
@@ -17,7 +17,7 @@
   },
   {
     "id": "football", "name": "Fußball", "kind": "TEAM", "league": "Erste Liga",
-    "stat": "Tore", "statFactor": 0.22, "minSalary": 60000, "topSalary": 12000000,
+    "stat": "Tore", "statFactor": 0.22, "attributes": ["Schuss", "Tempo", "Technik"], "minSalary": 60000, "topSalary": 12000000,
     "teams": [
       { "name": "FC Sternbach", "strength": 90 },
       { "name": "Union Hafenstadt", "strength": 86 },
@@ -35,7 +35,7 @@
   },
   {
     "id": "tennis", "name": "Tennis", "kind": "SOLO", "league": "Welttour",
-    "stat": "Matchsiege", "statFactor": 1, "prize": 8000,
+    "stat": "Matchsiege", "statFactor": 1, "attributes": ["Aufschlag", "Ausdauer", "Präzision"], "prize": 8000,
     "tournaments": ["Wüsten-Classic", "Sandplatz-Open", "Rasen-Masters", "Hafen-Cup", "Hallen-Open", "Saisonfinale"]
   }
 ]

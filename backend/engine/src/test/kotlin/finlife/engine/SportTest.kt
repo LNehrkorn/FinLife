@@ -31,6 +31,14 @@ class SportTest {
     }
 
     @Test
+    fun `focused training lifts one attribute and the skill is their average`() {
+        val trained = Athlete("ball", 60).train(1.0, focus = 1)
+        assertEquals(listOf(60, 62), trained.attributes.take(2))
+        assertEquals(61, trained.skill)
+        assertEquals(57, trained.shift(-4).skill)
+    }
+
+    @Test
     fun `scouts discover good young players`() {
         val scouted = (0..20).map { step.apply(star(), Random(it)) }.first { it.athlete!!.offers.isNotEmpty() }
         val offer = scouted.athlete!!.offers.first()

@@ -49,7 +49,7 @@ class Activities(
             paid
                 .copy(
                     effort = paid.effort + activity.effort,
-                    athlete = paid.athlete?.train(activity.skill * factor),
+                    athlete = paid.athlete?.train(activity.skill * factor, activity.focus),
                     people = paid.people.map { if (it.role.circle) it.bondedBy(activity.circleBond) else it },
                 ).affect(activity.effects, factor)
                 .log(activity.feedText, Tone.GOOD)

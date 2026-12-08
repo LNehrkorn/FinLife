@@ -484,6 +484,9 @@ export interface components {
       stat: string
       /** Format: int32 */
       skill: number
+      attributes: {
+        [key: string]: number
+      }
       pro: boolean
       retired: boolean
       team?: string | null
@@ -708,6 +711,8 @@ export interface components {
       blocker?: string | null
       /** Format: int32 */
       usesLeft?: number | null
+      /** Format: int32 */
+      focus?: number | null
     }
     PathDto: {
       /** @enum {string} */

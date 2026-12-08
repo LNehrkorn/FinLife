@@ -31,12 +31,17 @@ export const ActivitiesPanel = ({ game, run }: PanelProps) => {
   return (
     <Menu
       items={[
-        {
-          label: 'Sport',
-          hint: athlete && !athlete.retired ? athlete.sport : 'Im Verein anfangen',
-          icon: <Art name="dumbbell" size={36} />,
-          content: <SportPanel game={game} run={run} />,
-        },
+        // A pro career lives in the Beruf tab, training included.
+        ...(athlete?.pro
+          ? []
+          : [
+              {
+                label: 'Sport',
+                hint: athlete && !athlete.retired ? athlete.sport : 'Im Verein anfangen',
+                icon: <Art name="dumbbell" size={36} />,
+                content: <SportPanel game={game} run={run} />,
+              },
+            ]),
         {
           label: 'Arzt',
           hint: game.health.illnesses.length ? 'Du bist krank' : 'Vorsorge und Behandlung',

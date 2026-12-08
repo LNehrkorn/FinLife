@@ -34,6 +34,8 @@ data class Activity(
     val risk: Risk? = null,
     /** Sport skill gained, for training in a club. */
     val skill: Int = 0,
+    /** Which sport attribute the training targets, by position; null trains all of them. */
+    val focus: Int? = null,
 ) : Action
 
 data class SocialAction(
