@@ -141,6 +141,9 @@ data class GameState(
     val heir: Int? = null,
     /** Your forebears in this dynasty, oldest first. */
     val ancestors: List<Ancestor> = emptyList(),
+    /** Net worth in cents at the end of each year of age. */
+    val worth: Map<Int, Long> = emptyMap(),
+    val achievements: List<Unlocked> = emptyList(),
 ) {
     /** Today's price of something that cost [euros] at birth. */
     fun price(euros: Int) = (euros * priceLevel).roundToInt()

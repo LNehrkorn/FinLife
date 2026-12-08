@@ -340,6 +340,14 @@ data class EstateDto(
     val ancestors: List<Ancestor>,
 )
 
+/** An achievement; [age] is when you reached it, null while still open. */
+data class AchievementDto(
+    val id: String,
+    val title: String,
+    val description: String,
+    val age: Int?,
+)
+
 /** Economic phase, last year's inflation and prices compared to birth (1.0). */
 data class EconomyDto(
     val phase: String,
@@ -380,6 +388,9 @@ data class GameDto(
     val gambles: List<GambleDto>,
     val business: BusinessesDto,
     val estate: EstateDto,
+    /** Net worth in cents at the end of each year of age, by age. */
+    val worth: Map<Int, Long>,
+    val achievements: List<AchievementDto>,
     /** Won minus lost at gambling over the whole life. */
     val gamblingCents: Long,
 )

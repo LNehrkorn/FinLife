@@ -35,6 +35,7 @@ import finlife.engine.SideJobs
 import finlife.engine.SportPay
 import finlife.engine.Sports
 import finlife.engine.TaxRules
+import finlife.engine.year.AchievementStep
 import finlife.engine.year.AgingStep
 import finlife.engine.year.BusinessStep
 import finlife.engine.year.CareerStep
@@ -222,6 +223,7 @@ class EngineConfig {
         pensions: Pensions,
         finance: FinanceRules,
         businesses: Businesses,
+        inheritance: Inheritance,
     ) = YearPipeline(
         listOf(
             IncomeStep(content, budget),
@@ -241,6 +243,7 @@ class EngineConfig {
             IllnessStep(content, doctor),
             ChoiceStep(content),
             StressStep(content, schedule),
+            AchievementStep(inheritance),
             MortalityStep(),
             QuietYearStep(content),
             NewYearStep(schedule),
