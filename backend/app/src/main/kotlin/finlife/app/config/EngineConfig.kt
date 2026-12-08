@@ -12,6 +12,7 @@ import finlife.engine.FinanceRules
 import finlife.engine.Finances
 import finlife.engine.Gambling
 import finlife.engine.GameContent
+import finlife.engine.Household
 import finlife.engine.Housing
 import finlife.engine.InsuranceCost
 import finlife.engine.Investments
@@ -134,6 +135,7 @@ class EngineConfig {
             Salary(content, careers, taxes),
             Housing(content, finance),
             RentalIncome(content, finance),
+            Household(finance),
             CarCosts(content),
             LoanRates(),
             SavingsPlans(market),

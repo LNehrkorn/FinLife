@@ -566,6 +566,10 @@ button:focus-visible {
 .trade button:disabled {
   opacity: 0.45;
 }
+.trade button[aria-pressed='true'] {
+  background: var(--hl);
+  color: #fff;
+}
 .amount {
   display: flex;
   align-items: center;

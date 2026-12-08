@@ -271,6 +271,7 @@ class GameDtoMapper(
         p.age,
         p.bond,
         p.look,
+        s.price(p.income),
         content.socialActions.filter { it.appliesTo(p) }.map {
             val cost = s.price(it.costFor(p))
             OptionDto(it.id, it.name, null, null, it.timeCost, cost, s.blocker(it, cost), s.usesLeft(it))

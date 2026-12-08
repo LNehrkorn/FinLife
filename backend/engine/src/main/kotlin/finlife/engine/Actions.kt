@@ -65,6 +65,13 @@ private const val BABY_CHANCE = 0.3
 private const val FERTILE_UNTIL = 45
 private const val DIVORCE_COST = 3000
 
+/** Zugewinnausgleich, simplified: the share of your savings the ex gets. */
+private const val DIVORCE_SHARE = 0.25
+private const val RETIRED = 67
+
+/** Net monthly income of someone new: a job until 67, a pension after. */
+fun Random.income(age: Int) = if (age < RETIRED) nextInt(1300, 3800) else nextInt(1100, 1900)
+
 class Relationships(
     private val content: GameContent,
     private val factory: PeopleFactory,
@@ -115,12 +122,41 @@ class Relationships(
             Romance.SAFE_LOVE -> state.log("Eine schöne Nacht mit $name, natürlich verhütet.", Tone.GOOD)
             Romance.PROPOSE ->
                 if (random.chance(person.bond / 90.0)) {
-                    state.withPerson(person.copy(role = Role.SPOUSE)).log("$name sagt ja! Ihr seid jetzt verheiratet.", Tone.GOOD)
+                    val income = person.income.takeIf { it > 0 } ?: random.income(person.age)
+                    state
+                        .withPerson(person.copy(role = Role.SPOUSE, income = income))
+                        .log("$name sagt ja! Ihr seid jetzt verheiratet und teilt euch den Haushalt.", Tone.GOOD)
                 } else {
                     state.withPerson(person.bondedBy(-10)).log("$name ist noch nicht so weit.", Tone.BAD)
                 }
             Romance.BREAK_UP -> breakUp(state, person, "Du machst mit $name Schluss.")
         }
+    }
+
+    /** A night out or a dating app: maybe you meet someone ([female] or any if null) who becomes a friend to ask out. */
+    fun meet(
+        state: GameState,
+        activityId: String,
+        female: Boolean? = null,
+    ): GameState {
+        val activity = content.activity(activityId)
+        rule(activity.kind == ActivityKind.DATING) { "Hier lernt man niemanden kennen." }
+        rule(state.people.none { it.role.partner }) { "Du bist schon vergeben." }
+        val (paid, factor) = state.spend(activity)
+        val random = state.random()
+        val done = paid.affect(activity.effects, factor)
+        val chance =
+            (activity.matchChance + (state.stats[Stat.LOOKS] - 50) / 200.0 + (state.stats[Stat.HAPPINESS] - 50) / 400.0)
+                .coerceIn(0.05, 0.8)
+        if (!random.chance(chance)) return done.log("${activity.name}: nette Gespräche, aber es hat nicht gefunkt.")
+        val age = (state.age + random.nextInt(-5, 6)).coerceAtLeast(ADULT)
+        val person =
+            factory
+                .create(random, state.people.nextId(), Role.FRIEND, age, MET_BOND, female ?: random.nextBoolean())
+                .copy(income = random.income(age))
+        return done
+            .copy(people = done.people + person)
+            .log("${activity.name}: Du lernst ${person.name} kennen, ${person.age}, und es knistert. Frag nach einem Date!", Tone.GOOD)
     }
 
     private fun canConceive(
@@ -147,14 +183,33 @@ class Relationships(
             person: Person,
             text: String,
         ) = if (person.role == Role.SPOUSE) {
+            val cost = Money.euros(DIVORCE_COST) + Money((state.money.cents.coerceAtLeast(0) * DIVORCE_SHARE).toLong())
             state
-                .copy(people = state.people.filter { it.id != person.id }, money = state.money - Money.euros(DIVORCE_COST))
+                .copy(people = state.people.filter { it.id != person.id }, money = state.money - cost)
                 .affect(mapOf(Stat.HAPPINESS to -10, Stat.STRESS to 10))
-                .log("$text Die Scheidung kostet $DIVORCE_COST €.", Tone.BAD)
+                .log("$text Anwälte und Zugewinnausgleich kosten dich ${cost.cents / 100} €.", Tone.BAD)
         } else {
             state.copy(people = state.people.filter { it.id != person.id }).affect(mapOf(Stat.HAPPINESS to -5)).log(text, Tone.BAD)
         }
     }
+}
+
+private const val ADULT = 18
+
+/** Someone you just met likes you this much. */
+private const val MET_BOND = 50
+
+/** A spouse brings their income into the household and eats too. */
+class Household(
+    private val rules: FinanceRules,
+) : BudgetSource {
+    override fun lines(state: GameState) =
+        state.people.filter { it.role == Role.SPOUSE }.flatMap {
+            listOf(
+                BudgetLine("Einkommen ${it.firstName} (netto)", Money.euros(state.price(it.income)), LineKind.EARNED),
+                BudgetLine("Lebenshaltung ${it.firstName}", Money.euros(-state.price(rules.livingCosts)), LineKind.COST),
+            )
+        }
 }
 
 class SideJobs(

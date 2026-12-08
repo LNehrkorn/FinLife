@@ -53,6 +53,14 @@ class GameController(
         @PathVariable action: String,
     ) = games.interact(player, game, person, action)
 
+    @PostMapping("/{game}/dating/{activity}")
+    fun meet(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable activity: String,
+        @RequestParam(required = false) female: Boolean?,
+    ) = games.meet(player, game, activity, female)
+
     @PostMapping("/{game}/decisions/{decision}/{option}")
     fun answer(
         @RequestHeader(PLAYER) player: UUID,
