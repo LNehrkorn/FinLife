@@ -131,6 +131,10 @@ private const val MIN_AGE = 6
 private const val NEGOTIATE_CHANCE = 0.55
 private const val NEGOTIATE_RAISE = 1.2
 private const val APPLY_AGE = 16
+private const val APPLY_SKILL = 60
+
+/** Teams want you clearly better than their level before they sign you off a tryout. */
+private const val APPLY_MARGIN = 5
 
 /** Joining a club, training, and deciding on offers. The seasons themselves are simulated in SportStep. */
 class Sports(
@@ -241,6 +245,7 @@ class Sports(
         val team = sport.teams.find { it.name == teamName } ?: throw RuleViolation("Dieses Team gibt es nicht.")
         rule(state.alive && !athlete.retired && athlete.contract == null) { "Bewerben kannst du dich nur ohne Vertrag." }
         rule(state.age >= APPLY_AGE) { "Profiteams nehmen Bewerbungen ab $APPLY_AGE Jahren." }
+        rule(athlete.skill >= APPLY_SKILL) { "Unter $APPLY_SKILL Können lädt dich kein Profiteam ein." }
         rule(
             teamName !in athlete.applied &&
                 athlete.offers.none {
@@ -248,7 +253,7 @@ class Sports(
                 },
         ) { "Bei ${team.name} hast du dich dieses Jahr schon beworben." }
         val tried = athlete.copy(applied = athlete.applied + teamName)
-        if (!random.chance(winChance(athlete.skill, team.strength))) {
+        if (!random.chance(winChance(athlete.skill, team.strength + APPLY_MARGIN))) {
             return state.copy(athlete = tried).log("${team.name} sagt nach dem Probetraining ab.", Tone.BAD)
         }
         val offer = Offer(team.name, sport.salary(athlete.skill, team, athlete.seasons.size), random.nextInt(1, 4))

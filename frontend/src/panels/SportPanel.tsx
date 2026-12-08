@@ -52,7 +52,10 @@ export const Offers = ({ game, athlete, run }: PanelProps & { athlete: Athlete }
 const Apply = ({ game, athlete, run }: PanelProps & { athlete: Athlete }) =>
   athlete.kind === 'TEAM' && athlete.salary == null && game.age >= 16 ? (
     <>
-      <p className="sub">Ohne Vertrag kannst du dich bei jedem Team einmal im Jahr bewerben.</p>
+      <p className="sub">
+        Ohne Vertrag kannst du dich bei jedem Team einmal im Jahr bewerben, ab 60 Können. Ein Team nimmt dich nur, wenn
+        du klar besser bist als seine Stärke.
+      </p>
       {Object.entries(athlete.strengths).map(([team, strength]) => {
         const done = athlete.applied.includes(team) || athlete.offers.some((o) => o.team === team)
         return (
