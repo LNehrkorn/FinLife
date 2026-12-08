@@ -158,6 +158,7 @@ class GameDtoMapper(
                     sport.league,
                     sport.stat,
                     a.skill,
+                    sport.attributes.zip(a.attributes).toMap(),
                     a.pro,
                     a.retired,
                     a.contract?.team,
@@ -188,7 +189,7 @@ class GameDtoMapper(
     private fun activity(
         s: GameState,
         a: Activity,
-    ) = OptionDto(a.id, a.name, a.description, a.kind, a.timeCost, a.cost, s.blocker(a), s.usesLeft(a))
+    ) = OptionDto(a.id, a.name, a.description, a.kind, a.timeCost, a.cost, s.blocker(a), s.usesLeft(a), a.focus)
 
     private fun person(
         s: GameState,

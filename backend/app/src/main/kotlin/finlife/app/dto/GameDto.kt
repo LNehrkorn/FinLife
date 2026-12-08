@@ -29,6 +29,8 @@ data class OptionDto(
     val cost: Int,
     val blocker: String?,
     val usesLeft: Int?,
+    /** For sport training: which of your attributes it trains. */
+    val focus: Int? = null,
 )
 
 data class SideJobDto(
@@ -189,6 +191,8 @@ data class AthleteDto(
     val league: String,
     val stat: String,
     val skill: Int,
+    /** Sport attributes like Wurf or Tempo with your value; skill is their average. */
+    val attributes: Map<String, Int>,
     val pro: Boolean,
     val retired: Boolean,
     val team: String?,

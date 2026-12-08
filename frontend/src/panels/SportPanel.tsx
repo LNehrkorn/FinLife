@@ -6,14 +6,14 @@ import type { PanelProps } from './types'
 
 type Athlete = NonNullable<Game['sport']['athlete']>
 
-const Training = ({ game, run }: PanelProps) =>
+const Training = ({ game, run, athlete }: PanelProps & { athlete: Athlete }) =>
   game.activities
     .filter((a) => a.kind === 'SPORT')
     .map((a) => (
       <Choice
         key={a.id}
         icon={<Art name="dumbbell" size={36} />}
-        label={a.name}
+        label={a.focus == null ? a.name : `${Object.keys(athlete.attributes)[a.focus]} trainieren`}
         hint={optionHint(a)}
         disabled={!!a.blocker}
         onClick={() => run((id) => api.perform(id, a.id))}
@@ -52,6 +52,12 @@ const Overview = ({ game, run, athlete }: PanelProps & { athlete: Athlete }) => 
           <td>Können</td>
           <td>{athlete.skill} / 100</td>
         </tr>
+        {Object.entries(athlete.attributes).map(([name, value]) => (
+          <tr key={name}>
+            <td>· {name}</td>
+            <td>{value} / 100</td>
+          </tr>
+        ))}
         <tr>
           <td>Status</td>
           <td>{athlete.pro ? (athlete.team ?? athlete.league) : 'Vereinsspieler'}</td>
@@ -73,7 +79,7 @@ const Overview = ({ game, run, athlete }: PanelProps & { athlete: Athlete }) => 
       <p>Ab 16 schauen Scouts zu. Wer richtig gut ist, bekommt ein Profi-Angebot.</p>
     )}
     <Offers athlete={athlete} run={run} />
-    <Training game={game} run={run} />
+    <Training game={game} run={run} athlete={athlete} />
     <Choice
       label={athlete.pro ? 'Karriere beenden' : 'Aus dem Verein austreten'}
       hint={athlete.pro ? 'Danach steht dir ein normaler Beruf offen.' : 'Gibt 4 Std. pro Woche frei.'}

@@ -3,6 +3,7 @@ import { api, type Game } from '../api/client'
 import { Choice, Menu, type Item } from '../components/Modal'
 import { eur, grade, optionHint } from '../format'
 import { People } from './PeoplePanel'
+import { SportPanel } from './SportPanel'
 import type { PanelProps } from './types'
 
 type Track = Game['paths'][number]['track']
@@ -110,6 +111,16 @@ const Paths = ({ game, run, track }: PanelProps & { track?: Track }) =>
 
 const Current = ({ game, run }: PanelProps) => {
   const career = game.career
+  const athlete = game.sport.athlete
+  if (!career && athlete?.pro)
+    return (
+      <>
+        <p>
+          Dein Beruf ist {athlete.sport}: Profi {athlete.team ? `bei ${athlete.team}` : `auf der ${athlete.league}`}.
+        </p>
+        <SportPanel game={game} run={run} />
+      </>
+    )
   if (!career)
     return (
       <p>

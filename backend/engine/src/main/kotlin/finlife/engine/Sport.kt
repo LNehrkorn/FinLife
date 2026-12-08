@@ -28,6 +28,8 @@ data class Sport(
     val topSalary: Int = 0,
     /** Prize money in euros for the first round won; it doubles each round. */
     val prize: Int = 0,
+    /** What makes a player good here, e.g. Wurf, Athletik, Verteidigung. Trained one by one. */
+    val attributes: List<String> = emptyList(),
 ) : Identified {
     fun team(name: String) = teams.first { it.name == name }
 
@@ -73,6 +75,8 @@ data class Athlete(
     val seasons: List<Season> = emptyList(),
     val trophies: List<String> = emptyList(),
     val retired: Boolean = false,
+    /** One value per sport attribute. ponytail: [skill] is stored too and kept as their average, so old saves still load. */
+    val attributes: List<Int> = List(ATTRIBUTES) { skill },
 ) {
     val weeklyHours get() =
         if (retired) {
@@ -83,9 +87,32 @@ data class Athlete(
             CLUB_HOURS
         }
 
-    /** Training helps a lot at first and hardly at the top. */
-    fun train(gain: Double) = copy(skill = skill + (gain * (100 - skill) / 40).roundToInt())
+    fun withAttributes(values: List<Int>) =
+        values.map { it.coerceIn(0, 100) }.let { copy(attributes = it, skill = it.average().roundToInt()) }
+
+    /** Growth, age or an injury: moves every attribute alike. */
+    fun shift(delta: Int) = withAttributes(attributes.map { it + delta })
+
+    /**
+     * Training helps a lot at first and hardly at the top. Without [focus] it trains everything,
+     * with it one attribute twice as hard, which moves the overall skill less than training everything.
+     */
+    fun train(
+        gain: Double,
+        focus: Int? = null,
+    ) = withAttributes(
+        attributes.mapIndexed { i, a ->
+            when (focus) {
+                null -> a + (gain * (100 - a) / 40).roundToInt()
+                i -> a + (FOCUS * gain * (100 - a) / 40).roundToInt()
+                else -> a
+            }
+        },
+    )
 }
+
+private const val ATTRIBUTES = 3
+private const val FOCUS = 2
 
 private const val CLUB_HOURS = 4
 private const val PRO_HOURS = 30
@@ -116,7 +143,8 @@ class Sports(
         blocker(state)?.let { throw RuleViolation(it) }
         rule(state.athlete?.sport != id || state.athlete.retired) { "Da bist du schon im Verein." }
         val talent = 20 + random.nextInt(25) + state.stats[Stat.HEALTH] / 10
-        return state.copy(athlete = Athlete(id, talent)).log("Du spielst jetzt ${sport.name} im Verein.", Tone.GOOD)
+        val athlete = Athlete(id, talent).let { a -> a.withAttributes(a.attributes.map { it + random.nextInt(-5, 6) }) }
+        return state.copy(athlete = athlete).log("Du spielst jetzt ${sport.name} im Verein.", Tone.GOOD)
     }
 
     fun quit(state: GameState): GameState {
