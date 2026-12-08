@@ -2,6 +2,7 @@ import type { Game } from '../api/client'
 import { Art } from '../art/Art'
 import { Choice, Menu } from '../components/Modal'
 import { EndPanel } from './LifePanels'
+import { StatsPanel } from './StatsPanel'
 
 type Props = { game: Game; dark: boolean; onToggleTheme: () => void; onNewLife: () => void }
 
@@ -10,6 +11,12 @@ export const OptionsPanel = ({ game, dark, onToggleTheme, onNewLife }: Props) =>
   <Menu
     items={[
       { label: 'Lebensbilanz', icon: <Art name="avatar" size={30} />, content: <EndPanel game={game} /> },
+      {
+        label: 'Erfolge & Statistik',
+        hint: `${game.achievements.filter((a) => a.age != null).length} von ${game.achievements.length} Erfolgen`,
+        icon: <Art name="star" size={30} />,
+        content: <StatsPanel game={game} />,
+      },
       {
         label: 'Neues Leben starten',
         hint: game.alive ? 'Das aktuelle Leben endet' : undefined,

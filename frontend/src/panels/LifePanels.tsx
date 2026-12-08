@@ -1,6 +1,7 @@
 import type { Game } from '../api/client'
 import { Choice } from '../components/Modal'
 import { STATS, eur } from '../format'
+import { StatsPanel } from './StatsPanel'
 
 /** What hit you this year. */
 export const YearPanel = ({ game }: { game: Game }) => (
@@ -39,6 +40,7 @@ export const EndPanel = ({ game, onNewLife, onContinue }: EndProps) => (
         </tr>
       </tbody>
     </table>
+    {!game.alive && <StatsPanel game={game} />}
     {game.estate.ancestors.length > 0 && (
       <>
         <h3>Deine Familie</h3>

@@ -1,5 +1,6 @@
 package finlife.app.mapper
 
+import finlife.app.dto.AchievementDto
 import finlife.app.dto.AnswerDto
 import finlife.app.dto.AthleteDto
 import finlife.app.dto.BudgetLineDto
@@ -24,6 +25,7 @@ import finlife.app.dto.SchoolDto
 import finlife.app.dto.SideJobDto
 import finlife.app.dto.SportChoiceDto
 import finlife.app.dto.SportsDto
+import finlife.engine.ACHIEVEMENTS
 import finlife.engine.Activity
 import finlife.engine.Apprenticeship
 import finlife.engine.Budget
@@ -173,6 +175,9 @@ class GameDtoMapper(
                     )
                 },
             gamblingCents = s.gambling.cents,
+            worth = s.worth,
+            achievements =
+                ACHIEVEMENTS.map { a -> AchievementDto(a.id, a.title, a.description, s.achievements.find { it.id == a.id }?.age) },
             estate =
                 inheritance.shares(s).let { shares ->
                     EstateDto(

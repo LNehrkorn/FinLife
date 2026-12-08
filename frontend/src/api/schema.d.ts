@@ -632,6 +632,13 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    AchievementDto: {
+      id: string
+      title: string
+      description: string
+      /** Format: int32 */
+      age?: number | null
+    }
     Ancestor: {
       name: string
       /** Format: int32 */
@@ -860,6 +867,10 @@ export interface components {
       gambles: components['schemas']['GambleDto'][]
       business: components['schemas']['BusinessesDto']
       estate: components['schemas']['EstateDto']
+      worth: {
+        [key: string]: number
+      }
+      achievements: components['schemas']['AchievementDto'][]
       /** Format: int64 */
       gamblingCents: number
     }
