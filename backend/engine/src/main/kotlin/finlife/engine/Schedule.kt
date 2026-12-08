@@ -5,10 +5,13 @@ class Schedule(
     private val content: GameContent,
     private val careers: Careers,
 ) {
+    private val businesses = Businesses(content)
+
     fun occupiedHours(state: GameState) =
         content.stagesAt(state.age).sumOf { it.weeklyHours } +
             (state.school?.let { content.school(it.schoolId).weeklyHours } ?: 0) +
             careers.weeklyHours(state) +
+            businesses.weeklyHours(state) +
             (state.athlete?.weeklyHours ?: 0) +
             state.sideJobs.sumOf { content.sideJob(it).weeklyHours }
 

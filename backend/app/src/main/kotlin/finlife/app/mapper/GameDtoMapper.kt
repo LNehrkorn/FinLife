@@ -3,6 +3,9 @@ package finlife.app.mapper
 import finlife.app.dto.AnswerDto
 import finlife.app.dto.AthleteDto
 import finlife.app.dto.BudgetLineDto
+import finlife.app.dto.BusinessDto
+import finlife.app.dto.BusinessTypeDto
+import finlife.app.dto.BusinessesDto
 import finlife.app.dto.CareerDto
 import finlife.app.dto.DecisionDto
 import finlife.app.dto.EconomyDto
@@ -22,6 +25,7 @@ import finlife.app.dto.SportsDto
 import finlife.engine.Activity
 import finlife.engine.Apprenticeship
 import finlife.engine.Budget
+import finlife.engine.Businesses
 import finlife.engine.Careers
 import finlife.engine.Doctor
 import finlife.engine.GameContent
@@ -54,6 +58,7 @@ class GameDtoMapper(
     private val doctor: Doctor,
     private val pensions: Pensions,
     private val investments: Investments,
+    private val businesses: Businesses,
 ) {
     fun toDto(
         id: UUID,
@@ -164,6 +169,35 @@ class GameDtoMapper(
                     )
                 },
             gamblingCents = s.gambling.cents,
+            business =
+                BusinessesDto(
+                    s.business?.let { b ->
+                        val t = businesses.type(b.type)
+                        BusinessDto(
+                            t.name,
+                            b.since,
+                            b.employees,
+                            t.maxEmployees,
+                            s.price(t.wage),
+                            b.lastProfit,
+                            businesses.value(s),
+                            businesses.weeklyHours(s),
+                        )
+                    },
+                    content.businesses.map {
+                        BusinessTypeDto(
+                            it.id,
+                            it.name,
+                            it.description,
+                            s.price(it.startCost),
+                            it.weeklyHours,
+                            s.price(it.wage),
+                            it.maxEmployees,
+                            it.requires.joinToString(" oder ") { r -> r.describe() }.ifEmpty { null },
+                            businesses.blocker(s, it),
+                        )
+                    },
+                ),
             sideJobs =
                 content.sideJobs.map {
                     val active = it.id in s.sideJobs

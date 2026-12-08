@@ -2,6 +2,7 @@ package finlife.app.config
 
 import finlife.engine.Activities
 import finlife.engine.Budget
+import finlife.engine.Businesses
 import finlife.engine.CarCosts
 import finlife.engine.Careers
 import finlife.engine.ChildCosts
@@ -33,6 +34,7 @@ import finlife.engine.SportPay
 import finlife.engine.Sports
 import finlife.engine.TaxRules
 import finlife.engine.year.AgingStep
+import finlife.engine.year.BusinessStep
 import finlife.engine.year.CareerStep
 import finlife.engine.year.ChoiceStep
 import finlife.engine.year.EconomyStep
@@ -85,6 +87,7 @@ class EngineConfig {
             illnesses = json.load("illnesses.json"),
             insurance = json.load("insurance.json"),
             gambles = json.load("gambles.json"),
+            businesses = json.load("businesses.json"),
         )
 
     @Bean
@@ -167,6 +170,9 @@ class EngineConfig {
     fun activities(content: GameContent) = Activities(content)
 
     @Bean
+    fun businesses(content: GameContent) = Businesses(content)
+
+    @Bean
     fun gambling(content: GameContent) = Gambling(content)
 
     @Bean
@@ -203,6 +209,7 @@ class EngineConfig {
         doctor: Doctor,
         pensions: Pensions,
         finance: FinanceRules,
+        businesses: Businesses,
     ) = YearPipeline(
         listOf(
             IncomeStep(content, budget),
@@ -216,6 +223,7 @@ class EngineConfig {
             PeopleStep(),
             SchoolStep(content, people),
             CareerStep(careers, people),
+            BusinessStep(businesses, taxes),
             SportStep(sports, taxes),
             EventStep(content),
             IllnessStep(content, doctor),

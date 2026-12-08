@@ -8,6 +8,7 @@ import finlife.app.repository.GameRepository
 import finlife.app.repository.GameStateRepository
 import finlife.app.repository.PlayerRepository
 import finlife.engine.Activities
+import finlife.engine.Businesses
 import finlife.engine.Careers
 import finlife.engine.Decisions
 import finlife.engine.Doctor
@@ -55,6 +56,7 @@ class GameService(
     private val doctor: Doctor,
     private val pensions: Pensions,
     private val gambling: Gambling,
+    private val businesses: Businesses,
 ) {
     fun start(playerId: UUID): GameDto {
         if (!players.exists(playerId)) throw notFound("Spieler")
@@ -215,6 +217,23 @@ class GameService(
             OfferAnswer.NEGOTIATE -> sports.negotiate(it, index)
         }
     }
+
+    fun found(
+        playerId: UUID,
+        gameId: UUID,
+        type: String,
+    ) = update(playerId, gameId) { businesses.found(it, type) }
+
+    fun staff(
+        playerId: UUID,
+        gameId: UUID,
+        delta: Int,
+    ) = update(playerId, gameId) { businesses.staff(it, delta) }
+
+    fun sellBusiness(
+        playerId: UUID,
+        gameId: UUID,
+    ) = update(playerId, gameId, businesses::sell)
 
     fun gamble(
         playerId: UUID,
