@@ -51,6 +51,15 @@ class SportTest {
     }
 
     @Test
+    fun `a pro contract can be signed during school, which you then drop out of`() {
+        val offers = listOf(Offer("Team 1", 100_000, 3))
+        val pupil = life(age = 16).copy(school = Enrollment("gym"), athlete = Athlete("ball", 90, offers = offers))
+        val pro = sports.accept(pupil, 0)
+        assertEquals(null, pro.school)
+        assertTrue(pro.athlete!!.pro)
+    }
+
+    @Test
     fun `negotiating raises the offer or loses it`() {
         val offered = star().copy(athlete = Athlete("ball", 90, offers = listOf(Offer("Team 1", 100_000, 3))))
         val outcomes = (0..20).map { sports.negotiate(offered, 0, Random(it)).athlete!!.offers }

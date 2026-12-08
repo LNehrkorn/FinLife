@@ -14,7 +14,7 @@ export const MilestonePanel = ({ game, run, entry, onDone, onCareer }: Props) =>
       <p className={entry.tone === 'BAD' ? 'res bad' : ''}>{entry.text}</p>
       {athlete && (
         <>
-          <Offers athlete={athlete} run={run} />
+          <Offers game={game} athlete={athlete} run={run} />
           <p className="sub">Die Angebote gelten bis zum nächsten Jahr.</p>
         </>
       )}

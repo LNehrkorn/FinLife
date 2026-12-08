@@ -40,23 +40,29 @@ class PeopleFactory(
     )
 }
 
-/** A new class or workplace: close ones of [role] stay as friends, the rest go, [count] newcomers arrive. */
+/** A new class or workplace: see [leaveCircle], then [count] newcomers arrive. */
 fun GameState.newCircle(
     role: Role,
     count: Int,
     factory: PeopleFactory,
     random: Random,
 ): GameState {
-    val kept =
-        people.mapNotNull {
-            when {
-                it.role != role -> it
-                it.bond >= 50 -> it.copy(role = Role.FRIEND)
-                else -> null
-            }
-        }
+    val kept = leaveCircle(role).people
     val newcomers = (0 until count).map { factory.create(random, kept.nextId() + it, role, age + random.nextInt(-1, 2), 20) }
     return copy(people = kept + newcomers)
 }
+
+/** Leaving a class or workplace: close ones of [role] stay as friends, the rest go. */
+fun GameState.leaveCircle(role: Role) =
+    copy(
+        people =
+            people.mapNotNull {
+                when {
+                    it.role != role -> it
+                    it.bond >= 50 -> it.copy(role = Role.FRIEND)
+                    else -> null
+                }
+            },
+    )
 
 fun List<Person>.nextId() = (maxOfOrNull { it.id } ?: 0) + 1

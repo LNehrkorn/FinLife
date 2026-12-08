@@ -20,25 +20,33 @@ const Training = ({ game, run, athlete }: PanelProps & { athlete: Athlete }) =>
       />
     ))
 
-export const Offers = ({ athlete, run }: { athlete: Athlete; run: PanelProps['run'] }) =>
-  athlete.offers.map((o, i) => (
-    <div className="prod" key={o.team}>
-      <div>
-        <b>{o.years ? `Angebot: ${o.team}` : `Einladung zur ${o.team}`}</b>
-        <small>
-          {o.years ? `${eur(o.salary * 100)} im Jahr · ${o.years} Jahre` : 'Preisgeld statt Gehalt, je nach Ergebnis.'}
-          {athlete.strengths[o.team] && ` · Teamstärke ${athlete.strengths[o.team]}`}
-        </small>
+export const Offers = ({ game, athlete, run }: PanelProps & { athlete: Athlete }) => (
+  <>
+    {game.school && athlete.offers.length > 0 && (
+      <p>Wer annimmt, bricht die Schule ab. Klappt die Karriere nicht, stehst du ohne Abschluss da.</p>
+    )}
+    {athlete.offers.map((o, i) => (
+      <div className="prod" key={o.team}>
+        <div>
+          <b>{o.years ? `Angebot: ${o.team}` : `Einladung zur ${o.team}`}</b>
+          <small>
+            {o.years
+              ? `${eur(o.salary * 100)} im Jahr · ${o.years} Jahre`
+              : 'Preisgeld statt Gehalt, je nach Ergebnis.'}
+            {athlete.strengths[o.team] && ` · Teamstärke ${athlete.strengths[o.team]}`}
+          </small>
+        </div>
+        <div className="trade">
+          <button onClick={() => run((id) => api.answerOffer(id, i, 'ACCEPT'))}>Annehmen</button>
+          {o.years > 0 && !o.negotiated && (
+            <button onClick={() => run((id) => api.answerOffer(id, i, 'NEGOTIATE'))}>Mehr Gehalt fordern</button>
+          )}
+          <button onClick={() => run((id) => api.answerOffer(id, i, 'REJECT'))}>Ablehnen</button>
+        </div>
       </div>
-      <div className="trade">
-        <button onClick={() => run((id) => api.answerOffer(id, i, 'ACCEPT'))}>Annehmen</button>
-        {o.years > 0 && !o.negotiated && (
-          <button onClick={() => run((id) => api.answerOffer(id, i, 'NEGOTIATE'))}>Mehr Gehalt fordern</button>
-        )}
-        <button onClick={() => run((id) => api.answerOffer(id, i, 'REJECT'))}>Ablehnen</button>
-      </div>
-    </div>
-  ))
+    ))}
+  </>
+)
 
 const Overview = ({ game, run, athlete }: PanelProps & { athlete: Athlete }) => (
   <>
@@ -78,7 +86,7 @@ const Overview = ({ game, run, athlete }: PanelProps & { athlete: Athlete }) => 
     {!athlete.pro && !athlete.seasons.length && (
       <p>Ab 16 schauen Scouts zu. Wer richtig gut ist, bekommt ein Profi-Angebot.</p>
     )}
-    <Offers athlete={athlete} run={run} />
+    <Offers game={game} athlete={athlete} run={run} />
     <Training game={game} run={run} athlete={athlete} />
     <Choice
       label={athlete.pro ? 'Karriere beenden' : 'Aus dem Verein austreten'}
