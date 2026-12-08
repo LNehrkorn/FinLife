@@ -35,6 +35,7 @@ class SportTest {
         val scouted = (0..20).map { step.apply(star(), Random(it)) }.first { it.athlete!!.offers.isNotEmpty() }
         val offer = scouted.athlete!!.offers.first()
         assertTrue(offer.salary >= 50_000)
+        assertEquals(Milestone.OFFER, scouted.feed.last().milestone)
         val pro = sports.accept(scouted, 0)
         assertEquals(offer.team, pro.athlete!!.contract!!.team)
         assertEquals(Money.euros(offer.salary / 12), SportPay(taxes).lines(pro).first().monthly)

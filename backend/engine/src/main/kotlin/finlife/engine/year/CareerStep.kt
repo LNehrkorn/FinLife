@@ -5,6 +5,7 @@ import finlife.engine.Careers
 import finlife.engine.Degree
 import finlife.engine.GameState
 import finlife.engine.Grades
+import finlife.engine.Milestone
 import finlife.engine.Occupation
 import finlife.engine.PeopleFactory
 import finlife.engine.Profession
@@ -35,7 +36,13 @@ class CareerStep(
             is Profession -> work(state, o, path, random)
             is Apprenticeship ->
                 train(state, o, path.years, path.degree, "Berufsschule", random) {
-                    careers.start(it, Track.JOB, path.profession, random).log("Dein Ausbildungsbetrieb übernimmt dich.", Tone.GOOD)
+                    careers
+                        .start(
+                            it,
+                            Track.JOB,
+                            path.profession,
+                            random,
+                        ).log("Dein Ausbildungsbetrieb übernimmt dich.", Tone.GOOD, Milestone.JOB)
                 }
             is Study -> train(state, o, path.years, path.degree, "Prüfungen", random) { it }
         }
@@ -63,10 +70,10 @@ class CareerStep(
             onDegree(
                 done
                     .copy(degrees = state.degrees + Degree(degree, average, state.age))
-                    .log("$degree geschafft, Abschlussnote ${Grades.format(average)}!", Tone.GOOD),
+                    .log("$degree geschafft, Abschlussnote ${Grades.format(average)}!", Tone.GOOD, Milestone.DEGREE),
             )
         } else {
-            done.log("Abschlussprüfung nicht bestanden. Das war's leider mit $degree.", Tone.BAD)
+            done.log("Abschlussprüfung nicht bestanden. Das war's leider mit $degree.", Tone.BAD, Milestone.DEGREE)
         }
     }
 
@@ -93,7 +100,7 @@ class CareerStep(
                 worked
                     .copy(
                         occupation = rated.copy(level = o.level + 1, monthlyGross = gross),
-                    ).log("Beförderung! Du bist jetzt ${level.title}.", Tone.GOOD)
+                    ).log("Beförderung! Du bist jetzt ${level.title}.", Tone.GOOD, Milestone.PROMOTION)
             }
             performance >= 50 && o.monthlyGross < ceiling(job, o.level) ->
                 worked

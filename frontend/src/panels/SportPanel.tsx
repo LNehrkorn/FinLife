@@ -20,7 +20,7 @@ const Training = ({ game, run }: PanelProps) =>
       />
     ))
 
-const Offers = ({ athlete, run }: { athlete: Athlete; run: PanelProps['run'] }) =>
+export const Offers = ({ athlete, run }: { athlete: Athlete; run: PanelProps['run'] }) =>
   athlete.offers.map((o, i) => (
     <div className="prod" key={o.team}>
       <div>

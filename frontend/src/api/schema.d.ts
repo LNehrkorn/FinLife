@@ -558,6 +558,18 @@ export interface components {
       text: string
       /** @enum {string} */
       tone: 'NEUTRAL' | 'GOOD' | 'BAD'
+      /** @enum {string|null} */
+      milestone?:
+        | 'SCHOOL'
+        | 'DEGREE'
+        | 'JOB'
+        | 'PROMOTION'
+        | 'OFFER'
+        | 'TITLE'
+        | 'CONTRACT_END'
+        | 'CAREER_END'
+        | 'DEBT_FREE'
+        | null
     }
     FinanceDto: {
       homes: components['schemas']['HomeDto'][]

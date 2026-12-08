@@ -2,6 +2,7 @@ package finlife.engine.year
 
 import finlife.engine.Athlete
 import finlife.engine.GameState
+import finlife.engine.Milestone
 import finlife.engine.Money
 import finlife.engine.Offer
 import finlife.engine.Season
@@ -37,7 +38,10 @@ class SportStep(
         val after = if (grown.pro) season(state, sport, grown, random) else scout(state.copy(athlete = grown), sport, grown, random)
         val a = after.athlete ?: return after
         return if (a.pro && (state.age >= 35 || state.age >= 31 && a.skill < 70)) {
-            after.copy(athlete = Sports.retire(a)).log("Karriereende mit ${state.age}. Danke für alles, ${sport.name}!", Tone.GOOD)
+            after
+                .copy(
+                    athlete = Sports.retire(a),
+                ).log("Karriereende mit ${state.age}. Danke für alles, ${sport.name}!", Tone.GOOD, Milestone.CAREER_END)
         } else {
             after
         }
@@ -82,6 +86,7 @@ class SportStep(
             .log(
                 "${if (athlete.seasons.isEmpty()) "Ein Scout hat dich entdeckt!" else "Die Clubs melden sich wieder."} Du hast ${offers.size} Profi-Angebot${if (offers.size > 1) "e" else ""}.",
                 Tone.GOOD,
+                Milestone.OFFER,
             )
     }
 
@@ -152,7 +157,7 @@ class SportStep(
         val logged =
             state
                 .log("Saison mit ${contract.team}: Platz $rank, ${season.stat} ${sport.stat}.", if (rank <= 3) Tone.GOOD else Tone.NEUTRAL)
-                .let { s -> trophies.fold(s) { acc, t -> acc.log("Titel: $t!", Tone.GOOD) } }
+                .let { s -> trophies.fold(s) { acc, t -> acc.log("Titel: $t!", Tone.GOOD, Milestone.TITLE) } }
         return contractYear(logged, sport, played, rating, random)
     }
 
@@ -168,9 +173,15 @@ class SportStep(
         val team = sport.team(contract.team)
         return when {
             rating < BAD_RATING && random.chance(0.5) ->
-                state.copy(athlete = athlete.copy(pro = false, contract = null)).log("${contract.team} hat dich entlassen.", Tone.BAD)
+                state
+                    .copy(
+                        athlete = athlete.copy(pro = false, contract = null),
+                    ).log("${contract.team} hat dich entlassen.", Tone.BAD, Milestone.CONTRACT_END)
             contract.years <= 0 ->
-                state.copy(athlete = athlete.copy(pro = false, contract = null)).log("Dein Vertrag bei ${contract.team} ist ausgelaufen.")
+                state
+                    .copy(
+                        athlete = athlete.copy(pro = false, contract = null),
+                    ).log("Dein Vertrag bei ${contract.team} ist ausgelaufen.", milestone = Milestone.CONTRACT_END)
             else -> {
                 val renewal =
                     Offer(team.name, sport.salary(athlete.skill, team), random.nextInt(2, 5)).takeIf {
@@ -195,6 +206,7 @@ class SportStep(
                                     o.team
                                 }}.",
                                 Tone.GOOD,
+                                Milestone.OFFER,
                             )
                         } else {
                             it
@@ -235,6 +247,6 @@ class SportStep(
                 } else {
                     Tone.NEUTRAL
                 },
-            ).let { s -> titles.fold(s) { acc, t -> acc.log("Titel: $t!", Tone.GOOD) } }
+            ).let { s -> titles.fold(s) { acc, t -> acc.log("Titel: $t!", Tone.GOOD, Milestone.TITLE) } }
     }
 }

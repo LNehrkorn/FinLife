@@ -6,7 +6,7 @@ import { STATS, eur } from '../format'
 export const YearPanel = ({ game }: { game: Game }) => (
   <>
     {game.feed
-      .filter((entry) => entry.age === game.age && entry.tone === 'BAD')
+      .filter((entry) => entry.age === game.age && entry.tone === 'BAD' && !entry.milestone)
       .map((entry, i) => (
         <p key={i} className="res bad">
           {entry.text}

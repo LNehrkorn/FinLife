@@ -8,6 +8,7 @@ import finlife.engine.Enrollment
 import finlife.engine.GameContent
 import finlife.engine.GameState
 import finlife.engine.Grades
+import finlife.engine.Milestone
 import finlife.engine.Money
 import finlife.engine.Mortality
 import finlife.engine.PeopleFactory
@@ -56,7 +57,7 @@ class LoanStep : YearStep {
         state: GameState,
         random: Random,
     ) = state.loans.fold(state.copy(loans = emptyList())) { s, loan ->
-        loan.afterYear()?.let { s.copy(loans = s.loans + it) } ?: s.log("${loan.name} ist abbezahlt!", Tone.GOOD)
+        loan.afterYear()?.let { s.copy(loans = s.loans + it) } ?: s.log("${loan.name} ist abbezahlt!", Tone.GOOD, Milestone.DEBT_FREE)
     }
 }
 
@@ -117,7 +118,7 @@ class SchoolStep(
                 left
                     .copy(
                         school = Enrollment(next.id),
-                    ).log(next.text)
+                    ).log(next.text, milestone = Milestone.SCHOOL)
                     .newCircle(Role.CLASSMATE, next.classmates, factory, random)
             current != null -> left.newCircle(Role.CLASSMATE, 0, factory, random)
             else -> left
@@ -146,8 +147,8 @@ class SchoolStep(
             average <= 4.0 ->
                 left
                     .copy(degrees = left.degrees + Degree(school.degree, average, state.age))
-                    .log("${school.degree} geschafft, Abschlussnote ${Grades.format(average)}!", Tone.GOOD)
-            else -> left.log("Ohne Abschluss von der ${school.name} abgegangen.", Tone.BAD)
+                    .log("${school.degree} geschafft, Abschlussnote ${Grades.format(average)}!", Tone.GOOD, Milestone.DEGREE)
+            else -> left.log("Ohne Abschluss von der ${school.name} abgegangen.", Tone.BAD, Milestone.DEGREE)
         }
     }
 }
