@@ -38,12 +38,19 @@ class EconomyStep(
                 inflation = rate,
                 occupation = job?.copy(monthlyGross = (job.monthlyGross * (1 + rate)).roundToInt()) ?: state.occupation,
             )
-        val percent = Grades.format(rate * 100)
+        val prices =
+            if (rate <
+                0
+            ) {
+                "Die Preise sinken um ${Grades.format(-rate * 100)} %."
+            } else {
+                "Die Preise steigen um ${Grades.format(rate * 100)} %."
+            }
         val told =
             when {
                 state.age < 16 -> priced
-                regime.id == "recession" -> priced.log("Rezession: Firmen sparen und entlassen. Preise $percent % höher.", Tone.BAD)
-                regime.id == "boom" -> priced.log("Aufschwung: Die Wirtschaft brummt, Preise und Löhne $percent % höher.")
+                regime.id == "recession" -> priced.log("Rezession: Firmen sparen und entlassen. $prices", Tone.BAD)
+                regime.id == "boom" -> priced.log("Aufschwung: Die Wirtschaft brummt, Löhne ziehen an. $prices")
                 else -> priced
             }
         return if (job != null && random.chance(regime.layoffChance)) {

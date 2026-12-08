@@ -69,7 +69,7 @@ class LoanStep : YearStep {
             state.money < Money.ZERO && state.loans.isNotEmpty() ->
                 paid.credit(-15).log("Raten geplatzt: Das Konto ist im Minus. Die Schufa vermerkt den Zahlungsausfall.", Tone.BAD)
             state.money < Money.ZERO -> paid.credit(-6).log("Dein Konto ist im Minus. Das schadet deiner Schufa.", Tone.BAD)
-            else -> paid.credit(2)
+            else -> paid.credit(1)
         }
     }
 }

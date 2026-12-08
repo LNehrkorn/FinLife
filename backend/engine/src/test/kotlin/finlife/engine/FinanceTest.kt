@@ -96,7 +96,7 @@ class CreditTest {
     fun `an overdrawn account hurts the score, paying on time lifts it`() {
         val step = finlife.engine.year.LoanStep()
         val random = kotlin.random.Random(1)
-        assertEquals(Credit.START + 2, step.apply(worker, random).creditScore)
+        assertEquals(Credit.START + 1, step.apply(worker, random).creditScore)
         val broke = finances.borrow(worker, "small").copy(money = Money.euros(-500))
         assertEquals(Credit.START - 3 - 15, step.apply(broke, random).creditScore)
     }

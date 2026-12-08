@@ -199,14 +199,14 @@ private const val ADULT = 18
 /** Someone you just met likes you this much. */
 private const val MET_BOND = 50
 
-/** A spouse brings their income into the household and eats too. */
+/** A spouse puts half their net income into the household, keeps the rest for themselves, and eats too. */
 class Household(
     private val rules: FinanceRules,
 ) : BudgetSource {
     override fun lines(state: GameState) =
         state.people.filter { it.role == Role.SPOUSE }.flatMap {
             listOf(
-                BudgetLine("Einkommen ${it.firstName} (netto)", Money.euros(state.price(it.income)), LineKind.EARNED),
+                BudgetLine("Beitrag ${it.firstName} zum Haushalt", Money.euros(state.price(it.income) / 2), LineKind.EARNED),
                 BudgetLine("Lebenshaltung ${it.firstName}", Money.euros(-state.price(rules.livingCosts)), LineKind.COST),
             )
         }

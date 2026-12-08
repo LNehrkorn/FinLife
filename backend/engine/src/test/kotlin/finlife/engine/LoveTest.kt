@@ -107,7 +107,7 @@ class DatingTest {
         val spouse = Person(9, "Alex Muster", Role.SPOUSE, true, 30, 80, 1, income = 2000)
         val married = adult.copy(people = adult.people + spouse)
         val lines = Household(financeRules).lines(married).associate { it.label to it.monthly }
-        assertEquals(Money.euros(2000), lines["Einkommen Alex (netto)"])
+        assertEquals(Money.euros(1000), lines["Beitrag Alex zum Haushalt"])
         assertEquals(Money.euros(-350), lines["Lebenshaltung Alex"])
         assertEquals(Money.euros(1000 - 3000 - 250), Relationships.breakUp(married, spouse, "Aus.").money)
     }
