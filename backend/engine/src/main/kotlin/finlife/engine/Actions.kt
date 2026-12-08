@@ -24,7 +24,7 @@ fun GameState.blocker(
 fun GameState.usesLeft(action: Action) = action.maxPerYear?.let { it - (uses[action.id] ?: 0) }
 
 /** Pays for the action and returns the effect factor, which shrinks with each repeat in the same year. */
-private fun GameState.spend(
+internal fun GameState.spend(
     action: Action,
     cost: Int = price(action.cost),
 ): Pair<GameState, Double> {

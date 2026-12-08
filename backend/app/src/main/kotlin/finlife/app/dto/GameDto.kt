@@ -35,6 +35,18 @@ data class OptionDto(
     val flight: Int = 0,
 )
 
+/** A game of chance with its stakes and how much of all stakes it pays back on average. */
+data class GambleDto(
+    val id: String,
+    val name: String,
+    val description: String,
+    val stakes: List<Int>,
+    val timeCost: Int,
+    val payout: Double,
+    val usesLeft: Int?,
+    val blocker: String?,
+)
+
 data class SideJobDto(
     val id: String,
     val name: String,
@@ -305,4 +317,7 @@ data class GameDto(
     val pension: PensionDto,
     val activities: List<OptionDto>,
     val sideJobs: List<SideJobDto>,
+    val gambles: List<GambleDto>,
+    /** Won minus lost at gambling over the whole life. */
+    val gamblingCents: Long,
 )

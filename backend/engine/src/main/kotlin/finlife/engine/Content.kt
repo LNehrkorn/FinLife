@@ -53,6 +53,30 @@ data class Activity(
     fun price(travel: Travel) = cost + flight * (travel.price - 1)
 }
 
+/** One way to win: with [chance] the stake comes back [multiplier] times. */
+data class Prize(
+    val chance: Double,
+    val multiplier: Double,
+    val text: String,
+)
+
+/** Lotto, casino and the like: you bet one of the [stakes] and maybe win one of the [prizes]. */
+data class Gamble(
+    override val id: String,
+    override val name: String,
+    val description: String,
+    val stakes: List<Int>,
+    val prizes: List<Prize>,
+    override val minAge: Int = 18,
+    override val timeCost: Int = 0,
+    override val maxPerYear: Int? = null,
+) : Action {
+    override val cost get() = stakes.first()
+
+    /** Share of all stakes paid back on average. */
+    val payout get() = prizes.sumOf { it.chance * it.multiplier }
+}
+
 enum class Romance { ASK_OUT, LOVE, SAFE_LOVE, PROPOSE, BREAK_UP }
 
 data class SocialAction(
@@ -200,6 +224,7 @@ data class GameContent(
     val sports: List<Sport> = emptyList(),
     val illnesses: List<Illness> = emptyList(),
     val insurance: List<InsurancePlan> = emptyList(),
+    val gambles: List<Gamble> = emptyList(),
 ) {
     init {
         listOf(
@@ -218,6 +243,7 @@ data class GameContent(
             sports,
             illnesses,
             insurance,
+            gambles,
         ).map { list -> list.map(Identified::id) }
             .forEach { ids -> require(ids.size == ids.toSet().size) { "Doppelte Inhalts-IDs: $ids" } }
         require(listOf(names.female, names.male, names.last).none { it.isEmpty() }) { "Namensliste ist leer" }
@@ -232,6 +258,8 @@ data class GameContent(
     fun school(id: String) = schools.find { it.id == id } ?: throw RuleViolation("Unbekannte Schule: $id")
 
     fun choice(id: String) = choices.find { it.id == id } ?: throw RuleViolation("Unbekannte Frage: $id")
+
+    fun gamble(id: String) = gambles.find { it.id == id } ?: throw RuleViolation("Unbekanntes Glücksspiel: $id")
 
     fun sideJob(id: String) = sideJobs.find { it.id == id } ?: throw RuleViolation("Unbekannter Nebenjob: $id")
 }

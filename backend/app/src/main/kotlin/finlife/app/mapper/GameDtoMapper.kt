@@ -6,6 +6,7 @@ import finlife.app.dto.BudgetLineDto
 import finlife.app.dto.CareerDto
 import finlife.app.dto.DecisionDto
 import finlife.app.dto.EconomyDto
+import finlife.app.dto.GambleDto
 import finlife.app.dto.GameDto
 import finlife.app.dto.HealthDto
 import finlife.app.dto.IllnessDto
@@ -149,6 +150,20 @@ class GameDtoMapper(
                     DecisionDto(d.id, d.text, person, content.choice(d.eventId).options.map { AnswerDto(it.id, it.label) })
                 },
             activities = content.activities.map { activity(s, it) },
+            gambles =
+                content.gambles.map {
+                    GambleDto(
+                        it.id,
+                        it.name,
+                        it.description,
+                        it.stakes,
+                        it.timeCost,
+                        it.payout,
+                        s.usesLeft(it),
+                        s.blocker(it, it.stakes.first()),
+                    )
+                },
+            gamblingCents = s.gambling.cents,
             sideJobs =
                 content.sideJobs.map {
                     val active = it.id in s.sideJobs

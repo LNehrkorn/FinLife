@@ -308,6 +308,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/gamble/{gamble}/{stake}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['gamble']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/doctor/treat/{illness}': {
     parameters: {
       query?: never
@@ -626,6 +642,19 @@ export interface components {
       creditLabel: string
       depot: components['schemas']['DepotDto']
     }
+    GambleDto: {
+      id: string
+      name: string
+      description: string
+      stakes: number[]
+      /** Format: int32 */
+      timeCost: number
+      /** Format: double */
+      payout: number
+      /** Format: int32 */
+      usesLeft?: number | null
+      blocker?: string | null
+    }
     GameDto: {
       /** Format: uuid */
       id: string
@@ -665,6 +694,9 @@ export interface components {
       pension: components['schemas']['PensionDto']
       activities: components['schemas']['OptionDto'][]
       sideJobs: components['schemas']['SideJobDto'][]
+      gambles: components['schemas']['GambleDto'][]
+      /** Format: int64 */
+      gamblingCents: number
     }
     HealthDto: {
       insurance: string
@@ -1389,6 +1421,32 @@ export interface operations {
         game: string
         product: string
         euros: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  gamble: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        gamble: string
+        stake: number
       }
       cookie?: never
     }

@@ -76,6 +76,7 @@ export const api = {
   applyToTeam: (game: string, team: string) => call('POST', `/games/${game}/sport/apply/${encodeURIComponent(team)}`),
   answerOffer: (game: string, index: number, answer: 'ACCEPT' | 'REJECT' | 'NEGOTIATE') =>
     call('POST', `/games/${game}/sport/offers/${index}/${answer}`),
+  gamble: (game: string, gamble: string, stake: number) => call('POST', `/games/${game}/gamble/${gamble}/${stake}`),
   checkUp: (game: string) => call('POST', `/games/${game}/doctor/check-up`),
   treat: (game: string, illness: string) => call('POST', `/games/${game}/doctor/treat/${illness}`),
   insure: (game: string, plan: string) => call('PUT', `/games/${game}/insurance/${plan}`),
