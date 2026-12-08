@@ -44,7 +44,7 @@ class CareerTest {
 
     @Test
     fun `a job brings salary, taxes and colleagues`() {
-        val job = careers.start(adult, Track.JOB, "helper")
+        val job = careers.hire(adult, "helper")
         assertEquals(4, job.people.count { it.role == Role.COLLEAGUE })
         val lines = budget.lines(job).associate { it.label to it.monthly }
         assertEquals(Money.euros(2000), lines["Gehalt (brutto)"])
@@ -60,16 +60,43 @@ class CareerTest {
     }
 
     @Test
-    fun `apprentices are taken on after their training`() {
+    fun `good apprentices are taken on, weak ones must apply elsewhere`() {
         val training = careers.start(withAbitur(3.0), Track.APPRENTICESHIP, "elec")
-        val done = step.apply(training.copy(age = 22), Random(1))
-        assertEquals(Track.JOB, done.occupation?.track)
-        assertEquals("helper", done.occupation?.id)
+        val good = training.copy(age = 22, occupation = training.occupation!!.copy(grades = listOf(1.0, 1.0, 1.0)))
+        assertEquals("helper", step.apply(good, Random(1)).occupation?.id)
+        val weak = training.copy(age = 22, occupation = training.occupation.copy(grades = List(9) { 3.8 }))
+        val done = step.apply(weak, Random(1))
+        assertNull(done.occupation)
+        assertEquals(Milestone.JOB_END, done.feed.last().milestone)
+    }
+
+    @Test
+    fun `applications can be rejected, then only next year again`() {
+        val graduate = withAbitur(1.0).let { it.copy(degrees = it.degrees + Degree("Bachelor Informatik", 4.0, 22)) }
+        val dev = careers.path(Track.JOB, "dev") as Profession
+        assertTrue(
+            careers.hireChance(graduate, dev) <
+                careers.hireChance(graduate.copy(degrees = graduate.degrees.map { it.copy(grade = 1.0) }), dev),
+        )
+        val tries = (1..20).map { careers.start(graduate, Track.JOB, "dev", Random(it)) }
+        val rejected = tries.first { it.occupation == null }
+        assertNotNull(careers.blocker(rejected, dev))
+        assertTrue(tries.any { it.occupation?.id == "dev" })
+    }
+
+    @Test
+    fun `experience lets you start higher and a new employer pays more`() {
+        val veteran = careers.hire(adult.copy(experience = mapOf("helper" to 6)), "helper")
+        assertEquals(1, veteran.occupation!!.level)
+        val year = veteran.copy(age = adult.age + 1)
+        assertNotNull(careers.switchBlocker(veteran))
+        val switched = (1..20).map { careers.switchEmployer(year, Random(it)) }.first { it.occupation!!.since == year.age }
+        assertEquals(3360, switched.occupation!!.monthlyGross)
     }
 
     @Test
     fun `good work pays off and counts as experience`() {
-        val job = careers.start(adult, Track.JOB, "helper")
+        val job = careers.hire(adult, "helper")
         val year = step.apply(job.copy(occupation = job.occupation!!.copy(performance = 90), effort = 9), Random(1))
         assertTrue(year.occupation!!.monthlyGross > 2000)
         assertEquals(1, year.experience["helper"])
@@ -77,7 +104,7 @@ class CareerTest {
 
     @Test
     fun `overtime adds hours and pay`() {
-        val job = careers.overtime(careers.start(adult, Track.JOB, "helper"), true)
+        val job = careers.overtime(careers.hire(adult, "helper"), true)
         assertEquals(46, careers.weeklyHours(job))
         assertEquals(2300, careers.monthlyGross(job))
     }

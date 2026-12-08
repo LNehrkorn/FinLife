@@ -95,6 +95,11 @@ class GameService(
         path: String,
     ) = update(playerId, gameId) { careers.start(it, track, path) }
 
+    fun switchEmployer(
+        playerId: UUID,
+        gameId: UUID,
+    ) = update(playerId, gameId) { careers.switchEmployer(it) }
+
     fun quitCareer(
         playerId: UUID,
         gameId: UUID,

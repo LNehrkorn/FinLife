@@ -8,7 +8,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FinanceTest {
-    private val worker = careers.start(life(age = 25), Track.JOB, "helper")
+    private val worker = careers.hire(life(age = 25), "helper")
 
     @Test
     fun `a loan is paid back in equal rates`() {

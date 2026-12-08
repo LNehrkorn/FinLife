@@ -36,6 +36,7 @@ import finlife.engine.blocker
 import finlife.engine.usesLeft
 import org.springframework.stereotype.Component
 import java.util.UUID
+import kotlin.math.roundToInt
 
 /** Engine state → what the client gets, including why an option is not available. */
 @Component
@@ -83,7 +84,17 @@ class GameDtoMapper(
             career =
                 s.occupation?.let { o ->
                     val path = careers.path(o.track, o.id)
-                    CareerDto(o.track, path.name, careers.title(o), o.since, years(path), careers.monthlyGross(s), o.overtime, o.grades)
+                    CareerDto(
+                        o.track,
+                        path.name,
+                        careers.title(o),
+                        o.since,
+                        years(path),
+                        careers.monthlyGross(s),
+                        o.overtime,
+                        o.grades,
+                        careers.switchBlocker(s),
+                    )
                 },
             finance = financeMapper.toDto(s),
             sport = sport(s),
@@ -122,6 +133,7 @@ class GameDtoMapper(
                         pay(it),
                         it.requires.joinToString(" oder ") { r -> r.describe() }.ifEmpty { null },
                         careers.blocker(s, it),
+                        (it as? Profession)?.let { job -> (careers.hireChance(s, job) * 100).roundToInt() },
                     )
                 },
             decisions =

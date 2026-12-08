@@ -33,7 +33,7 @@ class PensionTest {
             taxes,
         )
     private val worker =
-        careers.start(life(age = 30), Track.JOB, "helper").let {
+        careers.hire(life(age = 30), "helper").let {
             it.copy(occupation = it.occupation!!.copy(monthlyGross = 3750))
         }
 

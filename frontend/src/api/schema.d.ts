@@ -529,6 +529,7 @@ export interface components {
       monthlyGross: number
       overtime: boolean
       grades: number[]
+      switchBlocker?: string | null
     }
     DecisionDto: {
       /** Format: int32 */
@@ -564,6 +565,7 @@ export interface components {
         | 'DEGREE'
         | 'JOB'
         | 'PROMOTION'
+        | 'JOB_END'
         | 'OFFER'
         | 'TITLE'
         | 'CONTRACT_END'
@@ -721,6 +723,8 @@ export interface components {
       monthlyGross: number
       requires?: string | null
       blocker?: string | null
+      /** Format: int32 */
+      hireChance?: number | null
     }
     PensionDto: {
       /** Format: double */

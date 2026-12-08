@@ -8,7 +8,7 @@ type Props = PanelProps & { entry: FeedEntry; onDone: () => void; onCareer: () =
 /** One turning point of the year; offers are answered right here. */
 export const MilestonePanel = ({ game, run, entry, onDone, onCareer }: Props) => {
   const athlete = entry.milestone === 'OFFER' && game.sport.athlete?.offers.length ? game.sport.athlete : null
-  const chooseCareer = entry.milestone === 'DEGREE' && !game.school && !game.career
+  const chooseCareer = (entry.milestone === 'DEGREE' || entry.milestone === 'JOB_END') && !game.school && !game.career
   return (
     <>
       <p className={entry.tone === 'BAD' ? 'res bad' : ''}>{entry.text}</p>
