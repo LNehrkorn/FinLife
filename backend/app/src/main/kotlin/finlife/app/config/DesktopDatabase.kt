@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
 import java.nio.file.Path
+import java.time.Duration
 
 /** Desktop mode: a real PostgreSQL started from the jar, its data kept in the user's home folder. */
 @Configuration
@@ -19,6 +20,8 @@ class DesktopDatabase {
             .builder()
             .setDataDirectory(dataDir)
             .setCleanDataDirectory(false)
+            // ponytail: the 10 s default is too short for the first start after a reboot (virus scan, cold disk)
+            .setPGStartupWait(Duration.ofSeconds(60))
             .start()
 
     @Bean
