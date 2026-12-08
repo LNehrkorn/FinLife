@@ -29,6 +29,7 @@ class FinanceDtoMapper(
             homes =
                 content.homes.map { h ->
                     val blocker = finances.homeBlocker(s, h)
+                    val cashBlocker = if (h.kind == HomeKind.BUY) finances.homeBlocker(s, h, cash = true) else blocker
                     HomeDto(
                         h.id,
                         h.name,
@@ -41,6 +42,10 @@ class FinanceDtoMapper(
                         s.home == h.id,
                         if (blocker == null) budget.monthly(finances.moveTo(s, h.id)).cents else null,
                         blocker,
+                        finances.upfront(h, cash = true),
+                        if (cashBlocker == null) budget.monthly(finances.moveTo(s, h.id, cash = true)).cents else null,
+                        cashBlocker,
+                        finances.debt(s, h)?.cents,
                     )
                 },
             cars =

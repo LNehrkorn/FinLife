@@ -57,7 +57,8 @@ export const api = {
   startCareer: (game: string, track: string, path: string) => call('PUT', `/games/${game}/career/${track}/${path}`),
   quitCareer: (game: string) => call('DELETE', `/games/${game}/career`),
   overtime: (game: string, on: boolean) => call('PUT', `/games/${game}/career/overtime/${on}`),
-  moveTo: (game: string, home: string) => call('PUT', `/games/${game}/home/${home}`),
+  moveTo: (game: string, home: string, cash = false) =>
+    call('PUT', `/games/${game}/home/${home}${cash ? '?cash=true' : ''}`),
   moveHome: (game: string) => call('DELETE', `/games/${game}/home`),
   buyCar: (game: string, car: string) => call('PUT', `/games/${game}/car/${car}`),
   sellCar: (game: string) => call('DELETE', `/games/${game}/car`),

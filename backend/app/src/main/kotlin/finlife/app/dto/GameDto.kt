@@ -112,6 +112,12 @@ data class HomeDto(
     val current: Boolean,
     val leftMonthlyCents: Long?,
     val blocker: String?,
+    /** Buying outright: full price plus purchase costs, no mortgage. */
+    val cashUpfront: Int,
+    val cashLeftMonthlyCents: Long?,
+    val cashBlocker: String?,
+    /** Mortgage still owed on the home you live in. */
+    val debtCents: Long?,
 )
 
 data class CarDto(
