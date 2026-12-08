@@ -1,10 +1,8 @@
 import { Art } from '../art/Art'
 import { api, type Game } from '../api/client'
-import { Choice } from '../components/Modal'
-import { Tabs } from '../components/Tabs'
+import { Choice, Menu, type Item } from '../components/Modal'
 import { eur, grade, optionHint } from '../format'
-import { PensionPanel } from './PensionPanel'
-import { Row } from './PeoplePanel'
+import { People } from './PeoplePanel'
 import type { PanelProps } from './types'
 
 type Track = Game['paths'][number]['track']
@@ -23,38 +21,28 @@ const Activities = ({ game, run, kind }: PanelProps & { kind: 'SCHOOL' | 'ODD_JO
       />
     ))
 
-const School = ({ game }: { game: Game }) => {
-  const school = game.school!
-  const classmates = game.people.filter((p) => p.role === 'CLASSMATE')
-  return (
-    <>
-      <table className="bud">
-        <tbody>
-          <tr>
-            <td>Schule</td>
-            <td>{school.name}</td>
-          </tr>
-          <tr>
-            <td>Notenschnitt</td>
-            <td>{school.average == null ? 'noch kein Zeugnis' : grade(school.average)}</td>
-          </tr>
-          <tr>
-            <td>Zeugnisse</td>
-            <td>{school.grades.map(grade).join(' · ') || '–'}</td>
-          </tr>
-          <tr>
-            <td>Abschluss</td>
-            <td>{school.degree ? `${school.degree} mit ${school.untilAge + 1}` : 'Wechsel mit 10 je nach Noten'}</td>
-          </tr>
-        </tbody>
-      </table>
-      <h3>Deine Klasse</h3>
-      {classmates.map((p) => (
-        <Row key={p.id} person={p} />
-      ))}
-    </>
-  )
-}
+const Report = ({ school }: { school: NonNullable<Game['school']> }) => (
+  <table className="bud">
+    <tbody>
+      <tr>
+        <td>Schule</td>
+        <td>{school.name}</td>
+      </tr>
+      <tr>
+        <td>Notenschnitt</td>
+        <td>{school.average == null ? 'noch kein Zeugnis' : grade(school.average)}</td>
+      </tr>
+      <tr>
+        <td>Zeugnisse</td>
+        <td>{school.grades.map(grade).join(' · ') || '–'}</td>
+      </tr>
+      <tr>
+        <td>Abschluss</td>
+        <td>{school.degree ? `${school.degree} mit ${school.untilAge + 1}` : 'Wechsel mit 10 je nach Noten'}</td>
+      </tr>
+    </tbody>
+  </table>
+)
 
 const Jobs = ({ game, run }: PanelProps) => (
   <>
@@ -123,7 +111,11 @@ const Paths = ({ game, run, track }: PanelProps & { track?: Track }) =>
 const Current = ({ game, run }: PanelProps) => {
   const career = game.career
   if (!career)
-    return <p>Gerade hast du weder Job noch Ausbildung oder Studium. Such dir in den anderen Tabs etwas aus.</p>
+    return (
+      <p>
+        Gerade hast du weder Job noch Ausbildung oder Studium. Unten findest du Ausbildungen, Studiengänge und Jobs.
+      </p>
+    )
   const done = game.age - career.since
   return (
     <>
@@ -195,40 +187,71 @@ const Degrees = ({ game }: { game: Game }) => (
   </table>
 )
 
-export const CareerPanel = ({ game, run }: PanelProps) => (
-  <Tabs
-    tabs={[
-      ...(game.school
-        ? [
-            { label: 'Schule', content: <School game={game} /> },
-            {
-              label: 'Lernen',
-              content: (
-                <>
-                  <p>Lernen und Nachhilfe verbessern das nächste Zeugnis, Schwänzen verschlechtert es.</p>
-                  <Activities game={game} run={run} kind="SCHOOL" />
-                </>
-              ),
-            },
-            {
-              label: 'Zukunft',
-              content: (
-                <>
-                  <p>Was dir nach der Schule offensteht und welche Abschlüsse und Noten du dafür brauchst.</p>
-                  <Paths game={game} run={run} />
-                </>
-              ),
-            },
-          ]
-        : [
-            { label: 'Aktuell', content: <Current game={game} run={run} /> },
-            { label: 'Ausbildung', content: <Paths game={game} run={run} track="APPRENTICESHIP" /> },
-            { label: 'Studium', content: <Paths game={game} run={run} track="STUDY" /> },
-            { label: 'Jobs', content: <Paths game={game} run={run} track="JOB" /> },
-          ]),
-      { label: 'Nebenjobs', content: <Jobs game={game} run={run} /> },
-      ...(game.degrees.length ? [{ label: 'Abschlüsse', content: <Degrees game={game} /> }] : []),
-      ...(game.age >= 18 ? [{ label: 'Rente', content: <PensionPanel game={game} run={run} /> }] : []),
-    ]}
-  />
-)
+const SCHOOL_HINT = 'Lernen und Nachhilfe verbessern das nächste Zeugnis, Schwänzen verschlechtert es.'
+
+const School = ({ game, run, school, more }: PanelProps & { school: NonNullable<Game['school']>; more: Item[] }) => {
+  const classmates = game.people.filter((p) => p.role === 'CLASSMATE')
+  return (
+    <Menu
+      items={[
+        {
+          label: 'Meine Klasse',
+          hint: `${classmates.length} Mitschüler:innen`,
+          content: <People people={classmates} run={run} />,
+        },
+        {
+          label: 'Zeugnisse',
+          hint: school.average == null ? 'noch kein Zeugnis' : `Schnitt ${grade(school.average)}`,
+          content: <Report school={school} />,
+        },
+        {
+          label: 'Nach der Schule',
+          hint: 'Ausbildung, Studium oder Job',
+          content: (
+            <>
+              <p>Was dir nach der Schule offensteht und welche Abschlüsse und Noten du dafür brauchst.</p>
+              <Paths game={game} run={run} />
+            </>
+          ),
+        },
+        ...more,
+      ]}
+    >
+      <p>
+        {school.name}. {SCHOOL_HINT}
+      </p>
+      <Activities game={game} run={run} kind="SCHOOL" />
+    </Menu>
+  )
+}
+
+export const CareerPanel = ({ game, run }: PanelProps) => {
+  const more: Item[] = [
+    { label: 'Nebenjobs', hint: 'Fester Lohn oder einmal Geld verdienen', content: <Jobs game={game} run={run} /> },
+    ...(game.degrees.length
+      ? [{ label: 'Abschlüsse', hint: `${game.degrees.length} geschafft`, content: <Degrees game={game} /> }]
+      : []),
+  ]
+  if (game.school) return <School game={game} run={run} school={game.school} more={more} />
+  return (
+    <Menu
+      items={[
+        {
+          label: game.career ? 'Etwas Neues suchen' : 'Stelle suchen',
+          hint: 'Ausbildung, Studium oder Job',
+          content: (
+            <Menu
+              items={(Object.keys(TRACKS) as Track[]).map((track) => ({
+                label: TRACKS[track],
+                content: <Paths game={game} run={run} track={track} />,
+              }))}
+            />
+          ),
+        },
+        ...more,
+      ]}
+    >
+      <Current game={game} run={run} />
+    </Menu>
+  )
+}

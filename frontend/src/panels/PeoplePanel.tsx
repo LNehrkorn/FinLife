@@ -1,8 +1,6 @@
-import { useState } from 'react'
 import { api, type Person } from '../api/client'
 import { Portrait } from '../art/Portrait'
-import { Choice } from '../components/Modal'
-import { Tabs } from '../components/Tabs'
+import { Choice, Menu } from '../components/Modal'
 import { optionHint } from '../format'
 import type { PanelProps } from './types'
 
@@ -15,7 +13,7 @@ const ROLES: Record<Person['role'], string> = {
   FRIEND: 'Freund:in',
 }
 
-const TABS: { label: string; roles: Person['role'][] }[] = [
+const GROUPS: { label: string; roles: Person['role'][] }[] = [
   { label: 'Familie', roles: ['MOTHER', 'FATHER', 'SIBLING'] },
   { label: 'Klasse', roles: ['CLASSMATE'] },
   { label: 'Arbeit', roles: ['COLLEAGUE'] },
@@ -37,42 +35,46 @@ export const Row = ({ person, onClick }: { person: Person; onClick?: () => void 
   </button>
 )
 
-export const PeoplePanel = ({ game, run }: PanelProps) => {
-  const [selected, setSelected] = useState<number | null>(null)
-  const person = game.people.find((p) => p.id === selected)
+/** A list of people; each opens a screen with what you can do together. */
+export const People = ({ people, run }: { people: Person[]; run: PanelProps['run'] }) => (
+  <Menu
+    items={people.map((person) => ({
+      id: `person-${person.id}`,
+      label: person.name,
+      row: (open) => <Row person={person} onClick={open} />,
+      content: (
+        <>
+          <Row person={person} />
+          {person.actions.map((action) => (
+            <Choice
+              key={action.id}
+              label={action.name}
+              hint={optionHint(action)}
+              disabled={!!action.blocker}
+              onClick={() => run((id) => api.interact(id, person.id, action.id))}
+            />
+          ))}
+        </>
+      ),
+    }))}
+  >
+    {!people.length && <p className="sub">Hier ist gerade niemand.</p>}
+  </Menu>
+)
 
-  if (person)
-    return (
-      <>
-        <Row person={person} />
-        {person.actions.map((action) => (
-          <Choice
-            key={action.id}
-            label={action.name}
-            hint={optionHint(action)}
-            disabled={!!action.blocker}
-            onClick={() => run((id) => api.interact(id, person.id, action.id))}
-          />
-        ))}
-        <Choice label="Zurück" onClick={() => setSelected(null)} />
-      </>
-    )
-
-  const list = (roles: Person['role'][]) => {
-    const people = game.people.filter((p) => roles.includes(p.role))
-    return people.length ? (
-      people.map((p) => <Row key={p.id} person={p} onClick={() => setSelected(p.id)} />)
-    ) : (
-      <p className="sub">Hier ist gerade niemand.</p>
-    )
-  }
-  return (
-    <>
-      <p>
-        Gemeinsame Zeit stärkt eure Beziehung. Wer sich nicht meldet, entfernt sich langsam. Aus Klasse und Arbeit
-        kannst du Leuten Freundschaft anbieten, je enger ihr seid, desto eher sagen sie ja.
-      </p>
-      <Tabs tabs={TABS.map(({ label, roles }) => ({ label, content: list(roles) }))} />
-    </>
-  )
-}
+export const PeoplePanel = ({ game, run }: PanelProps) => (
+  <Menu
+    items={GROUPS.map(({ label, roles }) => ({ label, people: game.people.filter((p) => roles.includes(p.role)) }))
+      .filter(({ people }) => people.length)
+      .map(({ label, people }) => ({
+        label,
+        hint: `${people.length} ${people.length === 1 ? 'Person' : 'Personen'}`,
+        content: <People people={people} run={run} />,
+      }))}
+  >
+    <p>
+      Gemeinsame Zeit stärkt eure Beziehung. Wer sich nicht meldet, entfernt sich langsam. Aus Klasse und Arbeit kannst
+      du Leuten Freundschaft anbieten, je enger ihr seid, desto eher sagen sie ja.
+    </p>
+  </Menu>
+)

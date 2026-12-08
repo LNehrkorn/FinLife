@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api, type Game } from '../api/client'
-import { Tabs } from '../components/Tabs'
+import { Menu } from '../components/Modal'
 import { eur } from '../format'
 import type { PanelProps } from './types'
 
@@ -70,23 +70,22 @@ export const InvestPanel = ({ game, run }: PanelProps) => {
         Betrag (Kauf, Verkauf oder Sparplan pro Monat)
         <input type="number" min={1} value={euros} onChange={(e) => setEuros(Math.max(1, Number(e.target.value)))} />€
       </label>
-      <Tabs
-        tabs={[
-          {
-            label: 'Depot',
-            content: held.length ? (
-              held.map((p) => <Row key={p.id} p={p} euros={euros} run={run} />)
-            ) : (
-              <p>
-                Noch leer. Breite Indexfonds sind ein guter Anfang, Gewinne über 1.000 € im Jahr kosten Abgeltungsteuer.
-              </p>
-            ),
-          },
-          { label: 'Fonds', content: list('FUND') },
-          { label: 'Aktien', content: list('STOCK') },
-          { label: 'Anleihen & Tagesgeld', content: list('CASH', 'BOND') },
+      <Menu
+        items={[
+          { label: 'Fonds', hint: 'Breit gestreut, ruhiger', content: list('FUND') },
+          { label: 'Aktien', hint: 'Einzelne Firmen, schwankt stärker', content: list('STOCK') },
+          { label: 'Anleihen & Tagesgeld', hint: 'Sicher, wenig Rendite', content: list('CASH', 'BOND') },
         ]}
-      />
+      >
+        {held.length ? (
+          held.map((p) => <Row key={p.id} p={p} euros={euros} run={run} />)
+        ) : (
+          <p>
+            Dein Depot ist noch leer. Breite Indexfonds sind ein guter Anfang, Gewinne über 1.000 € im Jahr kosten
+            Abgeltungsteuer.
+          </p>
+        )}
+      </Menu>
     </>
   )
 }

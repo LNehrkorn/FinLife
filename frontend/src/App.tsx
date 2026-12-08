@@ -116,6 +116,7 @@ export const App = () => {
       </p>
       {panel && (
         <Modal
+          key={panel}
           title={panel === 'job' ? careerLabel(game) : PANELS[panel].title}
           scene={PANELS[panel]}
           result={result}
