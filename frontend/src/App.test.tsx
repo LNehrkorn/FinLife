@@ -7,6 +7,7 @@ import { CareerPanel } from './panels/CareerPanel'
 import { DecisionPanel } from './panels/DecisionPanel'
 import { DoctorPanel } from './panels/DoctorPanel'
 import { FinancePanel } from './panels/FinancePanel'
+import { MilestonePanel } from './panels/MilestonePanel'
 import { SportPanel } from './panels/SportPanel'
 import { PensionPanel } from './panels/PensionPanel'
 import { PeoplePanel } from './panels/PeoplePanel'
@@ -59,6 +60,32 @@ describe('DecisionPanel', () => {
     render(<DecisionPanel game={{ ...game, decisions }} run={run} />)
     fireEvent.click(screen.getByText('Klar!'))
     expect(run).toHaveBeenCalledOnce()
+  })
+})
+
+describe('MilestonePanel', () => {
+  it('lets you answer a pro offer right in the pop-up', () => {
+    const run = vi.fn()
+    const athlete = {
+      sport: 'Fußball',
+      offers: [{ team: 'FC Nord', salary: 60000, years: 3, negotiated: false }],
+      strengths: {},
+    }
+    const entry = { age: 17, text: 'Ein Scout hat dich entdeckt!', tone: 'GOOD', milestone: 'OFFER' } as const
+    const props = { ...game, sport: { athlete } } as unknown as Game
+    render(<MilestonePanel game={props} run={run} entry={entry} onDone={vi.fn()} onCareer={vi.fn()} />)
+    fireEvent.click(screen.getByText('Annehmen'))
+    expect(run).toHaveBeenCalledOnce()
+    expect(screen.getByText('Später entscheiden')).toBeTruthy()
+  })
+
+  it('offers the career choice after the last school', () => {
+    const onCareer = vi.fn()
+    const entry = { age: 17, text: 'Abitur geschafft!', tone: 'GOOD', milestone: 'DEGREE' } as const
+    const props = { ...game, sport: {} } as unknown as Game
+    render(<MilestonePanel game={props} run={vi.fn()} entry={entry} onDone={vi.fn()} onCareer={onCareer} />)
+    fireEvent.click(screen.getByText('Beruf wählen'))
+    expect(onCareer).toHaveBeenCalledOnce()
   })
 })
 

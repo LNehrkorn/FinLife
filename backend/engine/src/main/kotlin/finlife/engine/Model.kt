@@ -38,10 +38,14 @@ value class Money(
 
 enum class Tone { NEUTRAL, GOOD, BAD }
 
+/** A turning point in life that the player sees as its own pop-up. */
+enum class Milestone { SCHOOL, DEGREE, JOB, PROMOTION, OFFER, TITLE, CONTRACT_END, CAREER_END, DEBT_FREE }
+
 data class FeedEntry(
     val age: Int,
     val text: String,
     val tone: Tone = Tone.NEUTRAL,
+    val milestone: Milestone? = null,
 )
 
 enum class Role(
@@ -119,7 +123,8 @@ data class GameState(
     fun log(
         text: String,
         tone: Tone = Tone.NEUTRAL,
-    ) = copy(feed = feed + FeedEntry(age, text, tone))
+        milestone: Milestone? = null,
+    ) = copy(feed = feed + FeedEntry(age, text, tone, milestone))
 
     fun affect(
         effects: Effects,

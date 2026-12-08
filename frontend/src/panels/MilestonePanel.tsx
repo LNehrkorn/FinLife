@@ -1,0 +1,25 @@
+import type { FeedEntry } from '../api/client'
+import { Choice } from '../components/Modal'
+import { Offers } from './SportPanel'
+import type { PanelProps } from './types'
+
+type Props = PanelProps & { entry: FeedEntry; onDone: () => void; onCareer: () => void }
+
+/** One turning point of the year; offers are answered right here. */
+export const MilestonePanel = ({ game, run, entry, onDone, onCareer }: Props) => {
+  const athlete = entry.milestone === 'OFFER' && game.sport.athlete?.offers.length ? game.sport.athlete : null
+  const chooseCareer = entry.milestone === 'DEGREE' && !game.school && !game.career
+  return (
+    <>
+      <p className={entry.tone === 'BAD' ? 'res bad' : ''}>{entry.text}</p>
+      {athlete && (
+        <>
+          <Offers athlete={athlete} run={run} />
+          <p className="sub">Die Angebote gelten bis zum nächsten Jahr.</p>
+        </>
+      )}
+      {chooseCareer && <Choice main label="Beruf wählen" hint="Ausbildung, Studium oder Job" onClick={onCareer} />}
+      <Choice main={!chooseCareer} label={athlete ? 'Später entscheiden' : 'Weiter'} onClick={onDone} />
+    </>
+  )
+}

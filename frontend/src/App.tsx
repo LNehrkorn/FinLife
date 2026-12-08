@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { api } from './api/client'
+import { api, type FeedEntry, type Game } from './api/client'
 import { Art, type ArtName } from './art/Art'
 import { Feed } from './components/Feed'
 import { Modal, type Result } from './components/Modal'
@@ -12,6 +12,7 @@ import { DecisionPanel } from './panels/DecisionPanel'
 import { DoctorPanel } from './panels/DoctorPanel'
 import { FinancePanel } from './panels/FinancePanel'
 import { EndPanel, YearPanel } from './panels/LifePanels'
+import { MilestonePanel } from './panels/MilestonePanel'
 import { PensionPanel } from './panels/PensionPanel'
 import { PeoplePanel } from './panels/PeoplePanel'
 import { useGame, type Change } from './useGame'
@@ -31,6 +32,20 @@ const PANELS: Record<PanelName, { title: string; color: string; art: ArtName[] }
   end: { title: 'Lebensbilanz', color: '#e7e2f3', art: ['avatar'] },
 }
 
+type Milestone = NonNullable<FeedEntry['milestone']>
+
+const MILESTONES: Record<Milestone, { title: string; color: string; art: ArtName[] }> = {
+  SCHOOL: { title: 'Neue Schule', color: '#d6e4ff', art: ['book'] },
+  DEGREE: { title: 'Abschluss', color: '#fff0c7', art: ['book', 'star'] },
+  JOB: { title: 'Neuer Job', color: '#f6e3d3', art: ['case'] },
+  PROMOTION: { title: 'Beförderung', color: '#f6e3d3', art: ['case', 'star'] },
+  OFFER: { title: 'Profi-Angebot', color: '#d6e4ff', art: ['dumbbell', 'coin'] },
+  TITLE: { title: 'Titel gewonnen', color: '#fff0c7', art: ['dumbbell', 'star'] },
+  CONTRACT_END: { title: 'Vertrag beendet', color: '#e7e2f3', art: ['dumbbell'] },
+  CAREER_END: { title: 'Karriereende', color: '#e7e2f3', art: ['dumbbell', 'sun'] },
+  DEBT_FREE: { title: 'Schuldenfrei', color: '#dff3dc', art: ['bank', 'coin'] },
+}
+
 const NAV: { panel: PanelName; label: string; icon: ArtName }[] = [
   { panel: 'job', label: 'Beruf', icon: 'case' },
   { panel: 'finance', label: 'Finanzen', icon: 'bank' },
@@ -38,16 +53,29 @@ const NAV: { panel: PanelName; label: string; icon: ArtName }[] = [
   { panel: 'activities', label: 'Aktivitäten', icon: 'dumbbell' },
 ]
 
+/** The pop-up a new year needs, if any. */
+const attention = (after: Game): PanelName | null => {
+  if (!after.alive) return 'end'
+  if (after.decisions.length) return 'decision'
+  if (after.health.illnesses.length) return 'doctor'
+  if (after.age === after.pension.regularAge && after.pension.retiredAt == null) return 'pension'
+  if (after.feed.some((e) => e.age === after.age && e.tone === 'BAD' && !e.milestone)) return 'year'
+  return null
+}
+
 export const App = () => {
   const { game, loadError, change, busy } = useGame()
   const { dark, toggle } = useTheme()
-  const [panel, setPanel] = useState<PanelName | null>(null)
+  /** Pop-ups waiting to be shown, the visible one first: this year's milestones, then what needs attention. */
+  const [queue, setQueue] = useState<(PanelName | FeedEntry)[]>([])
   const [result, setResult] = useState<Result | null>(null)
 
   if (!game)
     return <p className="sub center">{loadError ? `Server nicht erreichbar: ${loadError.message}` : 'lädt …'}</p>
 
-  const open = (name: PanelName | null) => (setResult(null), setPanel(name))
+  const panel = queue[0]
+  const open = (name: PanelName) => (setResult(null), setQueue((q) => [name, ...q.slice(1)]))
+  const close = () => (setResult(null), setQueue((q) => q.slice(1)))
 
   const run = (action: Change) =>
     change(action)
@@ -56,14 +84,13 @@ export const App = () => {
 
   const advance = () =>
     change(api.advance).then((after) => {
-      if (!after.alive) open('end')
-      else if (after.decisions.length) open('decision')
-      else if (after.health.illnesses.length) open('doctor')
-      else if (after.age === after.pension.regularAge && after.pension.retiredAt == null) open('pension')
-      else if (after.feed.some((e) => e.age === after.age && e.tone === 'BAD')) open('year')
+      const milestones = after.feed.slice(game.feed.length).filter((e) => e.milestone)
+      const next = attention(after)
+      setResult(null)
+      setQueue([...milestones, ...(next ? [next] : [])])
     })
 
-  const newLife = () => change(api.start).then(() => open(null))
+  const newLife = () => change(api.start).then(() => (setResult(null), setQueue([])))
 
   const content: Record<PanelName, ReactNode> = {
     job: <CareerPanel game={game} run={run} />,
@@ -114,16 +141,28 @@ export const App = () => {
           </>
         )}
       </p>
-      {panel && (
+      {typeof panel === 'string' && (
         <Modal
           key={panel}
           title={panel === 'job' ? careerLabel(game) : PANELS[panel].title}
           scene={PANELS[panel]}
           result={result}
           onContinue={() => setResult(null)}
-          onClose={() => open(null)}
+          onClose={close}
         >
           {content[panel]}
+        </Modal>
+      )}
+      {panel && typeof panel !== 'string' && (
+        <Modal
+          key={`${queue.length}${panel.text}`}
+          title={MILESTONES[panel.milestone!].title}
+          scene={MILESTONES[panel.milestone!]}
+          result={result}
+          onContinue={() => setResult(null)}
+          onClose={close}
+        >
+          <MilestonePanel game={game} run={run} entry={panel} onDone={close} onCareer={() => open('job')} />
         </Modal>
       )}
     </div>
