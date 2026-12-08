@@ -94,13 +94,30 @@ class GameController(
         @PathVariable game: UUID,
         @PathVariable home: String,
         @RequestParam(defaultValue = "false") cash: Boolean,
-    ) = games.moveTo(player, game, home, cash)
+        @RequestParam(defaultValue = "false") letOld: Boolean,
+    ) = games.moveTo(player, game, home, cash, letOld)
 
     @DeleteMapping("/{game}/home")
     fun moveHome(
         @RequestHeader(PLAYER) player: UUID,
         @PathVariable game: UUID,
-    ) = games.moveHome(player, game)
+        @RequestParam(defaultValue = "false") letOld: Boolean,
+    ) = games.moveHome(player, game, letOld)
+
+    @PostMapping("/{game}/rentals/{home}")
+    fun buyToLet(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable home: String,
+        @RequestParam(defaultValue = "false") cash: Boolean,
+    ) = games.buyToLet(player, game, home, cash)
+
+    @DeleteMapping("/{game}/rentals/{home}")
+    fun sellRental(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable home: String,
+    ) = games.sellRental(player, game, home)
 
     @PutMapping("/{game}/car/{car}")
     fun buyCar(

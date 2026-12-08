@@ -120,12 +120,27 @@ class GameService(
         gameId: UUID,
         home: String,
         cash: Boolean,
-    ) = update(playerId, gameId) { finances.moveTo(it, home, cash) }
+        letOld: Boolean,
+    ) = update(playerId, gameId) { finances.moveTo(it, home, cash, letOld) }
 
     fun moveHome(
         playerId: UUID,
         gameId: UUID,
-    ) = update(playerId, gameId, finances::moveHome)
+        letOld: Boolean,
+    ) = update(playerId, gameId) { finances.moveHome(it, letOld) }
+
+    fun buyToLet(
+        playerId: UUID,
+        gameId: UUID,
+        home: String,
+        cash: Boolean,
+    ) = update(playerId, gameId) { finances.buyToLet(it, home, cash) }
+
+    fun sellRental(
+        playerId: UUID,
+        gameId: UUID,
+        home: String,
+    ) = update(playerId, gameId) { finances.sellRental(it, home) }
 
     fun buyCar(
         playerId: UUID,

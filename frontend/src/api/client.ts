@@ -59,9 +59,11 @@ export const api = {
   switchEmployer: (game: string) => call('PUT', `/games/${game}/career/employer`),
   quitCareer: (game: string) => call('DELETE', `/games/${game}/career`),
   overtime: (game: string, on: boolean) => call('PUT', `/games/${game}/career/overtime/${on}`),
-  moveTo: (game: string, home: string, cash = false) =>
-    call('PUT', `/games/${game}/home/${home}${cash ? '?cash=true' : ''}`),
-  moveHome: (game: string) => call('DELETE', `/games/${game}/home`),
+  moveTo: (game: string, home: string, cash = false, letOld = false) =>
+    call('PUT', `/games/${game}/home/${home}?cash=${cash}&letOld=${letOld}`),
+  moveHome: (game: string, letOld = false) => call('DELETE', `/games/${game}/home?letOld=${letOld}`),
+  buyToLet: (game: string, home: string, cash: boolean) => call('POST', `/games/${game}/rentals/${home}?cash=${cash}`),
+  sellRental: (game: string, home: string) => call('DELETE', `/games/${game}/rentals/${home}`),
   buyCar: (game: string, car: string) => call('PUT', `/games/${game}/car/${car}`),
   sellCar: (game: string) => call('DELETE', `/games/${game}/car`),
   borrow: (game: string, offer: string) => call('POST', `/games/${game}/loans/${offer}`),

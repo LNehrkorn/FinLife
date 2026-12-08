@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { api, type Game } from '../api/client'
 import { Choice, Menu } from '../components/Modal'
 import { eur } from '../format'
@@ -86,8 +87,8 @@ const after = (cents?: number | null) =>
 
 type Home = Game['finance']['homes'][number]
 
-/** Buy outright or with a mortgage. */
-const Purchase = ({ h, run }: { h: Home; run: PanelProps['run'] }) => (
+/** Buy outright or with a mortgage, to live in or to let. */
+const Purchase = ({ h, run, letOld }: { h: Home; run: PanelProps['run']; letOld: boolean }) => (
   <>
     <p>
       {h.description} Kaufpreis {eur(h.price * 100)}, dazu {eur(h.monthly * 100)} Hausgeld im Monat. Ziehst du wieder
@@ -100,7 +101,7 @@ const Purchase = ({ h, run }: { h: Home; run: PanelProps['run'] }) => (
         .filter(Boolean)
         .join(' · ')}
       disabled={!!h.cashBlocker}
-      onClick={() => run((id) => api.moveTo(id, h.id, true))}
+      onClick={() => run((id) => api.moveTo(id, h.id, true, letOld))}
     />
     <Choice
       label="Finanzieren"
@@ -111,21 +112,41 @@ const Purchase = ({ h, run }: { h: Home; run: PanelProps['run'] }) => (
         .filter(Boolean)
         .join(' · ')}
       disabled={!!h.blocker}
-      onClick={() => run((id) => api.moveTo(id, h.id))}
+      onClick={() => run((id) => api.moveTo(id, h.id, false, letOld))}
+    />
+    <h3>Als Kapitalanlage vermieten</h3>
+    <p>
+      Du bleibst wohnen, wo du bist. Mieter zahlen {eur(h.rentMonthly * 100)} im Monat, du zahlst das Hausgeld und
+      Steuern auf den Überschuss. Manchmal steht sie leer oder muss repariert werden, dafür steigt ihr Wert mit den
+      Preisen.
+    </p>
+    <Choice
+      label="Bar kaufen und vermieten"
+      hint={h.letCashBlocker ?? `${eur(h.cashUpfront * 100)} mit Nebenkosten · keine Rate`}
+      disabled={!!h.letCashBlocker}
+      onClick={() => run((id) => api.buyToLet(id, h.id, true))}
+    />
+    <Choice
+      label="Finanzieren und vermieten"
+      hint={h.letBlocker ?? `${eur(h.upfront * 100)} Eigenkapital · Rate ${eur(h.mortgageRate ?? 0)} im Monat`}
+      disabled={!!h.letBlocker}
+      onClick={() => run((id) => api.buyToLet(id, h.id, false))}
     />
   </>
 )
 
 const Homes = ({ game, run }: PanelProps) => {
+  const [letOld, setLetOld] = useState(false)
   const current = game.finance.homes.find((h) => h.current)
   const rentals = game.finance.homes.filter((h) => h.kind === 'RENT')
-  const properties = game.finance.homes.filter((h) => h.kind === 'BUY' && !h.current)
+  const properties = game.finance.homes.filter((h) => h.kind === 'BUY' && !h.current && !h.let)
+  const owned = game.finance.homes.filter((h) => h.let)
   return (
     <Menu
       items={properties.map((h) => ({
         label: h.name,
-        hint: `${eur(h.price * 100)} · ${h.cashBlocker && h.blocker ? 'noch nicht leistbar' : 'bar oder finanziert'}`,
-        content: <Purchase h={h} run={run} />,
+        hint: `${eur(h.price * 100)} · ${h.cashBlocker && h.blocker && h.letBlocker ? 'noch nicht leistbar' : 'bar oder finanziert'}`,
+        content: <Purchase h={h} run={run} letOld={letOld} />,
       }))}
     >
       <p>
@@ -143,16 +164,44 @@ const Homes = ({ game, run }: PanelProps) => {
             .filter(Boolean)
             .join(' · ')}
           disabled={!!h.blocker}
-          onClick={() => run((id) => api.moveTo(id, h.id))}
+          onClick={() => run((id) => api.moveTo(id, h.id, false, letOld))}
         />
       ))}
-      {current && (
+      {current?.kind === 'BUY' && (
         <Choice
-          label={current.kind === 'BUY' ? 'Verkaufen und zurück zu den Eltern' : 'Zurück zu den Eltern'}
-          hint="Spart Miete und Alltagskosten."
-          onClick={() => run(api.moveHome)}
+          label={letOld ? 'Beim Umzug: vermieten' : 'Beim Umzug: verkaufen'}
+          hint={
+            letOld
+              ? `Mieter zahlen ${eur(current.rentMonthly * 100)} im Monat. Tippen, um stattdessen zu verkaufen.`
+              : 'Der Erlös löst die Restschuld ab. Tippen, um stattdessen zu vermieten.'
+          }
+          onClick={() => setLetOld(!letOld)}
         />
       )}
+      {current && (
+        <Choice
+          label={
+            current.kind === 'BUY'
+              ? `${letOld ? 'Vermieten' : 'Verkaufen'} und zurück zu den Eltern`
+              : 'Zurück zu den Eltern'
+          }
+          hint="Spart Miete und Alltagskosten."
+          onClick={() => run((id) => api.moveHome(id, letOld))}
+        />
+      )}
+      {owned.length > 0 && <h3>Vermietet</h3>}
+      {owned.map((h) => (
+        <Choice
+          key={h.id}
+          label={`Verkaufen: ${h.name}`}
+          hint={[
+            h.vacant ? 'steht gerade leer' : `Miete ${eur(h.rentMonthly * 100)} im Monat`,
+            `Wert ${eur(h.price * 100)}`,
+            h.debtCents ? `Restschuld ${eur(h.debtCents)}` : 'schuldenfrei',
+          ].join(' · ')}
+          onClick={() => run((id) => api.sellRental(id, h.id))}
+        />
+      ))}
       <h3>Immobilien kaufen</h3>
     </Menu>
   )

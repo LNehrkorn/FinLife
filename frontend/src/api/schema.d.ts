@@ -244,6 +244,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/rentals/{home}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['buyToLet']
+    delete: operations['sellRental']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/people/{person}/actions/{action}': {
     parameters: {
       query?: never
@@ -732,6 +748,12 @@ export interface components {
       cashBlocker?: string | null
       /** Format: int64 */
       debtCents?: number | null
+      /** Format: int32 */
+      rentMonthly: number
+      let: boolean
+      vacant: boolean
+      letBlocker?: string | null
+      letCashBlocker?: string | null
     }
     IllnessDto: {
       id: string
@@ -1093,6 +1115,7 @@ export interface operations {
     parameters: {
       query?: {
         cash?: boolean
+        letOld?: boolean
       }
       header: {
         'X-Player-Id': string
@@ -1318,6 +1341,58 @@ export interface operations {
       path: {
         game: string
         payout: 'PLAN' | 'LUMP_SUM'
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  buyToLet: {
+    parameters: {
+      query?: {
+        cash?: boolean
+      }
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        home: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  sellRental: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        home: string
       }
       cookie?: never
     }
@@ -1687,7 +1762,9 @@ export interface operations {
   }
   moveHome: {
     parameters: {
-      query?: never
+      query?: {
+        letOld?: boolean
+      }
       header: {
         'X-Player-Id': string
       }

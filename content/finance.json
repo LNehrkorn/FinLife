@@ -5,5 +5,9 @@
   "minEquity": 0.2,
   "purchaseCosts": 0.1,
   "maxRateShare": 0.4,
-  "carResale": 0.5
+  "carResale": 0.5,
+  "rentYield": 0.04,
+  "vacancyChance": 0.1,
+  "repairChance": 0.15,
+  "repairShare": 0.015
 }
