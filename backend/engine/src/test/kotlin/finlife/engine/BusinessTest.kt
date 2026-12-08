@@ -35,7 +35,7 @@ class BusinessTest {
         val founded = businesses.staff(businesses.found(founder, "shop"), 1)
         val talent = 0.6 + founded.stats[Stat.INTELLIGENCE] / 250.0
         assertEquals(
-            (30_000 + 50_000) * talent - 2000 * 12 * EMPLOYER_COSTS,
+            30_000 * talent + 50_000 - 2000 * 12 * EMPLOYER_COSTS,
             businesses.profit(founded, 1.0).toDouble(),
             absoluteTolerance = 1.0,
         )

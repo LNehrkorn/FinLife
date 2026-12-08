@@ -3,8 +3,8 @@ package finlife.engine
 import kotlin.math.roundToInt
 
 /**
- * A kind of company. A year brings [baseProfit] from your own work and [revenuePerEmployee] per employee,
- * who each cost [wage] a month plus employer contributions; everything swings by [volatility].
+ * A kind of company. A year brings [baseProfit] from your own work, more with talent and effort, and [revenuePerEmployee]
+ * per employee, who each cost [wage] a month plus employer contributions; everything swings by [volatility].
  */
 data class BusinessType(
     override val id: String,
@@ -125,7 +125,7 @@ class Businesses(
         val business = state.business ?: return 0
         val type = type(business.type)
         val talent = 0.6 + state.stats[Stat.INTELLIGENCE] / 250.0 + state.effort * 0.02
-        val revenue = (type.baseProfit + business.employees * type.revenuePerEmployee) * talent * factor
+        val revenue = (type.baseProfit * talent + business.employees * type.revenuePerEmployee) * factor
         val wages = business.employees * type.wage * 12 * EMPLOYER_COSTS
         return state.price((revenue - wages).roundToInt())
     }
