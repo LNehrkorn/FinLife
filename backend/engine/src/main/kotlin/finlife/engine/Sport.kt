@@ -100,23 +100,32 @@ data class Athlete(
     fun withAttributes(values: List<Int>) =
         values.map { it.coerceIn(0, 100) }.let { copy(attributes = it, skill = it.average().roundToInt()) }
 
-    /** Growth, age or an injury: moves every attribute alike. */
+    /** Age or an injury: moves every attribute alike. */
     fun shift(delta: Int) = withAttributes(attributes.map { it + delta })
 
+    /** Natural growth: like training, it slows down the better you already are; decline hits everyone alike. */
+    fun grow(
+        delta: Int,
+        random: Random,
+    ) = if (delta <= 0) shift(delta) else train(delta / TRAINING, random = random)
+
     /**
-     * Training helps a lot at first and hardly at the top. Without [focus] it trains everything,
-     * with it one attribute twice as hard, which moves the overall skill less than training everything.
+     * Training helps a lot at first and hardly at the top: the gain shrinks with the square of what is left to learn.
+     * Without [focus] it trains everything, with it one attribute twice as hard. Fractions round by chance.
      */
     fun train(
         gain: Double,
         focus: Int? = null,
+        random: Random,
     ) = withAttributes(
         attributes.mapIndexed { i, a ->
-            when (focus) {
-                null -> a + (gain * (100 - a) / 40).roundToInt()
-                i -> a + (FOCUS * gain * (100 - a) / 40).roundToInt()
-                else -> a
-            }
+            val amount =
+                when (focus) {
+                    null -> gain
+                    i -> FOCUS * gain
+                    else -> 0.0
+                } * TRAINING * ((100 - a) / ROOM).pow(2)
+            a + amount.toInt() + if (random.chance(amount % 1)) 1 else 0
         },
     )
 }
@@ -124,6 +133,10 @@ data class Athlete(
 private const val ROOKIE_SEASONS = 5
 private const val ATTRIBUTES = 3
 private const val FOCUS = 2
+private const val TRAINING = 2.5
+
+/** Attribute room at which training works at its base rate: below 40 faster, at 80 about a ninth. */
+private const val ROOM = 60.0
 
 private const val CLUB_HOURS = 4
 private const val PRO_HOURS = 30

@@ -32,10 +32,12 @@ class SportTest {
 
     @Test
     fun `focused training lifts one attribute and the skill is their average`() {
-        val trained = Athlete("ball", 60).train(1.0, focus = 1)
-        assertEquals(listOf(60, 62), trained.attributes.take(2))
-        assertEquals(61, trained.skill)
-        assertEquals(57, trained.shift(-4).skill)
+        val trained = Athlete("ball", 40).train(1.0, focus = 1, random = Random(1))
+        assertEquals(listOf(40, 45), trained.attributes.take(2))
+        assertEquals(42, trained.skill)
+        assertEquals(38, trained.shift(-4).skill)
+        val gain = { start: Int -> (0..99).sumOf { Athlete("ball", start).train(1.0, random = Random(it)).skill - start } }
+        assertTrue(gain(80) * 5 < gain(40), "oben geht es viel langsamer")
     }
 
     @Test

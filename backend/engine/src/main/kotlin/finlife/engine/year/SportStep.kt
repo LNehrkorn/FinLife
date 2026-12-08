@@ -36,7 +36,7 @@ class SportStep(
     ): GameState {
         val athlete = state.athlete?.takeUnless { it.retired } ?: return state
         val sport = sports.sport(athlete.sport)
-        val grown = athlete.shift(growth(state, random)).copy(offers = emptyList(), applied = emptyList())
+        val grown = athlete.grow(growth(state, random), random).copy(offers = emptyList(), applied = emptyList())
         val after = if (grown.pro) season(state, sport, grown, random) else scout(state.copy(athlete = grown), sport, grown, random)
         val a = after.athlete ?: return after
         return if (a.pro && (state.age >= 35 || state.age >= 31 && a.skill < 70)) {
