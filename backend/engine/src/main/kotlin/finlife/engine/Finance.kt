@@ -326,7 +326,7 @@ class Finances(
     fun offer(
         state: GameState,
         offer: LoanOffer,
-    ) = Loan.annuity(offer.name, offer.amount, rate(state, offer.rate), offer.years)
+    ) = Loan.annuity(offer.name, state.price(offer.amount), rate(state, offer.rate), offer.years)
 
     fun loanBlocker(
         state: GameState,
@@ -348,10 +348,10 @@ class Finances(
         loanBlocker(state, offer)?.let { throw RuleViolation(it) }
         return state
             .copy(
-                money = state.money + Money.euros(offer.amount),
+                money = state.money + Money.euros(state.price(offer.amount)),
                 loans = state.loans + offer(state, offer),
             ).credit(-3)
-            .log("${offer.name} über ${offer.amount} € aufgenommen.")
+            .log("${offer.name} über ${state.price(offer.amount)} € aufgenommen.")
     }
 
     /** Pays back the rest at once. */

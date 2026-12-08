@@ -6,6 +6,8 @@ import type { PanelProps } from './types'
 /** Your own company: found one, hire and fire, sell it. Profit or loss comes at the end of each year. */
 export const BusinessPanel = ({ game, run }: PanelProps) => {
   const { current, types } = game.business
+  // Often every type is blocked for the same reason (e.g. still employed): say it once, not on each.
+  const common = types.length > 0 && types.every((t) => t.blocker === types[0].blocker) ? types[0].blocker : null
   if (!current)
     return (
       <>
@@ -14,12 +16,13 @@ export const BusinessPanel = ({ game, run }: PanelProps) => {
           Einsatz, Team, Glück und Konjunktur. Rente zahlt dafür niemand ein. Zwei Verlustjahre mit leerem Konto
           bedeuten Insolvenz.
         </p>
+        {common && <p className="res bad">{common}</p>}
         {types.map((t) => (
           <Choice
             key={t.id}
             label={`Gründen: ${t.name}`}
             hint={[
-              t.blocker,
+              !common && t.blocker,
               t.description,
               `Startkapital ${eur(t.startCost * 100)}`,
               `${t.weeklyHours} Std./Woche`,
@@ -35,7 +38,7 @@ export const BusinessPanel = ({ game, run }: PanelProps) => {
     )
   return (
     <>
-      <table className="bud">
+      <table className="bud plain">
         <tbody>
           <tr>
             <td>Firma</td>

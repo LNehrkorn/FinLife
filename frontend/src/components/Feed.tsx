@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Game } from '../api/client'
+import { readable } from '../format'
 
 const TONE = { GOOD: 'good', BAD: 'bad', NEUTRAL: '' }
 
@@ -17,7 +18,7 @@ export const Feed = ({ feed }: { feed: Game['feed'] }) => {
           <h3>{age ? `Mit ${age}` : 'Geburt'}</h3>
           {entries.map((entry, i) => (
             <p key={i} className={TONE[entry.tone]}>
-              {entry.text}
+              {readable(entry.text)}
             </p>
           ))}
         </section>

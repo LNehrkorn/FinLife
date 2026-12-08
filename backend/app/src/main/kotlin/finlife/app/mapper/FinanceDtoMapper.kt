@@ -75,7 +75,7 @@ class FinanceDtoMapper(
                         it.id,
                         it.name,
                         it.description,
-                        it.amount,
+                        s.price(it.amount),
                         loan.rate,
                         it.years,
                         loan.monthly.cents,

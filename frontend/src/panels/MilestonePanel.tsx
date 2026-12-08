@@ -1,5 +1,6 @@
 import type { FeedEntry } from '../api/client'
 import { Choice } from '../components/Modal'
+import { readable } from '../format'
 import { Offers } from './SportPanel'
 import type { PanelProps } from './types'
 
@@ -14,7 +15,7 @@ export const MilestonePanel = ({ game, run, entry, onDone, onCareer }: Props) =>
   const chooseCareer = (entry.milestone === 'DEGREE' || entry.milestone === 'JOB_END') && !game.school && !game.career
   return (
     <>
-      <p className={entry.tone === 'BAD' ? 'res bad' : ''}>{entry.text}</p>
+      <p className={entry.tone === 'BAD' ? 'res bad' : ''}>{readable(entry.text)}</p>
       {athlete && (
         <>
           <Offers game={game} athlete={athlete} run={run} />

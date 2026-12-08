@@ -1,5 +1,6 @@
-import { createContext, Fragment, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, Fragment, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Art, type ArtName } from '../art/Art'
+import { readable } from '../format'
 
 export type Result = { text: string; bad: boolean }
 
@@ -20,6 +21,12 @@ type Props = {
 /** Framed pop-up: picture on top, choices below, and after a choice its outcome. Sub-screens stack inside it. */
 export const Modal = ({ title, scene, result, onContinue, onClose, children }: Props) => {
   const [path, go] = useState<Screen[]>([])
+  const box = useRef<HTMLDivElement>(null)
+
+  // A new screen or an outcome starts at the top, not where the last one was scrolled to.
+  useEffect(() => {
+    if (box.current) box.current.scrollTop = 0
+  }, [path, result])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -32,7 +39,7 @@ export const Modal = ({ title, scene, result, onContinue, onClose, children }: P
 
   return (
     <div className="modal" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="box" role="dialog" aria-modal="true" aria-label={heading}>
+      <div className="box" ref={box} role="dialog" aria-modal="true" aria-label={heading}>
         <div className="sc" style={{ '--sc': scene.color } as React.CSSProperties}>
           {scene.art.map((name) => (
             <Art key={name} name={name} size={scene.art.length > 1 ? 96 : 116} />
@@ -50,7 +57,7 @@ export const Modal = ({ title, scene, result, onContinue, onClose, children }: P
           <h2>{heading}</h2>
           {result && (
             <>
-              <p className={`res${result.bad ? ' bad' : ''}`}>{result.text}</p>
+              <p className={`res${result.bad ? ' bad' : ''}`}>{readable(result.text)}</p>
               <Choice label="Weiter" main onClick={onContinue} />
               <Choice label="Fertig" onClick={onClose} />
             </>

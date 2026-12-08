@@ -35,11 +35,15 @@ const Overview = ({ game }: { game: Game }) => {
   const debt = game.finance.loans.reduce((total, loan) => total + loan.balanceCents, 0)
   const home = game.finance.homes.find((h) => h.current)
   return (
-    <table className="bud">
+    <table className="bud plain">
       <tbody>
         <tr>
           <td>Kontostand</td>
           <td>{eur(game.moneyCents)}</td>
+        </tr>
+        <tr>
+          <td>Vermögen abzüglich Schulden</td>
+          <td>{eur(game.estate.valueCents)}</td>
         </tr>
         <tr>
           <td>Pro Monat übrig</td>
@@ -357,11 +361,6 @@ export const FinancePanel = ({ game, run }: PanelProps) => {
           content: <InvestPanel game={game} run={run} />,
         },
         {
-          label: 'Testament',
-          hint: game.estate.heirs.length ? `Vermögen ${eur(game.estate.valueCents)}` : 'Noch keine Kinder',
-          content: <Testament game={game} run={run} />,
-        },
-        {
           label: 'Rente & Vorsorge',
           hint: 'Gesetzliche Rente und private Vorsorge',
           content: (
@@ -374,6 +373,11 @@ export const FinancePanel = ({ game, run }: PanelProps) => {
               ]}
             />
           ),
+        },
+        {
+          label: 'Testament',
+          hint: game.estate.heirs.length ? `Vermögen ${eur(game.estate.valueCents)}` : 'Noch keine Kinder',
+          content: <Testament game={game} run={run} />,
         },
       ]}
     >

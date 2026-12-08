@@ -226,6 +226,8 @@ class EngineConfig {
         inheritance: Inheritance,
     ) = YearPipeline(
         listOf(
+            // First, so what the year brought is credited at the age it happened.
+            AchievementStep(inheritance),
             IncomeStep(content, budget),
             TaxReportStep(careers, taxes),
             LoanStep(),
@@ -243,7 +245,6 @@ class EngineConfig {
             IllnessStep(content, doctor),
             ChoiceStep(content),
             StressStep(content, schedule),
-            AchievementStep(inheritance),
             MortalityStep(),
             QuietYearStep(content),
             NewYearStep(schedule),

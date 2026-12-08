@@ -24,7 +24,7 @@ const Activities = ({ game, run, kind }: PanelProps & { kind: 'SCHOOL' | 'ODD_JO
     ))
 
 const Report = ({ school }: { school: NonNullable<Game['school']> }) => (
-  <table className="bud">
+  <table className="bud plain">
     <tbody>
       <tr>
         <td>Schule</td>
@@ -141,7 +141,7 @@ const Current = ({ game, run }: PanelProps) => {
   const done = game.age - career.since
   return (
     <>
-      <table className="bud">
+      <table className="bud plain">
         <tbody>
           <tr>
             <td>{TRACKS[career.track]}</td>
@@ -203,7 +203,7 @@ const Current = ({ game, run }: PanelProps) => {
 }
 
 const Degrees = ({ game }: { game: Game }) => (
-  <table className="bud">
+  <table className="bud plain">
     <tbody>
       {game.degrees.map((d) => (
         <tr key={d.name}>
