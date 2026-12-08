@@ -1,6 +1,7 @@
 package finlife.app.dto
 
 import finlife.engine.ActivityKind
+import finlife.engine.Ancestor
 import finlife.engine.Degree
 import finlife.engine.FeedEntry
 import finlife.engine.HomeKind
@@ -321,6 +322,24 @@ data class BusinessesDto(
     val types: List<BusinessTypeDto>,
 )
 
+/** A child's part of what you leave behind, after Erbschaftsteuer. */
+data class HeirDto(
+    val id: Int,
+    val name: String,
+    val age: Int,
+    val grossCents: Long,
+    val taxCents: Long,
+)
+
+/** What you would leave behind today, the testament and your forebears. */
+data class EstateDto(
+    val valueCents: Long,
+    /** Child who inherits all, null for equal shares. */
+    val heir: Int?,
+    val heirs: List<HeirDto>,
+    val ancestors: List<Ancestor>,
+)
+
 /** Economic phase, last year's inflation and prices compared to birth (1.0). */
 data class EconomyDto(
     val phase: String,
@@ -360,6 +379,7 @@ data class GameDto(
     val sideJobs: List<SideJobDto>,
     val gambles: List<GambleDto>,
     val business: BusinessesDto,
+    val estate: EstateDto,
     /** Won minus lost at gambling over the whole life. */
     val gamblingCents: Long,
 )

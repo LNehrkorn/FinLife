@@ -31,6 +31,20 @@ class GameController(
         @RequestHeader(PLAYER) player: UUID,
     ) = games.current(player)
 
+    @PostMapping("/{game}/heirs/{child}")
+    fun continueAs(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable child: Int,
+    ) = games.continueAs(player, game, child)
+
+    @PutMapping("/{game}/testament")
+    fun bequeath(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @RequestParam(required = false) heir: Int?,
+    ) = games.bequeath(player, game, heir)
+
     @PostMapping("/{game}/advance")
     fun advance(
         @RequestHeader(PLAYER) player: UUID,

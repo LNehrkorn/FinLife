@@ -15,6 +15,7 @@ import finlife.engine.Doctor
 import finlife.engine.Finances
 import finlife.engine.Gambling
 import finlife.engine.GameState
+import finlife.engine.Inheritance
 import finlife.engine.Investments
 import finlife.engine.LifeFactory
 import finlife.engine.Payout
@@ -57,12 +58,30 @@ class GameService(
     private val pensions: Pensions,
     private val gambling: Gambling,
     private val businesses: Businesses,
+    private val inheritance: Inheritance,
 ) {
     fun start(playerId: UUID): GameDto {
         if (!players.exists(playerId)) throw notFound("Spieler")
         val game = GameEntity(UUID.randomUUID(), playerId).also(games::save)
         return save(game, lives.create(Random.nextInt(Int.MAX_VALUE).toLong()))
     }
+
+    /** After death: a new game as one of the children, carrying the inheritance and the economy over. */
+    fun continueAs(
+        playerId: UUID,
+        gameId: UUID,
+        child: Int,
+    ): GameDto {
+        val dead = load(games.findByIdAndPlayer(gameId, playerId) ?: throw notFound("Spielstand"))
+        val heir = inheritance.continueAs(dead, child)
+        return save(GameEntity(UUID.randomUUID(), playerId).also(games::save), heir)
+    }
+
+    fun bequeath(
+        playerId: UUID,
+        gameId: UUID,
+        child: Int?,
+    ) = update(playerId, gameId) { inheritance.bequeath(it, child) }
 
     @Transactional(readOnly = true)
     fun current(playerId: UUID) =

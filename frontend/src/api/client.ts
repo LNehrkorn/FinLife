@@ -48,6 +48,9 @@ export const api = {
       return start()
     }),
   start,
+  continueAs: (game: string, child: number) => call('POST', `/games/${game}/heirs/${child}`),
+  bequeath: (game: string, heir: number | null) =>
+    call('PUT', `/games/${game}/testament${heir == null ? '' : `?heir=${heir}`}`),
   advance: (game: string) => call('POST', `/games/${game}/advance`),
   perform: (game: string, activity: string, travel = 'ECONOMY') =>
     call('POST', `/games/${game}/activities/${activity}?travel=${travel}`),
