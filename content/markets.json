@@ -1,8 +1,8 @@
 {
   "regimes": [
-    { "id": "normal", "name": "Normal", "marketReturn": 0.09, "volatility": 0.12, "stay": 0.75, "cashRate": 0.02 },
-    { "id": "boom", "name": "Aufschwung", "marketReturn": 0.17, "volatility": 0.1, "stay": 0.6, "cashRate": 0.03 },
-    { "id": "recession", "name": "Rezession", "marketReturn": -0.06, "volatility": 0.18, "stay": 0.45, "cashRate": 0.005 }
+    { "id": "normal", "name": "Normal", "marketReturn": 0.09, "volatility": 0.12, "stay": 0.75, "cashRate": 0.02, "inflation": 0.02, "layoffChance": 0.01 },
+    { "id": "boom", "name": "Aufschwung", "marketReturn": 0.17, "volatility": 0.1, "stay": 0.6, "cashRate": 0.03, "inflation": 0.035 },
+    { "id": "recession", "name": "Rezession", "marketReturn": -0.06, "volatility": 0.18, "stay": 0.45, "cashRate": 0.005, "inflation": 0.006, "layoffChance": 0.08 }
   ],
   "crashChance": 0.03,
   "crashSize": -0.25,

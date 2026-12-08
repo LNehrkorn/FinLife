@@ -124,7 +124,14 @@ data class GameState(
     val pensionPoints: Double = 0.0,
     val retiredAt: Int? = null,
     val provisions: Map<String, Provision> = emptyMap(),
+    /** Prices since birth: 1.0 at birth, 1.5 after half again; scales prices, rents, wages and benefits. */
+    val priceLevel: Double = 1.0,
+    /** Last year's inflation, e.g. 0.021. */
+    val inflation: Double = 0.0,
 ) {
+    /** Today's price of something that cost [euros] at birth. */
+    fun price(euros: Int) = (euros * priceLevel).roundToInt()
+
     fun log(
         text: String,
         tone: Tone = Tone.NEUTRAL,

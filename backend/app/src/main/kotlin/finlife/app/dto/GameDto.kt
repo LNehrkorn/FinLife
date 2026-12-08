@@ -265,6 +265,13 @@ data class PensionDto(
     val products: List<ProvisionDto>,
 )
 
+/** Economic phase, last year's inflation and prices compared to birth (1.0). */
+data class EconomyDto(
+    val phase: String,
+    val inflation: Double,
+    val priceLevel: Double,
+)
+
 /** Everything the main screen shows, with the server deciding what is possible. */
 data class GameDto(
     val id: UUID,
@@ -277,6 +284,7 @@ data class GameDto(
     val alive: Boolean,
     val stats: Map<Stat, Int>,
     val moneyCents: Long,
+    val economy: EconomyDto,
     val budget: List<BudgetLineDto>,
     val timeLeft: Int,
     val weeklyHours: Int,

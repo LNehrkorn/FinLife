@@ -47,8 +47,8 @@ class ChildCosts : BudgetSource {
     override fun lines(state: GameState): List<BudgetLine> {
         val kids = state.people.count { it.role == Role.CHILD && it.age < ADULT }
         return listOf(
-            BudgetLine("Kindergeld", Money.euros(CHILD_BENEFIT * kids), LineKind.SUPPORT),
-            BudgetLine("Kinder", Money.euros(-CHILD_COST * kids), LineKind.COST),
+            BudgetLine("Kindergeld", Money.euros(state.price(CHILD_BENEFIT) * kids), LineKind.SUPPORT),
+            BudgetLine("Kinder", Money.euros(-state.price(CHILD_COST) * kids), LineKind.COST),
         )
     }
 }
@@ -66,10 +66,12 @@ class Salary(
         val gross = careers.monthlyGross(state)
         return when {
             o?.track == Track.STUDY ->
-                listOf(BudgetLine("BAföG", Money.euros(content.studies.first { it.id == o.id }.monthlyGrant), LineKind.SUPPORT))
+                listOf(
+                    BudgetLine("BAföG", Money.euros(state.price(content.studies.first { it.id == o.id }.monthlyGrant)), LineKind.SUPPORT),
+                )
             o == null && state.school == null && state.age >= 18 && state.retiredAt == null ->
                 listOf(
-                    BudgetLine("Bürgergeld", Money.euros(UNEMPLOYED_BENEFIT), LineKind.SUPPORT),
+                    BudgetLine("Bürgergeld", Money.euros(state.price(UNEMPLOYED_BENEFIT)), LineKind.SUPPORT),
                 )
             else ->
                 listOf(

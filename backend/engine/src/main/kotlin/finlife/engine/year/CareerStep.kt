@@ -103,20 +103,20 @@ class CareerStep(
         return when {
             performance >= 65 && o.level < job.levels.lastIndex && random.chance(0.5) -> {
                 val level = job.levels[o.level + 1]
-                val gross = maxOf((o.monthlyGross * PROMOTION_RAISE).roundToInt(), level.monthlyGross)
+                val gross = maxOf((o.monthlyGross * PROMOTION_RAISE).roundToInt(), state.price(level.monthlyGross))
                 worked
                     .copy(
                         occupation = rated.copy(level = o.level + 1, monthlyGross = gross),
                     ).log("Beförderung! Du bist jetzt ${level.title}.", Tone.GOOD, Milestone.PROMOTION)
             }
-            performance >= 40 && o.monthlyGross < ceiling(job, o.level) -> {
+            performance >= 40 && o.monthlyGross < state.ceiling(job, o.level) -> {
                 // ponytail: 2 % for average work up to 5 % for top work, like a pay round plus a merit share
                 val percent = (2 + (performance - 50) / 15).coerceIn(1, 5)
                 worked
                     .copy(
                         occupation =
                             rated.copy(
-                                monthlyGross = minOf((o.monthlyGross * (1 + percent / 100.0)).roundToInt(), ceiling(job, o.level)),
+                                monthlyGross = minOf((o.monthlyGross * (1 + percent / 100.0)).roundToInt(), state.ceiling(job, o.level)),
                             ),
                     ).log("Gehaltserhöhung: plus $percent Prozent.", Tone.GOOD)
             }
@@ -130,8 +130,8 @@ class CareerStep(
     }
 
     /** Raises stop at the next level's pay; on the top level a quarter above its base. */
-    private fun ceiling(
+    private fun GameState.ceiling(
         job: Profession,
         level: Int,
-    ) = job.levels.getOrNull(level + 1)?.monthlyGross ?: (job.levels.last().monthlyGross * 1.25).roundToInt()
+    ) = price(job.levels.getOrNull(level + 1)?.monthlyGross ?: (job.levels.last().monthlyGross * 1.25).roundToInt())
 }
