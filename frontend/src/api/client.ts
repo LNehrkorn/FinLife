@@ -49,7 +49,8 @@ export const api = {
     }),
   start,
   advance: (game: string) => call('POST', `/games/${game}/advance`),
-  perform: (game: string, activity: string) => call('POST', `/games/${game}/activities/${activity}`),
+  perform: (game: string, activity: string, travel = 'ECONOMY') =>
+    call('POST', `/games/${game}/activities/${activity}?travel=${travel}`),
   interact: (game: string, person: number, action: string) =>
     call('POST', `/games/${game}/people/${person}/actions/${action}`),
   answer: (game: string, decision: number, option: string) =>

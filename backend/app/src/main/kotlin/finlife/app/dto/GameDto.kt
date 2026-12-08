@@ -31,6 +31,8 @@ data class OptionDto(
     val usesLeft: Int?,
     /** For sport training: which of your attributes it trains. */
     val focus: Int? = null,
+    /** For vacations: the economy flight price; other classes multiply it. */
+    val flight: Int = 0,
 )
 
 data class SideJobDto(

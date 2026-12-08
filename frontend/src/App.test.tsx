@@ -49,7 +49,7 @@ describe('statChanges', () => {
 
 describe('optionHint', () => {
   it('shows how often a limited job is still possible', () => {
-    const lawn = { id: 'lawn', name: 'Rasen', description: 'Nachbarn', timeCost: 1, cost: -15, usesLeft: 2 }
+    const lawn = { id: 'lawn', name: 'Rasen', description: 'Nachbarn', timeCost: 1, cost: -15, usesLeft: 2, flight: 0 }
     expect(optionHint(lawn)).toContain('1 Zeit · noch 2× dieses Jahr')
   })
 })

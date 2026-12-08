@@ -711,7 +711,7 @@ export interface components {
       name: string
       description?: string | null
       /** @enum {string|null} */
-      kind?: 'LEISURE' | 'ODD_JOB' | 'SCHOOL' | 'WORK' | 'SPORT' | null
+      kind?: 'LEISURE' | 'ODD_JOB' | 'SCHOOL' | 'WORK' | 'SPORT' | 'VACATION' | null
       /** Format: int32 */
       timeCost: number
       /** Format: int32 */
@@ -721,6 +721,8 @@ export interface components {
       usesLeft?: number | null
       /** Format: int32 */
       focus?: number | null
+      /** Format: int32 */
+      flight: number
     }
     PathDto: {
       /** @enum {string} */

@@ -1,7 +1,7 @@
 import { Art, type ArtName } from '../art/Art'
 import { api } from '../api/client'
 import { Choice, Menu } from '../components/Modal'
-import { optionHint } from '../format'
+import { eur, optionHint } from '../format'
 import { DoctorPanel } from './DoctorPanel'
 import { SportPanel } from './SportPanel'
 import type { PanelProps } from './types'
@@ -26,6 +26,40 @@ const Leisure = ({ game, run }: PanelProps) => (
   </>
 )
 
+const TRAVEL = [
+  { id: 'ECONOMY', label: 'Economy', price: 1 },
+  { id: 'BUSINESS', label: 'Business', price: 4 },
+  { id: 'FIRST', label: 'First Class', price: 9 },
+] as const
+
+/** Destinations near to far; flights come in three classes, the better ones cost more and relax more. */
+const Vacation = ({ game, run }: PanelProps) => (
+  <>
+    <p>
+      Wohin soll es gehen? Business und First Class kosten deutlich mehr, erholen aber auch mehr. Ein Urlaub pro Ziel
+      und Jahr.
+    </p>
+    {game.activities
+      .filter((a) => a.kind === 'VACATION')
+      .map((a) => (
+        <div className="prod" key={a.id}>
+          <div>
+            <b>{a.name}</b>
+            <small>{a.blocker ?? `${a.description} · ${a.timeCost} Zeit`}</small>
+          </div>
+          <div className="trade">
+            {(a.flight ? TRAVEL : TRAVEL.slice(0, 1)).map((t) => (
+              <button key={t.id} disabled={!!a.blocker} onClick={() => run((id) => api.perform(id, a.id, t.id))}>
+                {a.flight ? `${t.label} ` : ''}
+                {eur((a.cost + a.flight * (t.price - 1)) * 100)}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+  </>
+)
+
 export const ActivitiesPanel = ({ game, run }: PanelProps) => {
   const { athlete } = game.sport
   return (
@@ -42,6 +76,12 @@ export const ActivitiesPanel = ({ game, run }: PanelProps) => {
                 content: <SportPanel game={game} run={run} />,
               },
             ]),
+        {
+          label: 'Urlaub',
+          hint: 'Von der Ostsee bis zu den Malediven',
+          icon: <Art name="sun" size={36} />,
+          content: <Vacation game={game} run={run} />,
+        },
         {
           label: 'Arzt',
           hint: game.health.illnesses.length ? 'Du bist krank' : 'Vorsorge und Behandlung',

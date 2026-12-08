@@ -21,6 +21,7 @@ import finlife.engine.Relationships
 import finlife.engine.SideJobs
 import finlife.engine.Sports
 import finlife.engine.Track
+import finlife.engine.Travel
 import finlife.engine.year.YearPipeline
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
@@ -72,7 +73,8 @@ class GameService(
         playerId: UUID,
         gameId: UUID,
         activity: String,
-    ) = update(playerId, gameId) { activities.perform(it, activity) }
+        travel: Travel,
+    ) = update(playerId, gameId) { activities.perform(it, activity, travel) }
 
     fun interact(
         playerId: UUID,

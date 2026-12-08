@@ -15,7 +15,18 @@ sealed interface Action : Identified {
     val maxPerYear: Int? get() = null
 }
 
-enum class ActivityKind { LEISURE, ODD_JOB, SCHOOL, WORK, SPORT }
+enum class ActivityKind { LEISURE, ODD_JOB, SCHOOL, WORK, SPORT, VACATION }
+
+/** How you fly on vacation: the flight costs [price] times economy, the trip does [comfort] times as much good. */
+enum class Travel(
+    val label: String,
+    val price: Int,
+    val comfort: Double,
+) {
+    ECONOMY("Economy", 1, 1.0),
+    BUSINESS("Business Class", 4, 1.2),
+    FIRST("First Class", 9, 1.4),
+}
 
 data class Activity(
     override val id: String,
@@ -36,7 +47,11 @@ data class Activity(
     val skill: Int = 0,
     /** Which sport attribute the training targets, by position; null trains all of them. */
     val focus: Int? = null,
-) : Action
+    /** For vacations: the economy flight, already part of [cost]; 0 means you go by train. */
+    val flight: Int = 0,
+) : Action {
+    fun price(travel: Travel) = cost + flight * (travel.price - 1)
+}
 
 enum class Romance { ASK_OUT, LOVE, SAFE_LOVE, PROPOSE, BREAK_UP }
 

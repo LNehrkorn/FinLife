@@ -43,9 +43,12 @@ class Activities(
     fun perform(
         state: GameState,
         activityId: String,
+        travel: Travel = Travel.ECONOMY,
     ): GameState {
         val activity = content.activity(activityId)
-        val (paid, factor) = state.spend(activity)
+        rule(travel == Travel.ECONOMY || activity.flight > 0) { "Dahin geht es ohne Flug." }
+        val (paid, spent) = state.spend(activity, activity.price(travel))
+        val factor = spent * travel.comfort
         val done =
             paid
                 .copy(
@@ -53,7 +56,7 @@ class Activities(
                     athlete = paid.athlete?.train(activity.skill * factor, activity.focus),
                     people = paid.people.map { if (it.role.circle) it.bondedBy(activity.circleBond) else it },
                 ).affect(activity.effects, factor)
-                .log(activity.feedText, Tone.GOOD)
+                .log(activity.feedText + if (travel == Travel.ECONOMY) "" else " Geflogen in der ${travel.label}.", Tone.GOOD)
         return activity.risk?.takeIf { state.random().chance(it.chance) }?.let { done.suffer(it) } ?: done
     }
 }

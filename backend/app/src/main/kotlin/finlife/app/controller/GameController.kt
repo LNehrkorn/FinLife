@@ -4,6 +4,7 @@ import finlife.app.service.GameService
 import finlife.app.service.OfferAnswer
 import finlife.engine.Payout
 import finlife.engine.Track
+import finlife.engine.Travel
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -41,7 +42,8 @@ class GameController(
         @RequestHeader(PLAYER) player: UUID,
         @PathVariable game: UUID,
         @PathVariable activity: String,
-    ) = games.perform(player, game, activity)
+        @RequestParam(defaultValue = "ECONOMY") travel: Travel,
+    ) = games.perform(player, game, activity, travel)
 
     @PostMapping("/{game}/people/{person}/actions/{action}")
     fun interact(

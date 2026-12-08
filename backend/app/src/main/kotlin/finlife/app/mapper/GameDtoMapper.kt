@@ -202,7 +202,7 @@ class GameDtoMapper(
     private fun activity(
         s: GameState,
         a: Activity,
-    ) = OptionDto(a.id, a.name, a.description, a.kind, a.timeCost, a.cost, s.blocker(a), s.usesLeft(a), a.focus)
+    ) = OptionDto(a.id, a.name, a.description, a.kind, a.timeCost, a.cost, s.blocker(a), s.usesLeft(a), a.focus, a.flight)
 
     private fun person(
         s: GameState,
