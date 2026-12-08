@@ -181,6 +181,14 @@ class GameController(
         @PathVariable answer: OfferAnswer,
     ) = games.answerOffer(player, game, index, answer)
 
+    @PostMapping("/{game}/gamble/{gamble}/{stake}")
+    fun gamble(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable gamble: String,
+        @PathVariable stake: Int,
+    ) = games.gamble(player, game, gamble, stake)
+
     @PostMapping("/{game}/doctor/check-up")
     fun checkUp(
         @RequestHeader(PLAYER) player: UUID,

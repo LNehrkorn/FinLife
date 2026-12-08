@@ -1,0 +1,38 @@
+[
+  {
+    "id": "lotto", "name": "Lotto 6 aus 49", "minAge": 18, "stakes": [12], "maxPerYear": 12,
+    "description": "Ein Tippschein mit sechs Kreuzen. Der Jackpot ist fast unmöglich, aber Träumen kostet ja nur 12 €.",
+    "prizes": [
+      { "chance": 0.0000005, "multiplier": 250000, "text": "SECHS RICHTIGE! Der Jackpot gehört dir: {win} €!" },
+      { "chance": 0.00002, "multiplier": 2500, "text": "Fünf Richtige! {win} € gewonnen." },
+      { "chance": 0.001, "multiplier": 50, "text": "Vier Richtige: {win} € gewonnen." },
+      { "chance": 0.02, "multiplier": 2, "text": "Drei Richtige: {win} € zurück." },
+      { "chance": 0.066, "multiplier": 1, "text": "Zwei Richtige und Superzahl: Der Einsatz von {win} € kommt zurück." }
+    ]
+  },
+  {
+    "id": "scratch", "name": "Rubbellos", "minAge": 18, "stakes": [2, 5, 10], "maxPerYear": 20,
+    "description": "Am Kiosk schnell freigerubbelt. Die meisten Lose sind Nieten.",
+    "prizes": [
+      { "chance": 0.00005, "multiplier": 5000, "text": "Hauptgewinn auf dem Rubbellos: {win} €!" },
+      { "chance": 0.01, "multiplier": 10, "text": "Drei gleiche Symbole: {win} € gewonnen." },
+      { "chance": 0.1, "multiplier": 2, "text": "Kleiner Gewinn: {win} €." }
+    ]
+  },
+  {
+    "id": "roulette", "name": "Roulette: Alles auf Rot", "minAge": 18, "timeCost": 1, "stakes": [10, 100, 1000, 10000], "maxPerYear": 3,
+    "description": "Ein Abend in der Spielbank. Rot verdoppelt den Einsatz, Schwarz und die Null nehmen ihn.",
+    "prizes": [
+      { "chance": 0.4865, "multiplier": 2, "text": "Rot! Du bekommst {win} € zurück." }
+    ]
+  },
+  {
+    "id": "slots", "name": "Spielautomat", "minAge": 18, "stakes": [1, 5, 20], "maxPerYear": 30,
+    "description": "Blinkt, klingelt und frisst Münzen. Ab und zu spuckt er welche aus.",
+    "prizes": [
+      { "chance": 0.001, "multiplier": 200, "text": "Jackpot am Automaten: {win} €!" },
+      { "chance": 0.05, "multiplier": 5, "text": "Drei Kirschen: {win} €." },
+      { "chance": 0.25, "multiplier": 1.8, "text": "Ein paar Münzen klimpern raus: {win} €." }
+    ]
+  }
+]

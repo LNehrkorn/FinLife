@@ -9,6 +9,7 @@ import finlife.engine.Decisions
 import finlife.engine.Doctor
 import finlife.engine.FinanceRules
 import finlife.engine.Finances
+import finlife.engine.Gambling
 import finlife.engine.GameContent
 import finlife.engine.Housing
 import finlife.engine.InsuranceCost
@@ -81,6 +82,7 @@ class EngineConfig {
             sports = json.load("sports.json"),
             illnesses = json.load("illnesses.json"),
             insurance = json.load("insurance.json"),
+            gambles = json.load("gambles.json"),
         )
 
     @Bean
@@ -160,6 +162,9 @@ class EngineConfig {
 
     @Bean
     fun activities(content: GameContent) = Activities(content)
+
+    @Bean
+    fun gambling(content: GameContent) = Gambling(content)
 
     @Bean
     fun doctor(content: GameContent) = Doctor(content)
