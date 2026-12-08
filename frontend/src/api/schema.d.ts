@@ -404,6 +404,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/dating/{activity}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['meet']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/business/staff/{delta}': {
     parameters: {
       query?: never
@@ -893,7 +909,7 @@ export interface components {
       name: string
       description?: string | null
       /** @enum {string|null} */
-      kind?: 'LEISURE' | 'ODD_JOB' | 'SCHOOL' | 'WORK' | 'SPORT' | 'VACATION' | null
+      kind?: 'LEISURE' | 'ODD_JOB' | 'SCHOOL' | 'WORK' | 'SPORT' | 'VACATION' | 'DATING' | null
       /** Format: int32 */
       timeCost: number
       /** Format: int32 */
@@ -952,6 +968,8 @@ export interface components {
       bond: number
       /** Format: int32 */
       look: number
+      /** Format: int32 */
+      income: number
       actions: components['schemas']['OptionDto'][]
     }
     ProductDto: {
@@ -1707,6 +1725,33 @@ export interface operations {
         game: string
         decision: number
         option: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  meet: {
+    parameters: {
+      query?: {
+        female?: boolean
+      }
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        activity: string
       }
       cookie?: never
     }

@@ -53,6 +53,8 @@ export const api = {
     call('POST', `/games/${game}/activities/${activity}?travel=${travel}`),
   interact: (game: string, person: number, action: string) =>
     call('POST', `/games/${game}/people/${person}/actions/${action}`),
+  meet: (game: string, activity: string, female: boolean | null) =>
+    call('POST', `/games/${game}/dating/${activity}${female == null ? '' : `?female=${female}`}`),
   answer: (game: string, decision: number, option: string) =>
     call('POST', `/games/${game}/decisions/${decision}/${option}`),
   startCareer: (game: string, track: string, path: string) => call('PUT', `/games/${game}/career/${track}/${path}`),

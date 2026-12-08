@@ -15,7 +15,7 @@ sealed interface Action : Identified {
     val maxPerYear: Int? get() = null
 }
 
-enum class ActivityKind { LEISURE, ODD_JOB, SCHOOL, WORK, SPORT, VACATION }
+enum class ActivityKind { LEISURE, ODD_JOB, SCHOOL, WORK, SPORT, VACATION, DATING }
 
 /** How you fly on vacation: the flight costs [price] times economy, the trip does [comfort] times as much good. */
 enum class Travel(
@@ -49,6 +49,8 @@ data class Activity(
     val focus: Int? = null,
     /** For vacations: the economy flight, already part of [cost]; 0 means you go by train. */
     val flight: Int = 0,
+    /** For dating: base chance to meet someone who likes you. */
+    val matchChance: Double = 0.0,
 ) : Action {
     fun price(travel: Travel) = cost + flight * (travel.price - 1)
 }

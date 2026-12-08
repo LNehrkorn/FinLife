@@ -65,6 +65,8 @@ data class PersonDto(
     val age: Int,
     val bond: Int,
     val look: Int,
+    /** Net monthly income, shared with you once you are married. */
+    val income: Int,
     val actions: List<OptionDto>,
 )
 

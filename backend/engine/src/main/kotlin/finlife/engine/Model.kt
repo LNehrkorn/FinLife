@@ -78,6 +78,8 @@ data class Person(
     val age: Int,
     val bond: Int,
     val look: Int,
+    /** Net monthly income at birth prices; a spouse shares it with you. */
+    val income: Int = 0,
 ) {
     val firstName get() = name.substringBefore(' ')
 

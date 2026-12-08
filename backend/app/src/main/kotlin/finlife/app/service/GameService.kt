@@ -87,6 +87,13 @@ class GameService(
         action: String,
     ) = update(playerId, gameId) { relationships.interact(it, person, action) }
 
+    fun meet(
+        playerId: UUID,
+        gameId: UUID,
+        activity: String,
+        female: Boolean?,
+    ) = update(playerId, gameId) { relationships.meet(it, activity, female) }
+
     fun answer(
         playerId: UUID,
         gameId: UUID,

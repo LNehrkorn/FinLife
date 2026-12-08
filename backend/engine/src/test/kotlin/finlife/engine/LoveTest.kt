@@ -79,3 +79,36 @@ class LoveTest {
         assertTrue(gone.money < cold.money)
     }
 }
+
+class DatingTest {
+    private val content =
+        testContent.copy(
+            activities =
+                listOf(
+                    Activity("bar", "Bar", "", ActivityKind.DATING, 18, 1, cost = 40, feedText = "", matchChance = 1.0),
+                ),
+        )
+    private val love = Relationships(content, people)
+    private val adult = life(age = 30).copy(money = Money.euros(1000))
+
+    @Test
+    fun `going out can bring someone new to ask out, but not while taken`() {
+        val met = love.meet(adult, "bar", female = true)
+        val newcomer = met.people.last()
+        assertEquals(Role.FRIEND, newcomer.role)
+        assertTrue(newcomer.female && newcomer.income > 0 && newcomer.age in 25..35)
+        assertEquals(Money.euros(960), met.money)
+        val taken = met.withPerson(newcomer.copy(role = Role.PARTNER))
+        assertFailsWith<RuleViolation> { love.meet(taken, "bar") }
+    }
+
+    @Test
+    fun `a spouse shares income and costs, a divorce costs a share of the savings`() {
+        val spouse = Person(9, "Alex Muster", Role.SPOUSE, true, 30, 80, 1, income = 2000)
+        val married = adult.copy(people = adult.people + spouse)
+        val lines = Household(financeRules).lines(married).associate { it.label to it.monthly }
+        assertEquals(Money.euros(2000), lines["Einkommen Alex (netto)"])
+        assertEquals(Money.euros(-350), lines["Lebenshaltung Alex"])
+        assertEquals(Money.euros(1000 - 3000 - 250), Relationships.breakUp(married, spouse, "Aus.").money)
+    }
+}
