@@ -15,10 +15,13 @@ export const YearPanel = ({ game }: { game: Game }) => (
   </>
 )
 
-export const EndPanel = ({ game, onNewLife }: { game: Game; onNewLife: () => void }) => (
+/** Where a life stands; offers a new one only once it is over and no other way in is shown. */
+export const EndPanel = ({ game, onNewLife }: { game: Game; onNewLife?: () => void }) => (
   <>
     <p>
-      {game.name} wurde {game.age} Jahre alt und hinterlässt {eur(game.moneyCents)}.
+      {game.alive
+        ? `${game.name} ist ${game.age} Jahre alt und hat ${eur(game.moneyCents)}.`
+        : `${game.name} wurde ${game.age} Jahre alt und hinterlässt ${eur(game.moneyCents)}.`}
     </p>
     <table className="bud">
       <tbody>
@@ -34,6 +37,6 @@ export const EndPanel = ({ game, onNewLife }: { game: Game; onNewLife: () => voi
         </tr>
       </tbody>
     </table>
-    <Choice label="Neues Leben starten" main onClick={onNewLife} />
+    {onNewLife && <Choice label="Neues Leben starten" main onClick={onNewLife} />}
   </>
 )
