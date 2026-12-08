@@ -39,6 +39,19 @@ class FinanceTest {
     }
 
     @Test
+    fun `paying cash needs the full price but no bank and no loan`() {
+        val condo = finances.home("condo")
+        val saver = worker.copy(money = Money.euros(219_000))
+        assertNotNull(finances.homeBlocker(saver, condo, cash = true), "200.000 plus 10 % Nebenkosten")
+        val rich = worker.copy(money = Money.euros(230_000))
+        assertNull(finances.homeBlocker(rich, condo, cash = true), "bar fragt niemand die Bank")
+        val bought = finances.moveTo(rich, "condo", cash = true)
+        assertEquals(Money.euros(10_000), bought.money)
+        assertTrue(bought.loans.isEmpty())
+        assertNull(finances.debt(bought, condo))
+    }
+
+    @Test
     fun `selling the home settles its mortgage`() {
         val wealthy = worker.copy(money = Money.euros(100_000), occupation = worker.occupation!!.copy(monthlyGross = 9000))
         val back = finances.moveHome(finances.moveTo(wealthy, "condo"))

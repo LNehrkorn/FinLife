@@ -115,7 +115,8 @@ class GameService(
         playerId: UUID,
         gameId: UUID,
         home: String,
-    ) = update(playerId, gameId) { finances.moveTo(it, home) }
+        cash: Boolean,
+    ) = update(playerId, gameId) { finances.moveTo(it, home, cash) }
 
     fun moveHome(
         playerId: UUID,

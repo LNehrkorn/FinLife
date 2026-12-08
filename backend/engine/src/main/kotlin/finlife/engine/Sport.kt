@@ -163,9 +163,17 @@ class Sports(
     ): GameState {
         val athlete = state.athlete ?: throw RuleViolation("Du bist in keinem Verein.")
         val offer = athlete.offers.getOrNull(index) ?: throw RuleViolation("Dieses Angebot gibt es nicht mehr.")
-        rule(state.school == null) { "Erst die Schule beenden." }
+        val quitSchool =
+            state.school?.let {
+                state
+                    .copy(school = null)
+                    .leaveCircle(Role.CLASSMATE)
+                    .log("Du brichst die Schule ab und setzt alles auf den Sport. Ohne Abschluss wird es danach schwer.", Tone.BAD)
+            } ?: state
         val quitJob =
-            state.occupation?.let { state.copy(occupation = null).log("Für den Sport hörst du in deinem bisherigen Job auf.") } ?: state
+            quitSchool.occupation?.let {
+                quitSchool.copy(occupation = null).log("Für den Sport hörst du in deinem bisherigen Job auf.")
+            } ?: quitSchool
         val signed =
             athlete.copy(
                 pro = true,

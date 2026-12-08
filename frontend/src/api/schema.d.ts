@@ -649,6 +649,13 @@ export interface components {
       /** Format: int64 */
       leftMonthlyCents?: number | null
       blocker?: string | null
+      /** Format: int32 */
+      cashUpfront: number
+      /** Format: int64 */
+      cashLeftMonthlyCents?: number | null
+      cashBlocker?: string | null
+      /** Format: int64 */
+      debtCents?: number | null
     }
     IllnessDto: {
       id: string

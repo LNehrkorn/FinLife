@@ -66,34 +66,79 @@ const Overview = ({ game }: { game: Game }) => {
 const after = (cents?: number | null) =>
   cents == null ? null : cents >= 0 ? `danach bleiben ${eur(cents)} im Monat` : `danach fehlen ${eur(-cents)} im Monat`
 
-const Homes = ({ game, run }: PanelProps) => (
+type Home = Game['finance']['homes'][number]
+
+/** Buy outright or with a mortgage. */
+const Purchase = ({ h, run }: { h: Home; run: PanelProps['run'] }) => (
   <>
     <p>
-      Du wohnst {game.finance.homes.find((h) => h.current)?.name ?? 'bei deinen Eltern, mietfrei'}. Eine WG ist am
-      günstigsten, zum Kaufen brauchst du Eigenkapital und ein Einkommen, dem die Bank vertraut.
+      {h.description} Kaufpreis {eur(h.price * 100)}, dazu {eur(h.monthly * 100)} Hausgeld im Monat. Ziehst du wieder
+      aus, wird sie verkauft und eine Restschuld abgelöst.
     </p>
-    {game.finance.homes.map((h) => (
-      <Choice
-        key={h.id}
-        label={`${h.kind === 'BUY' ? 'Kaufen' : 'Mieten'}: ${h.name}`}
-        hint={[
-          h.description,
-          h.kind === 'BUY'
-            ? `${eur(h.price * 100)} · ${eur(h.upfront * 100)} Eigenkapital und Nebenkosten · Rate ${eur(h.mortgageRate ?? 0)} plus ${eur(h.monthly * 100)} Hausgeld im Monat`
-            : `${eur(h.monthly * 100)} warm im Monat`,
-          h.blocker ?? after(h.leftMonthlyCents),
-        ]
-          .filter(Boolean)
-          .join(' · ')}
-        disabled={!!h.blocker}
-        onClick={() => run((id) => api.moveTo(id, h.id))}
-      />
-    ))}
-    {game.finance.homes.some((h) => h.current) && (
-      <Choice label="Zurück zu den Eltern" hint="Spart Miete und Alltagskosten." onClick={() => run(api.moveHome)} />
-    )}
+    <Choice
+      main
+      label="Bar kaufen"
+      hint={[`${eur(h.cashUpfront * 100)} mit Nebenkosten · keine Rate`, h.cashBlocker ?? after(h.cashLeftMonthlyCents)]
+        .filter(Boolean)
+        .join(' · ')}
+      disabled={!!h.cashBlocker}
+      onClick={() => run((id) => api.moveTo(id, h.id, true))}
+    />
+    <Choice
+      label="Finanzieren"
+      hint={[
+        `${eur(h.upfront * 100)} Eigenkapital und Nebenkosten · Rate ${eur(h.mortgageRate ?? 0)} im Monat`,
+        h.blocker ?? after(h.leftMonthlyCents),
+      ]
+        .filter(Boolean)
+        .join(' · ')}
+      disabled={!!h.blocker}
+      onClick={() => run((id) => api.moveTo(id, h.id))}
+    />
   </>
 )
+
+const Homes = ({ game, run }: PanelProps) => {
+  const current = game.finance.homes.find((h) => h.current)
+  const rentals = game.finance.homes.filter((h) => h.kind === 'RENT')
+  const properties = game.finance.homes.filter((h) => h.kind === 'BUY' && !h.current)
+  return (
+    <Menu
+      items={properties.map((h) => ({
+        label: h.name,
+        hint: `${eur(h.price * 100)} · ${h.cashBlocker && h.blocker ? 'noch nicht leistbar' : 'bar oder finanziert'}`,
+        content: <Purchase h={h} run={run} />,
+      }))}
+    >
+      <p>
+        Du wohnst {current?.name ?? 'bei deinen Eltern, mietfrei'}
+        {current?.kind === 'BUY' &&
+          ` und sie gehört dir${current.debtCents ? `, Restschuld ${eur(current.debtCents)}` : ', schuldenfrei'}`}
+        . Eine WG ist am günstigsten. Kaufen kannst du bar oder mit Eigenkapital und einem Einkommen, dem die Bank
+        vertraut.
+      </p>
+      {rentals.map((h) => (
+        <Choice
+          key={h.id}
+          label={`Mieten: ${h.name}`}
+          hint={[h.description, `${eur(h.monthly * 100)} warm im Monat`, h.blocker ?? after(h.leftMonthlyCents)]
+            .filter(Boolean)
+            .join(' · ')}
+          disabled={!!h.blocker}
+          onClick={() => run((id) => api.moveTo(id, h.id))}
+        />
+      ))}
+      {current && (
+        <Choice
+          label={current.kind === 'BUY' ? 'Verkaufen und zurück zu den Eltern' : 'Zurück zu den Eltern'}
+          hint="Spart Miete und Alltagskosten."
+          onClick={() => run(api.moveHome)}
+        />
+      )}
+      <h3>Immobilien kaufen</h3>
+    </Menu>
+  )
+}
 
 const Cars = ({ game, run }: PanelProps) => (
   <>

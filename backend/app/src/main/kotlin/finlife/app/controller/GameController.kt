@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
@@ -90,7 +91,8 @@ class GameController(
         @RequestHeader(PLAYER) player: UUID,
         @PathVariable game: UUID,
         @PathVariable home: String,
-    ) = games.moveTo(player, game, home)
+        @RequestParam(defaultValue = "false") cash: Boolean,
+    ) = games.moveTo(player, game, home, cash)
 
     @DeleteMapping("/{game}/home")
     fun moveHome(
