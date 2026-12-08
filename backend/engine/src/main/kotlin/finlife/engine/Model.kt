@@ -39,7 +39,7 @@ value class Money(
 enum class Tone { NEUTRAL, GOOD, BAD }
 
 /** A turning point in life that the player sees as its own pop-up. */
-enum class Milestone { SCHOOL, DEGREE, JOB, PROMOTION, OFFER, TITLE, CONTRACT_END, CAREER_END, DEBT_FREE }
+enum class Milestone { SCHOOL, DEGREE, JOB, PROMOTION, JOB_END, OFFER, TITLE, CONTRACT_END, CAREER_END, DEBT_FREE }
 
 data class FeedEntry(
     val age: Int,

@@ -82,6 +82,8 @@ data class CareerDto(
     val monthlyGross: Int,
     val overtime: Boolean,
     val grades: List<Double>,
+    /** Why you cannot apply at another company now, null if you can. */
+    val switchBlocker: String?,
 )
 
 /** A training, study or job you could start, with what it needs and pays. */
@@ -95,6 +97,8 @@ data class PathDto(
     val monthlyGross: Int,
     val requires: String?,
     val blocker: String?,
+    /** Chance in percent that an application is accepted; null for training and studies. */
+    val hireChance: Int?,
 )
 
 /** A home with what it costs and what would be left each month after moving in. */

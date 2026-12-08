@@ -66,6 +66,12 @@ class GameController(
         @PathVariable path: String,
     ) = games.startCareer(player, game, track, path)
 
+    @PutMapping("/{game}/career/employer")
+    fun switchEmployer(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+    ) = games.switchEmployer(player, game)
+
     @DeleteMapping("/{game}/career")
     fun quitCareer(
         @RequestHeader(PLAYER) player: UUID,

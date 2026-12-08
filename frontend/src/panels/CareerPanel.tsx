@@ -91,6 +91,7 @@ const pathHint = (p: Game['paths'][number]) =>
     `${eur(p.monthlyGross * 100)} ${p.track === 'STUDY' ? 'BAföG' : 'brutto'} im Monat`,
     `${p.weeklyHours} Std./Woche`,
     p.requires && `braucht ${p.requires}`,
+    p.hireChance != null && `Zusage-Chance ${p.hireChance} %`,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -161,6 +162,14 @@ const Current = ({ game, run }: PanelProps) => {
             career.overtime ? 'Weniger Stress, weniger Geld.' : '6 Std. mehr pro Woche, 15 % mehr Gehalt, mehr Stress.'
           }
           onClick={() => run((id) => api.overtime(id, !career.overtime))}
+        />
+      )}
+      {career.track === 'JOB' && (
+        <Choice
+          label="Arbeitgeber wechseln"
+          hint={career.switchBlocker ?? 'Gleicher Job bei einer anderen Firma: 12 % mehr Gehalt, wenn sie dich nehmen.'}
+          disabled={!!career.switchBlocker}
+          onClick={() => run((id) => api.switchEmployer(id))}
         />
       )}
       <Choice

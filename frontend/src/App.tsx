@@ -39,6 +39,7 @@ const MILESTONES: Record<Milestone, { title: string; color: string; art: ArtName
   DEGREE: { title: 'Abschluss', color: '#fff0c7', art: ['book', 'star'] },
   JOB: { title: 'Neuer Job', color: '#f6e3d3', art: ['case'] },
   PROMOTION: { title: 'Beförderung', color: '#f6e3d3', art: ['case', 'star'] },
+  JOB_END: { title: 'Job weg', color: '#e7e2f3', art: ['case'] },
   OFFER: { title: 'Profi-Angebot', color: '#d6e4ff', art: ['dumbbell', 'coin'] },
   TITLE: { title: 'Titel gewonnen', color: '#fff0c7', art: ['dumbbell', 'star'] },
   CONTRACT_END: { title: 'Vertrag beendet', color: '#e7e2f3', art: ['dumbbell'] },
@@ -79,7 +80,12 @@ export const App = () => {
 
   const run = (action: Change) =>
     change(action)
-      .then((after) => setResult({ text: `${after.feed.at(-1)?.text ?? ''} ${statChanges(game, after)}`, bad: false }))
+      .then((after) =>
+        setResult({
+          text: `${after.feed.at(-1)?.text ?? ''} ${statChanges(game, after)}`,
+          bad: after.feed.at(-1)?.tone === 'BAD',
+        }),
+      )
       .catch((e: Error) => setResult({ text: e.message, bad: true }))
 
   const advance = () =>

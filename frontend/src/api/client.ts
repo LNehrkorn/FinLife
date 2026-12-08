@@ -55,6 +55,7 @@ export const api = {
   answer: (game: string, decision: number, option: string) =>
     call('POST', `/games/${game}/decisions/${decision}/${option}`),
   startCareer: (game: string, track: string, path: string) => call('PUT', `/games/${game}/career/${track}/${path}`),
+  switchEmployer: (game: string) => call('PUT', `/games/${game}/career/employer`),
   quitCareer: (game: string) => call('DELETE', `/games/${game}/career`),
   overtime: (game: string, on: boolean) => call('PUT', `/games/${game}/career/overtime/${on}`),
   moveTo: (game: string, home: string) => call('PUT', `/games/${game}/home/${home}`),

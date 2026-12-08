@@ -3,7 +3,8 @@
 Eine Lebenssimulation im Browser mit Fokus auf Geld: Du lebst Jahr für Jahr ab der Geburt, triffst Entscheidungen und
 siehst, was sie mit Glücklichkeit, Gesundheit, Intelligenz, Aussehen und Stress machen.
 
-Drin sind: Schule mit Zeugnissen und Abschlüssen, Ausbildung, Studium und zwölf Berufe, Freundschaften und
+Drin sind: Schule mit Zeugnissen und Abschlüssen, Ausbildung, Studium und 25 Berufe mit Bewerbungen, Übernahme,
+Gehaltsrunden, Beförderungen und Arbeitgeberwechsel, Freundschaften und
 Entscheidungs-Pop-ups, Sportkarrieren in erfundenen Ligen (Basketball, Fußball, Tennis-Tour) mit Verträgen und Titeln,
 ein Finanzteil mit Budget, Steuern, Wohnen, Auto, Krediten, einem simulierten Kapitalmarkt (Fonds, Aktien, Anleihen,
 Tagesgeld, Sparpläne), Arzt und Krankenversicherung sowie gesetzliche Rente und private Vorsorge. Alle Firmen, Fonds,
