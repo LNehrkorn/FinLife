@@ -8,12 +8,12 @@ import finlife.app.dto.LoanDto
 import finlife.app.dto.LoanOfferDto
 import finlife.app.dto.ProductDto
 import finlife.engine.Budget
+import finlife.engine.Credit
 import finlife.engine.Finances
 import finlife.engine.GameContent
 import finlife.engine.GameState
 import finlife.engine.HomeKind
 import finlife.engine.Investments
-import finlife.engine.Loan
 import org.springframework.stereotype.Component
 
 /** Homes, cars and loans with their costs, and whether the budget would still work out. */
@@ -63,9 +63,20 @@ class FinanceDtoMapper(
             loans = s.loans.map { LoanDto(it.name, it.balance.cents, it.monthly.cents, it.rate) },
             loanOffers =
                 content.loans.map {
-                    val monthly = Loan.annuity(it.name, it.amount, it.rate, it.years).monthly.cents
-                    LoanOfferDto(it.id, it.name, it.description, it.amount, it.rate, it.years, monthly, finances.loanBlocker(s, it))
+                    val loan = finances.offer(s, it)
+                    LoanOfferDto(
+                        it.id,
+                        it.name,
+                        it.description,
+                        it.amount,
+                        loan.rate,
+                        it.years,
+                        loan.monthly.cents,
+                        finances.loanBlocker(s, it),
+                    )
                 },
+            creditScore = s.creditScore,
+            creditLabel = Credit.label(s.creditScore),
             depot = depot(s),
         )
 

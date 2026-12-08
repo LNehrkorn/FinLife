@@ -49,6 +49,31 @@ data class FinanceRules(
     val carResale: Double,
 )
 
+/** Schufa: banks charge more below a good score and refuse below [REFUSED]. */
+object Credit {
+    const val START = 85
+    const val REFUSED = 40
+
+    fun surcharge(score: Int) =
+        when {
+            score >= 90 -> -0.005
+            score >= 75 -> 0.0
+            score >= 60 -> 0.02
+            else -> 0.05
+        }
+
+    fun label(score: Int) =
+        when {
+            score >= 90 -> "sehr gut"
+            score >= 75 -> "gut"
+            score >= 60 -> "mittel"
+            score >= REFUSED -> "schlecht"
+            else -> "kritisch"
+        }
+}
+
+fun GameState.credit(delta: Int) = copy(creditScore = (creditScore + delta).coerceIn(0, 100))
+
 /** Money you owe: paid back in equal monthly rates. */
 data class Loan(
     val name: String,
@@ -115,7 +140,7 @@ class Finances(
     ) = Loan.annuity(
         "Baukredit ${home.name}",
         (state.price(home.price) * (1 - rules.minEquity)).toInt(),
-        rules.mortgageRate,
+        rate(state, rules.mortgageRate),
         rules.mortgageYears,
         home.id,
     )
@@ -134,6 +159,7 @@ class Finances(
                 cash -> "Bar reicht es nicht: ${upfront(state, home, true)} € nötig."
                 else -> "Dafür fehlt Eigenkapital: ${upfront(state, home)} € nötig."
             }
+        home.kind == HomeKind.BUY && !cash && state.creditScore < Credit.REFUSED -> REFUSED_SCORE
         home.kind == HomeKind.BUY &&
             !cash &&
             !bankAgrees(
@@ -199,6 +225,17 @@ class Finances(
         return state.copy(car = null, money = state.money + Money.euros(resale)).log("${car.name} für $resale € verkauft.")
     }
 
+    /** The bank's rate for you: the base rate plus your Schufa surcharge. */
+    fun rate(
+        state: GameState,
+        base: Double,
+    ) = (base + Credit.surcharge(state.creditScore)).coerceAtLeast(0.005)
+
+    fun offer(
+        state: GameState,
+        offer: LoanOffer,
+    ) = Loan.annuity(offer.name, offer.amount, rate(state, offer.rate), offer.years)
+
     fun loanBlocker(
         state: GameState,
         offer: LoanOffer,
@@ -206,10 +243,8 @@ class Finances(
         !state.alive -> "Dieses Leben ist vorbei."
         state.age < 18 -> "Kredite gibt es erst ab 18."
         state.loans.any { it.name == offer.name } -> "Diesen Kredit hast du schon."
-        !bankAgrees(
-            state,
-            Loan.annuity(offer.name, offer.amount, offer.rate, offer.years).monthly,
-        ) -> "Die Bank sagt nein: Dein Einkommen reicht nicht für die Rate."
+        state.creditScore < Credit.REFUSED -> REFUSED_SCORE
+        !bankAgrees(state, offer(state, offer).monthly) -> "Die Bank sagt nein: Dein Einkommen reicht nicht für die Rate."
         else -> null
     }
 
@@ -222,9 +257,9 @@ class Finances(
         return state
             .copy(
                 money = state.money + Money.euros(offer.amount),
-                loans =
-                    state.loans + Loan.annuity(offer.name, offer.amount, offer.rate, offer.years),
-            ).log("${offer.name} über ${offer.amount} € aufgenommen.")
+                loans = state.loans + offer(state, offer),
+            ).credit(-3)
+            .log("${offer.name} über ${offer.amount} € aufgenommen.")
     }
 
     /** Pays back the rest at once. */
@@ -238,7 +273,8 @@ class Finances(
             .copy(
                 money = state.money - loan.balance,
                 loans = state.loans - loan,
-            ).log("${loan.name} komplett zurückgezahlt. Schuldenfrei!", Tone.GOOD)
+            ).credit(3)
+            .log("${loan.name} komplett zurückgezahlt. Schuldenfrei!", Tone.GOOD)
     }
 
     private fun bankAgrees(
@@ -264,6 +300,8 @@ class Finances(
             .log("${owned.name} verkauft.")
     }
 }
+
+private const val REFUSED_SCORE = "Die Bank sagt nein: Deine Schufa ist zu schlecht."
 
 /** Rent or running costs of the own home, plus living costs once you have moved out. */
 class Housing(

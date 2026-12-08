@@ -621,6 +621,9 @@ export interface components {
       cars: components['schemas']['CarDto'][]
       loans: components['schemas']['LoanDto'][]
       loanOffers: components['schemas']['LoanOfferDto'][]
+      /** Format: int32 */
+      creditScore: number
+      creditLabel: string
       depot: components['schemas']['DepotDto']
     }
     GameDto: {

@@ -180,6 +180,9 @@ data class FinanceDto(
     val cars: List<CarDto>,
     val loans: List<LoanDto>,
     val loanOffers: List<LoanOfferDto>,
+    /** Schufa score 0 to 100 and what banks call it. */
+    val creditScore: Int,
+    val creditLabel: String,
     val depot: DepotDto,
 )
 
