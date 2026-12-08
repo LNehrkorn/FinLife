@@ -2,6 +2,7 @@ import { Art } from '../art/Art'
 import { api, type Game } from '../api/client'
 import { Choice, Menu, type Item } from '../components/Modal'
 import { eur, grade, optionHint } from '../format'
+import { BusinessPanel } from './BusinessPanel'
 import { People } from './PeoplePanel'
 import { SportPanel } from './SportPanel'
 import type { PanelProps } from './types'
@@ -120,6 +121,15 @@ const Current = ({ game, run }: PanelProps) => {
           Dein Beruf ist {athlete.sport}: Profi {athlete.team ? `bei ${athlete.team}` : `auf der ${athlete.league}`}.
         </p>
         <SportPanel game={game} run={run} />
+      </>
+    )
+  if (!career && game.business.current)
+    return (
+      <>
+        <p>
+          Du führst deine eigene Firma: {game.business.current.name}. Härter arbeiten steigert den Gewinn am Jahresende.
+        </p>
+        <Activities game={game} run={run} kind="WORK" />
       </>
     )
   if (!career)
@@ -267,6 +277,11 @@ export const CareerPanel = ({ game, run }: PanelProps) => {
               }))}
             />
           ),
+        },
+        {
+          label: 'Selbstständig',
+          hint: game.business.current ? game.business.current.name : 'Eine eigene Firma gründen',
+          content: <BusinessPanel game={game} run={run} />,
         },
         ...more,
       ]}

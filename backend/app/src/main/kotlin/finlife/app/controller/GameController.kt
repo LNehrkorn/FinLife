@@ -198,6 +198,26 @@ class GameController(
         @PathVariable answer: OfferAnswer,
     ) = games.answerOffer(player, game, index, answer)
 
+    @PutMapping("/{game}/business/{type}")
+    fun found(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable type: String,
+    ) = games.found(player, game, type)
+
+    @PostMapping("/{game}/business/staff/{delta}")
+    fun staff(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable delta: Int,
+    ) = games.staff(player, game, delta)
+
+    @DeleteMapping("/{game}/business")
+    fun sellBusiness(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+    ) = games.sellBusiness(player, game)
+
     @PostMapping("/{game}/gamble/{gamble}/{stake}")
     fun gamble(
         @RequestHeader(PLAYER) player: UUID,

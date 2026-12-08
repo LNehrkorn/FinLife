@@ -69,7 +69,7 @@ class Salary(
                 listOf(
                     BudgetLine("BAföG", Money.euros(state.price(content.studies.first { it.id == o.id }.monthlyGrant)), LineKind.SUPPORT),
                 )
-            o == null && state.school == null && state.age >= 18 && state.retiredAt == null ->
+            o == null && state.business == null && state.school == null && state.age >= 18 && state.retiredAt == null ->
                 listOf(
                     BudgetLine("Bürgergeld", Money.euros(state.price(UNEMPLOYED_BENEFIT)), LineKind.SUPPORT),
                 )

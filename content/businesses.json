@@ -1,0 +1,29 @@
+[
+  {
+    "id": "online-shop", "name": "Online-Shop", "startCost": 8000, "weeklyHours": 40,
+    "description": "Handgemachtes und Gadgets im eigenen Webshop. Günstig zu starten, aber der Umsatz schwankt stark.",
+    "baseProfit": 16000, "revenuePerEmployee": 62000, "wage": 2800, "maxEmployees": 8, "volatility": 0.45
+  },
+  {
+    "id": "snack-bar", "name": "Imbiss", "startCost": 30000, "weeklyHours": 55,
+    "description": "Currywurst, Pommes und Stammkunden. Lange Tage, dafür verlässlich.",
+    "baseProfit": 28000, "revenuePerEmployee": 46000, "wage": 2300, "maxEmployees": 5, "volatility": 0.2
+  },
+  {
+    "id": "workshop", "name": "Kfz-Werkstatt", "startCost": 60000, "weeklyHours": 50,
+    "description": "Die eigene Werkstatt mit Hebebühne. Nur mit Ausbildung als Kfz-Mechatroniker:in.",
+    "baseProfit": 42000, "revenuePerEmployee": 70000, "wage": 3200, "maxEmployees": 10, "volatility": 0.2,
+    "requires": [{ "degree": "Kfz-Mechatroniker:in (Ausbildung)" }]
+  },
+  {
+    "id": "it-consulting", "name": "IT-Beratung", "startCost": 15000, "weeklyHours": 45,
+    "description": "Software für Mittelständler, Tagessatz statt Gehalt. Nur mit Informatik-Studium.",
+    "baseProfit": 70000, "revenuePerEmployee": 115000, "wage": 5200, "maxEmployees": 15, "volatility": 0.25,
+    "requires": [{ "degree": "Bachelor Informatik" }]
+  },
+  {
+    "id": "startup", "name": "App-Startup", "startCost": 50000, "weeklyHours": 60,
+    "description": "Die nächste große Idee. Verbrennt erst Geld und wird dann groß oder geht pleite.",
+    "baseProfit": -25000, "revenuePerEmployee": 140000, "wage": 5500, "maxEmployees": 25, "volatility": 0.9
+  }
+]

@@ -134,6 +134,7 @@ data class GameState(
     val gambling: Money = Money.ZERO,
     /** Homes you own but let to tenants. */
     val rentals: List<Rental> = emptyList(),
+    val business: Business? = null,
 ) {
     /** Today's price of something that cost [euros] at birth. */
     fun price(euros: Int) = (euros * priceLevel).roundToInt()
@@ -159,7 +160,7 @@ data class GameState(
 
     val learning get() = school != null || occupation?.track == Track.STUDY
 
-    val working get() = occupation != null && occupation.track != Track.STUDY
+    val working get() = occupation != null && occupation.track != Track.STUDY || business != null
 
     fun person(id: Int) = people.find { it.id == id } ?: throw RuleViolation("Diese Person gibt es nicht.")
 

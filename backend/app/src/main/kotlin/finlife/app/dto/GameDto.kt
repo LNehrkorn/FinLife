@@ -288,6 +288,37 @@ data class PensionDto(
     val products: List<ProvisionDto>,
 )
 
+/** A company you could found, with why not if you cannot. */
+data class BusinessTypeDto(
+    val id: String,
+    val name: String,
+    val description: String,
+    val startCost: Int,
+    val weeklyHours: Int,
+    val wage: Int,
+    val maxEmployees: Int,
+    val requires: String?,
+    val blocker: String?,
+)
+
+/** Your company now. */
+data class BusinessDto(
+    val name: String,
+    val since: Int,
+    val employees: Int,
+    val maxEmployees: Int,
+    /** Monthly gross per employee, employer costs come on top. */
+    val wage: Int,
+    val lastProfit: Int,
+    val value: Int,
+    val weeklyHours: Int,
+)
+
+data class BusinessesDto(
+    val current: BusinessDto?,
+    val types: List<BusinessTypeDto>,
+)
+
 /** Economic phase, last year's inflation and prices compared to birth (1.0). */
 data class EconomyDto(
     val phase: String,
@@ -326,6 +357,7 @@ data class GameDto(
     val activities: List<OptionDto>,
     val sideJobs: List<SideJobDto>,
     val gambles: List<GambleDto>,
+    val business: BusinessesDto,
     /** Won minus lost at gambling over the whole life. */
     val gamblingCents: Long,
 )
