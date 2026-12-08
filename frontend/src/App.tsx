@@ -13,12 +13,14 @@ import { DoctorPanel } from './panels/DoctorPanel'
 import { FinancePanel } from './panels/FinancePanel'
 import { EndPanel, YearPanel } from './panels/LifePanels'
 import { MilestonePanel } from './panels/MilestonePanel'
+import { OptionsPanel } from './panels/OptionsPanel'
 import { PensionPanel } from './panels/PensionPanel'
 import { PeoplePanel } from './panels/PeoplePanel'
 import { useGame, type Change } from './useGame'
 import { useTheme } from './useTheme'
 
-type PanelName = 'job' | 'finance' | 'people' | 'activities' | 'decision' | 'doctor' | 'pension' | 'year' | 'end'
+type PanelName =
+  'job' | 'finance' | 'people' | 'activities' | 'decision' | 'doctor' | 'pension' | 'year' | 'end' | 'options'
 
 const PANELS: Record<PanelName, { title: string; color: string; art: ArtName[] }> = {
   job: { title: 'Beruf', color: '#f6e3d3', art: ['case'] },
@@ -30,6 +32,7 @@ const PANELS: Record<PanelName, { title: string; color: string; art: ArtName[] }
   pension: { title: 'Zeit für die Rente?', color: '#fff0c7', art: ['sun'] },
   year: { title: 'Ein schweres Jahr', color: '#dff3dc', art: ['sick', 'medkit'] },
   end: { title: 'Lebensbilanz', color: '#e7e2f3', art: ['avatar'] },
+  options: { title: 'Optionen', color: '#e7e2f3', art: ['gear'] },
 }
 
 type Milestone = NonNullable<FeedEntry['milestone']>
@@ -108,6 +111,7 @@ export const App = () => {
     pension: <PensionPanel game={game} run={run} />,
     year: <YearPanel game={game} />,
     end: <EndPanel game={game} onNewLife={newLife} />,
+    options: <OptionsPanel game={game} dark={dark} onToggleTheme={toggle} onNewLife={newLife} />,
   }
 
   const button = ({ panel, label, icon }: (typeof NAV)[number]) => (
@@ -119,7 +123,7 @@ export const App = () => {
 
   return (
     <div className="app">
-      <TopBar game={game} dark={dark} onToggleTheme={toggle} />
+      <TopBar game={game} onOptions={() => open('options')} />
       <Feed feed={game.feed} />
       <nav className="acts">
         {NAV.slice(0, 2).map(button)}

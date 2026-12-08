@@ -41,6 +41,8 @@ const ART = {
   sun: () =>
     `<circle cx="32" cy="32" r="12" fill="#ffc845"/>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="30" y="6" width="4" height="9" rx="2" fill="#ffc845" transform="rotate(${a} 32 32)"/>`).join('')}`,
   moon: () => `<path d="M40 8a24 24 0 1 0 16 38A20 20 0 0 1 40 8z" fill="#a99dff"/>`,
+  gear: () =>
+    `${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="27" y="6" width="10" height="14" rx="3" fill="#9a90b8" transform="rotate(${a} 32 32)"/>`).join('')}<circle cx="32" cy="32" r="18" fill="#9a90b8"/><circle cx="32" cy="32" r="7" fill="#fff"/>`,
 } satisfies Record<string, (o: Look) => string>
 
 export type ArtName = keyof typeof ART

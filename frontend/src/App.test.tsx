@@ -8,6 +8,7 @@ import { DecisionPanel } from './panels/DecisionPanel'
 import { DoctorPanel } from './panels/DoctorPanel'
 import { FinancePanel } from './panels/FinancePanel'
 import { MilestonePanel } from './panels/MilestonePanel'
+import { OptionsPanel } from './panels/OptionsPanel'
 import { SportPanel } from './panels/SportPanel'
 import { PensionPanel } from './panels/PensionPanel'
 import { PeoplePanel } from './panels/PeoplePanel'
@@ -253,5 +254,19 @@ describe('PensionPanel', () => {
     expect(screen.getByText('Rentenlücke').nextSibling?.textContent).toMatch(/1.000/)
     fireEvent.click(screen.getByText('In Rente gehen, Vorsorge als Monatsrente'))
     expect(run).toHaveBeenCalledOnce()
+  })
+})
+
+describe('OptionsPanel', () => {
+  it('starts a new life only after asking', () => {
+    const onNewLife = vi.fn()
+    const alive = { ...game, name: 'Mia', age: 30, alive: true, moneyCents: 0 } as Game
+    show(<OptionsPanel game={alive} dark={false} onToggleTheme={vi.fn()} onNewLife={onNewLife} />)
+    fireEvent.click(screen.getByText('Neues Leben starten'))
+    expect(onNewLife).not.toHaveBeenCalled()
+    back()
+    fireEvent.click(screen.getByText('Neues Leben starten'))
+    fireEvent.click(screen.getByText('Ja, neu anfangen'))
+    expect(onNewLife).toHaveBeenCalledOnce()
   })
 })
