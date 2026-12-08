@@ -53,7 +53,7 @@ class Activities(
             paid
                 .copy(
                     effort = paid.effort + activity.effort,
-                    athlete = paid.athlete?.train(activity.skill * factor, activity.focus),
+                    athlete = paid.athlete?.train(activity.skill * factor, activity.focus, state.random()),
                     people = paid.people.map { if (it.role.circle) it.bondedBy(activity.circleBond) else it },
                 ).affect(activity.effects, factor)
                 .log(activity.feedText + if (travel == Travel.ECONOMY) "" else " Geflogen in der ${travel.label}.", Tone.GOOD)
