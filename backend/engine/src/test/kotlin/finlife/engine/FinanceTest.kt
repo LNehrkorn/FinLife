@@ -101,3 +101,36 @@ class CreditTest {
         assertEquals(Credit.START - 3 - 15, step.apply(broke, random).creditScore)
     }
 }
+
+class LandlordTest {
+    private val rich =
+        careers
+            .hire(
+                life(age = 30),
+                "helper",
+            ).let { it.copy(money = Money.euros(300_000), occupation = it.occupation!!.copy(monthlyGross = 9000)) }
+
+    @Test
+    fun `a home bought to let brings rent, costs Hausgeld and is taxed`() {
+        val landlord = finances.buyToLet(rich, "condo", cash = true)
+        assertEquals(null, landlord.home)
+        assertEquals(Money.euros(80_000), landlord.money)
+        val lines =
+            budget.lines(landlord).associate { it.label to it.monthly } +
+                RentalIncome(testContent, financeRules).lines(landlord).associate { it.label to it.monthly }
+        assertEquals(Money.euros(667), lines["Mieteinnahmen Wohnung"])
+        assertEquals(Money.euros(-300), lines["Hausgeld Wohnung (vermietet)"])
+        assertEquals(Money.euros(-92), lines["Steuer auf Miete Wohnung"])
+        assertNotNull(finances.letBlocker(landlord, finances.home("condo")))
+        val sold = finances.sellRental(landlord.copy(priceLevel = 1.5), "condo")
+        assertEquals(Money.euros(380_000), sold.money, "Wertsteigerung mit den Preisen")
+    }
+
+    @Test
+    fun `moving out can keep the old home and let it`() {
+        val owner = finances.moveTo(rich, "condo", cash = true)
+        val moved = finances.moveTo(owner, "wg", letOld = true)
+        assertEquals(listOf(Rental("condo")), moved.rentals)
+        assertEquals(owner.money, moved.money)
+    }
+}

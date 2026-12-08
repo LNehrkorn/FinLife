@@ -9,6 +9,7 @@ import finlife.app.dto.LoanOfferDto
 import finlife.app.dto.ProductDto
 import finlife.engine.Budget
 import finlife.engine.Credit
+import finlife.engine.FinanceRules
 import finlife.engine.Finances
 import finlife.engine.GameContent
 import finlife.engine.GameState
@@ -23,6 +24,7 @@ class FinanceDtoMapper(
     private val finances: Finances,
     private val budget: Budget,
     private val investments: Investments,
+    private val rules: FinanceRules,
 ) {
     fun toDto(s: GameState) =
         FinanceDto(
@@ -46,6 +48,11 @@ class FinanceDtoMapper(
                         if (cashBlocker == null) budget.monthly(finances.moveTo(s, h.id, cash = true)).cents else null,
                         cashBlocker,
                         finances.debt(s, h)?.cents,
+                        rules.rent(s, h),
+                        s.rentals.any { it.homeId == h.id },
+                        s.rentals.any { it.homeId == h.id && it.vacant },
+                        finances.letBlocker(s, h),
+                        finances.letBlocker(s, h, cash = true),
                     )
                 },
             cars =

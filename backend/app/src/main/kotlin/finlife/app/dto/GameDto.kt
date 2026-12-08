@@ -134,8 +134,16 @@ data class HomeDto(
     val cashUpfront: Int,
     val cashLeftMonthlyCents: Long?,
     val cashBlocker: String?,
-    /** Mortgage still owed on the home you live in. */
+    /** Mortgage still owed on the home you live in or let. */
     val debtCents: Long?,
+    /** Monthly rent tenants would pay or pay. */
+    val rentMonthly: Int,
+    /** Owned and let to tenants; [vacant] while they are gone. */
+    val let: Boolean,
+    val vacant: Boolean,
+    /** Buying to let, with a mortgage or in cash. */
+    val letBlocker: String?,
+    val letCashBlocker: String?,
 )
 
 data class CarDto(

@@ -1,6 +1,7 @@
 package finlife.engine
 
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 enum class HomeKind { RENT, BUY }
@@ -47,6 +48,25 @@ data class FinanceRules(
     /** Banks lend only if all rates stay below this share of the net income. */
     val maxRateShare: Double,
     val carResale: Double,
+    /** Yearly rent as a share of the price, before costs. */
+    val rentYield: Double = 0.04,
+    /** Yearly chance that a let home stands empty for a year. */
+    val vacancyChance: Double = 0.1,
+    /** Yearly chance of a repair, costing [repairShare] of the price. */
+    val repairChance: Double = 0.15,
+    val repairShare: Double = 0.015,
+) {
+    /** Monthly rent tenants pay for [home] at today's prices. */
+    fun rent(
+        state: GameState,
+        home: Home,
+    ) = (state.price(home.price) * rentYield / 12).roundToInt()
+}
+
+/** An own home let to tenants; [vacant] for a year without them. */
+data class Rental(
+    val homeId: String,
+    val vacant: Boolean = false,
 )
 
 /** Schufa: banks charge more below a good score and refuse below [REFUSED]. */
@@ -149,11 +169,13 @@ class Finances(
         state: GameState,
         home: Home,
         cash: Boolean = false,
+        letOld: Boolean = false,
     ) = when {
         !state.alive -> "Dieses Leben ist vorbei."
         state.age < home.minAge -> "Ab ${home.minAge} Jahren möglich."
         state.home == home.id -> "Hier wohnst du schon."
-        state.money + sale(state) < Money.euros(upfront(state, home, cash)) ->
+        state.rentals.any { it.homeId == home.id } -> "Die gehört dir schon, sie ist vermietet."
+        state.money + (if (letOld) Money.ZERO else sale(state)) < Money.euros(upfront(state, home, cash)) ->
             when {
                 home.kind == HomeKind.RENT -> "Mit Minus auf dem Konto vermietet dir niemand etwas."
                 cash -> "Bar reicht es nicht: ${upfront(state, home, true)} € nötig."
@@ -169,15 +191,16 @@ class Finances(
         else -> null
     }
 
-    /** Rents, or buys: with [cash] outright, otherwise with equity and a mortgage. */
+    /** Rents, or buys: with [cash] outright, otherwise with equity and a mortgage. The old own home is sold, or let with [letOld]. */
     fun moveTo(
         state: GameState,
         homeId: String,
         cash: Boolean = false,
+        letOld: Boolean = false,
     ): GameState {
         val home = home(homeId)
-        homeBlocker(state, home, cash)?.let { throw RuleViolation(it) }
-        val sold = sellHome(state)
+        homeBlocker(state, home, cash, letOld)?.let { throw RuleViolation(it) }
+        val sold = if (letOld) letOut(state) else sellHome(state)
         val moved = sold.copy(home = home.id, money = sold.money - Money.euros(upfront(state, home, cash)))
         return when {
             home.kind == HomeKind.RENT -> moved.log("Umgezogen: ${home.name}.", Tone.GOOD)
@@ -190,10 +213,79 @@ class Finances(
         }
     }
 
-    fun moveHome(state: GameState): GameState {
+    fun moveHome(
+        state: GameState,
+        letOld: Boolean = false,
+    ): GameState {
         rule(state.home != null) { "Du wohnst schon bei deinen Eltern." }
         rule(state.people.any { it.role.parent }) { "Bei deinen Eltern kannst du nicht mehr wohnen." }
-        return sellHome(state).copy(home = null).log("Zurück ins alte Kinderzimmer. Spart Miete!")
+        return (if (letOld) letOut(state) else sellHome(state)).copy(home = null).log("Zurück ins alte Kinderzimmer. Spart Miete!")
+    }
+
+    /** Why [home] cannot be bought to let right now, or null. */
+    fun letBlocker(
+        state: GameState,
+        home: Home,
+        cash: Boolean = false,
+    ) = when {
+        !state.alive -> "Dieses Leben ist vorbei."
+        home.kind != HomeKind.BUY -> "Vermieten kannst du nur, was dir gehört."
+        state.age < LANDLORD_AGE -> "Ab $LANDLORD_AGE Jahren möglich."
+        state.home == home.id || state.rentals.any { it.homeId == home.id } -> "Die gehört dir schon."
+        state.money < Money.euros(upfront(state, home, cash)) ->
+            if (cash) {
+                "Bar reicht es nicht: ${upfront(
+                    state,
+                    home,
+                    true,
+                )} € nötig."
+            } else {
+                "Dafür fehlt Eigenkapital: ${upfront(state, home)} € nötig."
+            }
+        !cash && state.creditScore < Credit.REFUSED -> REFUSED_SCORE
+        !cash && !bankAgrees(state, mortgage(state, home).monthly) -> "Die Bank sagt nein: Die Rate wäre zu hoch für dein Einkommen."
+        else -> null
+    }
+
+    /** Buys a home as an investment: tenants move in, you stay where you are. */
+    fun buyToLet(
+        state: GameState,
+        homeId: String,
+        cash: Boolean = false,
+    ): GameState {
+        val home = home(homeId)
+        letBlocker(state, home, cash)?.let { throw RuleViolation(it) }
+        val bought =
+            state.copy(
+                money = state.money - Money.euros(upfront(state, home, cash)),
+                rentals = state.rentals + Rental(home.id),
+                loans = if (cash) state.loans else state.loans + mortgage(state, home),
+            )
+        return bought.log("${home.name} als Kapitalanlage gekauft. Die Mieter zahlen ${rules.rent(state, home)} € im Monat.", Tone.GOOD)
+    }
+
+    /** Sells a let home at today's price and settles its mortgage. */
+    fun sellRental(
+        state: GameState,
+        homeId: String,
+    ): GameState {
+        val home = home(homeId)
+        rule(state.rentals.any { it.homeId == homeId }) { "Die vermietest du nicht." }
+        val proceeds = Money.euros(state.price(home.price)) - (debt(state, home) ?: Money.ZERO)
+        return state
+            .copy(
+                money = state.money + proceeds,
+                rentals = state.rentals.filter { it.homeId != homeId },
+                loans = state.loans.filter { it.homeId != homeId },
+            ).log("${home.name} verkauft, nach Ablösung des Kredits bleiben ${proceeds.cents / 100} €.", Tone.GOOD)
+    }
+
+    /** Moving out of the own home without selling: tenants move in. */
+    private fun letOut(state: GameState): GameState {
+        val owned = state.home?.let(::home)?.takeIf { it.kind == HomeKind.BUY } ?: return state
+        return state
+            .copy(rentals = state.rentals + Rental(owned.id))
+            .log("Du vermietest ${owned.name} für ${rules.rent(state, owned)} € im Monat.", Tone.GOOD)
     }
 
     fun carBlocker(
@@ -299,6 +391,33 @@ class Finances(
             .copy(money = state.money + sale(state), loans = state.loans.filter { it.homeId != owned.id })
             .log("${owned.name} verkauft.")
     }
+}
+
+private const val LANDLORD_AGE = 18
+
+/** ponytail: a flat 25 % on rent above the Hausgeld; interest and depreciation are not deducted. */
+private const val RENT_TAX = 0.25
+
+/** Rent from tenants, the Hausgeld you still pay as owner, and tax on the surplus. */
+class RentalIncome(
+    private val content: GameContent,
+    private val rules: FinanceRules,
+) : BudgetSource {
+    override fun lines(state: GameState) =
+        state.rentals.flatMap { r ->
+            val home = content.homes.first { it.id == r.homeId }
+            val rent = if (r.vacant) 0 else rules.rent(state, home)
+            val costs = state.price(home.monthly)
+            listOf(
+                BudgetLine("Mieteinnahmen ${home.name}", Money.euros(rent), LineKind.EARNED),
+                BudgetLine("Hausgeld ${home.name} (vermietet)", Money.euros(-costs), LineKind.COST),
+                BudgetLine(
+                    "Steuer auf Miete ${home.name}",
+                    Money.euros(-((rent - costs).coerceAtLeast(0) * RENT_TAX).roundToInt()),
+                    LineKind.TAX,
+                ),
+            )
+        }
 }
 
 private const val REFUSED_SCORE = "Die Bank sagt nein: Deine Schufa ist zu schlecht."

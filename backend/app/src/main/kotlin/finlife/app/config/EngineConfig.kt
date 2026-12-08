@@ -23,6 +23,7 @@ import finlife.engine.Pensions
 import finlife.engine.PeopleFactory
 import finlife.engine.PocketMoney
 import finlife.engine.Relationships
+import finlife.engine.RentalIncome
 import finlife.engine.Salary
 import finlife.engine.SavingsPlans
 import finlife.engine.Schedule
@@ -45,6 +46,7 @@ import finlife.engine.year.NewYearStep
 import finlife.engine.year.PensionStep
 import finlife.engine.year.PeopleStep
 import finlife.engine.year.QuietYearStep
+import finlife.engine.year.RentalStep
 import finlife.engine.year.SchoolStep
 import finlife.engine.year.SportStep
 import finlife.engine.year.StressStep
@@ -128,6 +130,7 @@ class EngineConfig {
             SideJobPay(content),
             Salary(content, careers, taxes),
             Housing(content, finance),
+            RentalIncome(content, finance),
             CarCosts(content),
             LoanRates(),
             SavingsPlans(market),
@@ -199,11 +202,13 @@ class EngineConfig {
         sports: Sports,
         doctor: Doctor,
         pensions: Pensions,
+        finance: FinanceRules,
     ) = YearPipeline(
         listOf(
             IncomeStep(content, budget),
             TaxReportStep(careers, taxes),
             LoanStep(),
+            RentalStep(content, finance),
             MarketStep(investments),
             EconomyStep(investments.rules, people),
             PensionStep(pensions, investments),
