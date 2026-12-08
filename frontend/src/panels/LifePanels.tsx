@@ -15,13 +15,15 @@ export const YearPanel = ({ game }: { game: Game }) => (
   </>
 )
 
-/** Where a life stands; offers a new one only once it is over and no other way in is shown. */
-export const EndPanel = ({ game, onNewLife }: { game: Game; onNewLife?: () => void }) => (
+type EndProps = { game: Game; onNewLife?: () => void; onContinue?: (child: number) => void }
+
+/** Where a life stands; once it is over, play on as a child or start anew. */
+export const EndPanel = ({ game, onNewLife, onContinue }: EndProps) => (
   <>
     <p>
       {game.alive
-        ? `${game.name} ist ${game.age} Jahre alt und hat ${eur(game.moneyCents)}.`
-        : `${game.name} wurde ${game.age} Jahre alt und hinterlässt ${eur(game.moneyCents)}.`}
+        ? `${game.name} ist ${game.age} Jahre alt. Vermögen nach Abzug aller Schulden: ${eur(game.estate.valueCents)}.`
+        : `${game.name} wurde ${game.age} Jahre alt und hinterlässt ${eur(game.estate.valueCents)}.`}
     </p>
     <table className="bud">
       <tbody>
@@ -37,6 +39,33 @@ export const EndPanel = ({ game, onNewLife }: { game: Game; onNewLife?: () => vo
         </tr>
       </tbody>
     </table>
-    {onNewLife && <Choice label="Neues Leben starten" main onClick={onNewLife} />}
+    {game.estate.ancestors.length > 0 && (
+      <>
+        <h3>Deine Familie</h3>
+        <table className="bud">
+          <tbody>
+            {game.estate.ancestors.map((a, i) => (
+              <tr key={i}>
+                <td>
+                  Generation {i + 1}: {a.name}, {a.age} Jahre
+                </td>
+                <td>{eur(a.estate)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </>
+    )}
+    {onContinue &&
+      game.estate.heirs.map((h) => (
+        <Choice
+          key={h.id}
+          main
+          label={`Als ${h.name} weiterspielen`}
+          hint={`${h.age} Jahre · erbt ${eur(h.grossCents - h.taxCents)}${h.taxCents ? `, nach ${eur(h.taxCents)} Erbschaftsteuer` : ''}`}
+          onClick={() => onContinue(h.id)}
+        />
+      ))}
+    {onNewLife && <Choice label="Neues Leben starten" main={!game.estate.heirs.length} onClick={onNewLife} />}
   </>
 )

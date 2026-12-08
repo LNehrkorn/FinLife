@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+  '/api/games/{game}/testament': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['bequeath']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/sport/{sport}': {
     parameters: {
       query?: never
@@ -340,6 +356,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/heirs/{child}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['continueAs']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/gamble/{gamble}/{stake}': {
     parameters: {
       query?: never
@@ -600,6 +632,13 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    Ancestor: {
+      name: string
+      /** Format: int32 */
+      age: number
+      /** Format: int64 */
+      estate: number
+    }
     AnswerDto: {
       id: string
       label: string
@@ -728,6 +767,14 @@ export interface components {
       /** Format: double */
       priceLevel: number
     }
+    EstateDto: {
+      /** Format: int64 */
+      valueCents: number
+      /** Format: int32 */
+      heir?: number | null
+      heirs: components['schemas']['HeirDto'][]
+      ancestors: components['schemas']['Ancestor'][]
+    }
     FeedEntry: {
       /** Format: int32 */
       age: number
@@ -812,6 +859,7 @@ export interface components {
       sideJobs: components['schemas']['SideJobDto'][]
       gambles: components['schemas']['GambleDto'][]
       business: components['schemas']['BusinessesDto']
+      estate: components['schemas']['EstateDto']
       /** Format: int64 */
       gamblingCents: number
     }
@@ -823,6 +871,17 @@ export interface components {
       /** Format: int32 */
       checkUpCost: number
       checkUpBlocker?: string | null
+    }
+    HeirDto: {
+      /** Format: int32 */
+      id: number
+      name: string
+      /** Format: int32 */
+      age: number
+      /** Format: int64 */
+      grossCents: number
+      /** Format: int64 */
+      taxCents: number
     }
     HomeDto: {
       id: string
@@ -1062,6 +1121,32 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+  bequeath: {
+    parameters: {
+      query?: {
+        heir?: number
+      }
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
   joinSport: {
     parameters: {
       query?: never
@@ -1624,6 +1709,31 @@ export interface operations {
         game: string
         product: string
         euros: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  continueAs: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        child: number
       }
       cookie?: never
     }

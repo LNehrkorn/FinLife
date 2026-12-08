@@ -100,6 +100,8 @@ export const App = () => {
     })
 
   const newLife = () => change(api.start).then(() => (setResult(null), setQueue([])))
+  const continueAs = (child: number) =>
+    change((id) => api.continueAs(id, child)).then(() => (setResult(null), setQueue([])))
 
   const content: Record<PanelName, ReactNode> = {
     job: <CareerPanel game={game} run={run} />,
@@ -110,7 +112,7 @@ export const App = () => {
     doctor: <DoctorPanel game={game} run={run} />,
     pension: <PensionPanel game={game} run={run} />,
     year: <YearPanel game={game} />,
-    end: <EndPanel game={game} onNewLife={newLife} />,
+    end: <EndPanel game={game} onNewLife={newLife} onContinue={continueAs} />,
     options: <OptionsPanel game={game} dark={dark} onToggleTheme={toggle} onNewLife={newLife} />,
   }
 

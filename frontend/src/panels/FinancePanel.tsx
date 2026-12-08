@@ -266,6 +266,41 @@ const Loans = ({ game, run }: PanelProps) => (
   </>
 )
 
+/** Who gets what you leave behind. */
+const Testament = ({ game, run }: PanelProps) => {
+  const { heirs, heir, valueCents } = game.estate
+  if (!heirs.length)
+    return (
+      <p>
+        Dein Vermögen nach Abzug aller Schulden: {eur(valueCents)}. Ohne Kinder gibt es niemanden, der dein Erbe antritt
+        und als nächste Generation weiterspielt.
+      </p>
+    )
+  return (
+    <>
+      <p>
+        Dein Vermögen nach Abzug aller Schulden: {eur(valueCents)}. Stirbst du, spielst du als eines deiner Kinder
+        weiter. Jedes Kind hat einen Freibetrag, darüber fällt Erbschaftsteuer an.
+      </p>
+      <Choice
+        main={heir == null}
+        label="Zu gleichen Teilen"
+        hint={heir == null ? 'So steht es im Testament.' : 'Alle Kinder erben gleich viel.'}
+        onClick={() => run((id) => api.bequeath(id, null))}
+      />
+      {heirs.map((h) => (
+        <Choice
+          key={h.id}
+          main={heir === h.id}
+          label={`Alles an ${h.name}`}
+          hint={`${heir === h.id ? 'So steht es im Testament. ' : ''}Bekäme heute ${eur(h.grossCents - h.taxCents)} netto.`}
+          onClick={() => run((id) => api.bequeath(id, h.id))}
+        />
+      ))}
+    </>
+  )
+}
+
 export const FinancePanel = ({ game, run }: PanelProps) => {
   const income = game.budget.filter((l) => l.kind !== 'COST' && l.kind !== 'SAVING')
   const costs = game.budget.filter((l) => l.kind === 'COST' || l.kind === 'SAVING')
@@ -320,6 +355,11 @@ export const FinancePanel = ({ game, run }: PanelProps) => {
           label: 'Investieren',
           hint: `Depot ${eur(game.finance.depot.valueCents)}`,
           content: <InvestPanel game={game} run={run} />,
+        },
+        {
+          label: 'Testament',
+          hint: game.estate.heirs.length ? `Vermögen ${eur(game.estate.valueCents)}` : 'Noch keine Kinder',
+          content: <Testament game={game} run={run} />,
         },
         {
           label: 'Rente & Vorsorge',

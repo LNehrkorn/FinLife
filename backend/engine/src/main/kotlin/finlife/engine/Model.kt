@@ -137,6 +137,10 @@ data class GameState(
     /** Homes you own but let to tenants. */
     val rentals: List<Rental> = emptyList(),
     val business: Business? = null,
+    /** Testament: the child who inherits everything, or null to split it equally among the children. */
+    val heir: Int? = null,
+    /** Your forebears in this dynasty, oldest first. */
+    val ancestors: List<Ancestor> = emptyList(),
 ) {
     /** Today's price of something that cost [euros] at birth. */
     fun price(euros: Int) = (euros * priceLevel).roundToInt()
@@ -168,6 +172,13 @@ data class GameState(
 
     fun withPerson(person: Person) = copy(people = people.map { if (it.id == person.id) person else it })
 }
+
+/** Someone you played before in this family line, with what they left. */
+data class Ancestor(
+    val name: String,
+    val age: Int,
+    val estate: Money,
+)
 
 /** A question waiting for the player's answer; the options come from the choice event in the content. */
 data class Decision(

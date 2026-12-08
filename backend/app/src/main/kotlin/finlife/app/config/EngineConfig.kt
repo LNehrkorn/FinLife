@@ -14,6 +14,7 @@ import finlife.engine.Gambling
 import finlife.engine.GameContent
 import finlife.engine.Household
 import finlife.engine.Housing
+import finlife.engine.Inheritance
 import finlife.engine.InsuranceCost
 import finlife.engine.Investments
 import finlife.engine.LifeFactory
@@ -173,6 +174,15 @@ class EngineConfig {
 
     @Bean
     fun businesses(content: GameContent) = Businesses(content)
+
+    @Bean
+    fun inheritance(
+        content: GameContent,
+        finances: Finances,
+        investments: Investments,
+        businesses: Businesses,
+        lives: LifeFactory,
+    ) = Inheritance(content, finances, investments, businesses, lives)
 
     @Bean
     fun gambling(content: GameContent) = Gambling(content)

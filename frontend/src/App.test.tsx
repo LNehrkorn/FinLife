@@ -29,6 +29,7 @@ const game = {
   stats,
   economy: { phase: 'Normal', inflation: 0.02, priceLevel: 1.1 },
   business: { current: null, types: [] },
+  estate: { valueCents: 0, heirs: [], ancestors: [] },
   people: [person(1, 'Mia Berger', 'MOTHER'), person(2, 'Ida Roth', 'CLASSMATE')],
 } as unknown as Game
 

@@ -9,9 +9,11 @@ import finlife.app.dto.BusinessesDto
 import finlife.app.dto.CareerDto
 import finlife.app.dto.DecisionDto
 import finlife.app.dto.EconomyDto
+import finlife.app.dto.EstateDto
 import finlife.app.dto.GambleDto
 import finlife.app.dto.GameDto
 import finlife.app.dto.HealthDto
+import finlife.app.dto.HeirDto
 import finlife.app.dto.IllnessDto
 import finlife.app.dto.OptionDto
 import finlife.app.dto.PathDto
@@ -30,6 +32,7 @@ import finlife.engine.Careers
 import finlife.engine.Doctor
 import finlife.engine.GameContent
 import finlife.engine.GameState
+import finlife.engine.Inheritance
 import finlife.engine.Investments
 import finlife.engine.Path
 import finlife.engine.Pensions
@@ -59,6 +62,7 @@ class GameDtoMapper(
     private val pensions: Pensions,
     private val investments: Investments,
     private val businesses: Businesses,
+    private val inheritance: Inheritance,
 ) {
     fun toDto(
         id: UUID,
@@ -169,6 +173,18 @@ class GameDtoMapper(
                     )
                 },
             gamblingCents = s.gambling.cents,
+            estate =
+                inheritance.shares(s).let { shares ->
+                    EstateDto(
+                        inheritance.estate(s).cents,
+                        s.heir,
+                        inheritance.children(s).map {
+                            val share = shares.getValue(it.id)
+                            HeirDto(it.id, it.name, it.age, share.gross.cents, share.tax.cents)
+                        },
+                        s.ancestors,
+                    )
+                },
             business =
                 BusinessesDto(
                     s.business?.let { b ->
