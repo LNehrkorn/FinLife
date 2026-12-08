@@ -164,6 +164,13 @@ class GameController(
         @PathVariable game: UUID,
     ) = games.quitSport(player, game)
 
+    @PostMapping("/{game}/sport/apply/{team}")
+    fun applyToTeam(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable team: String,
+    ) = games.applyToTeam(player, game, team)
+
     @PostMapping("/{game}/sport/offers/{index}/{answer}")
     fun answerOffer(
         @RequestHeader(PLAYER) player: UUID,

@@ -48,6 +48,27 @@ export const Offers = ({ game, athlete, run }: PanelProps & { athlete: Athlete }
   </>
 )
 
+/** Without a contract: try out at any team, once a year each. */
+const Apply = ({ game, athlete, run }: PanelProps & { athlete: Athlete }) =>
+  athlete.kind === 'TEAM' && athlete.salary == null && game.age >= 16 ? (
+    <>
+      <p className="sub">Ohne Vertrag kannst du dich bei jedem Team einmal im Jahr bewerben.</p>
+      {Object.entries(athlete.strengths).map(([team, strength]) => {
+        const done = athlete.applied.includes(team) || athlete.offers.some((o) => o.team === team)
+        return (
+          <Choice
+            key={team}
+            icon={<Art name="dumbbell" size={36} />}
+            label={`Bei ${team} bewerben`}
+            hint={done ? 'Dieses Jahr schon beworben.' : `Teamstärke ${strength} · dein Können ${athlete.skill}`}
+            disabled={done}
+            onClick={() => run((id) => api.applyToTeam(id, team))}
+          />
+        )
+      })}
+    </>
+  ) : null
+
 const Overview = ({ game, run, athlete }: PanelProps & { athlete: Athlete }) => (
   <>
     <table className="bud plain">
@@ -87,6 +108,7 @@ const Overview = ({ game, run, athlete }: PanelProps & { athlete: Athlete }) => 
       <p>Ab 16 schauen Scouts zu. Wer richtig gut ist, bekommt ein Profi-Angebot.</p>
     )}
     <Offers game={game} athlete={athlete} run={run} />
+    <Apply game={game} athlete={athlete} run={run} />
     <Training game={game} run={run} athlete={athlete} />
     <Choice
       label={athlete.pro ? 'Karriere beenden' : 'Aus dem Verein austreten'}

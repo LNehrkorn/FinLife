@@ -213,6 +213,8 @@ data class AthleteDto(
     val trophies: List<String>,
     /** Team strengths for the league table, by name. */
     val strengths: Map<String, Int>,
+    /** Teams you already applied to this year. */
+    val applied: List<String>,
 )
 
 data class SportsDto(

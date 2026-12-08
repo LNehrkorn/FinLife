@@ -180,6 +180,7 @@ class GameDtoMapper(
                     a.seasons,
                     a.trophies,
                     sport.teams.associate { it.name to it.strength },
+                    a.applied,
                 )
             },
         )

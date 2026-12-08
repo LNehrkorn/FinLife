@@ -33,11 +33,19 @@ data class Sport(
 ) : Identified {
     fun team(name: String) = teams.first { it.name == name }
 
-    /** What a team pays a player of [skill] per year: steep at the top, scaled by the club's size. */
+    /**
+     * What a team pays a player of [skill] per year: steep at the top, scaled by the club's size.
+     * Rookies get a fraction of the star premium; after [ROOKIE_SEASONS] seasons the full one.
+     */
     fun salary(
         skill: Int,
         team: Team,
-    ) = ((minSalary + (topSalary - minSalary) * ((skill - 60).coerceIn(0, 40) / 40.0).pow(3)) * team.strength / 80).roundToInt()
+        seasons: Int,
+    ): Int {
+        val experience = ((seasons + 1.0) / ROOKIE_SEASONS).coerceAtMost(1.0).pow(2)
+        val premium = (topSalary - minSalary) * ((skill - 60).coerceIn(0, 40) / 40.0).pow(3) * experience
+        return ((minSalary + premium) * team.strength / 80).roundToInt()
+    }
 }
 
 data class Contract(
@@ -75,6 +83,8 @@ data class Athlete(
     val seasons: List<Season> = emptyList(),
     val trophies: List<String> = emptyList(),
     val retired: Boolean = false,
+    /** Teams you applied to this year; each takes one application a year. */
+    val applied: List<String> = emptyList(),
     /** One value per sport attribute. ponytail: [skill] is stored too and kept as their average, so old saves still load. */
     val attributes: List<Int> = List(ATTRIBUTES) { skill },
 ) {
@@ -111,6 +121,7 @@ data class Athlete(
     )
 }
 
+private const val ROOKIE_SEASONS = 5
 private const val ATTRIBUTES = 3
 private const val FOCUS = 2
 
@@ -119,6 +130,7 @@ private const val PRO_HOURS = 30
 private const val MIN_AGE = 6
 private const val NEGOTIATE_CHANCE = 0.55
 private const val NEGOTIATE_RAISE = 1.2
+private const val APPLY_AGE = 16
 
 /** Joining a club, training, and deciding on offers. The seasons themselves are simulated in SportStep. */
 class Sports(
@@ -216,6 +228,33 @@ class Sports(
         return state
             .copy(athlete = athlete.copy(offers = athlete.offers.map { if (it == offer) better else it }))
             .log("${offer.team} legt nach: ${better.salary} € im Jahr.", Tone.GOOD)
+    }
+
+    /** Without a contract you can try out at any team once a year: the stronger the team compared to you, the slimmer the chance. */
+    fun apply(
+        state: GameState,
+        teamName: String,
+        random: Random = state.random(),
+    ): GameState {
+        val athlete = state.athlete ?: throw RuleViolation("Du bist in keinem Verein.")
+        val sport = sport(athlete.sport)
+        val team = sport.teams.find { it.name == teamName } ?: throw RuleViolation("Dieses Team gibt es nicht.")
+        rule(state.alive && !athlete.retired && athlete.contract == null) { "Bewerben kannst du dich nur ohne Vertrag." }
+        rule(state.age >= APPLY_AGE) { "Profiteams nehmen Bewerbungen ab $APPLY_AGE Jahren." }
+        rule(
+            teamName !in athlete.applied &&
+                athlete.offers.none {
+                    it.team == teamName
+                },
+        ) { "Bei ${team.name} hast du dich dieses Jahr schon beworben." }
+        val tried = athlete.copy(applied = athlete.applied + teamName)
+        if (!random.chance(winChance(athlete.skill, team.strength))) {
+            return state.copy(athlete = tried).log("${team.name} sagt nach dem Probetraining ab.", Tone.BAD)
+        }
+        val offer = Offer(team.name, sport.salary(athlete.skill, team, athlete.seasons.size), random.nextInt(1, 4))
+        return state
+            .copy(athlete = tried.copy(offers = tried.offers + offer))
+            .log("Probetraining überzeugt! ${team.name} bietet dir ${offer.years} Jahre für ${offer.salary} € im Jahr.", Tone.GOOD)
     }
 
     companion object {

@@ -500,6 +500,7 @@ export interface components {
       strengths: {
         [key: string]: number
       }
+      applied: string[]
     }
     BudgetLineDto: {
       label: string

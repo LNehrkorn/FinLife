@@ -178,6 +178,12 @@ class GameService(
         gameId: UUID,
     ) = update(playerId, gameId, sports::quit)
 
+    fun applyToTeam(
+        playerId: UUID,
+        gameId: UUID,
+        team: String,
+    ) = update(playerId, gameId) { sports.apply(it, team) }
+
     fun answerOffer(
         playerId: UUID,
         gameId: UUID,

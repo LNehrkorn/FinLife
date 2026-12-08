@@ -72,6 +72,7 @@ export const api = {
     call('PUT', `/games/${game}/invest/${product}/plan/${monthly}`),
   joinSport: (game: string, sport: string) => call('PUT', `/games/${game}/sport/${sport}`),
   quitSport: (game: string) => call('DELETE', `/games/${game}/sport`),
+  applyToTeam: (game: string, team: string) => call('POST', `/games/${game}/sport/apply/${encodeURIComponent(team)}`),
   answerOffer: (game: string, index: number, answer: 'ACCEPT' | 'REJECT' | 'NEGOTIATE') =>
     call('POST', `/games/${game}/sport/offers/${index}/${answer}`),
   checkUp: (game: string) => call('POST', `/games/${game}/doctor/check-up`),

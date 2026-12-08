@@ -11,6 +11,7 @@ import finlife.engine.SportKind
 import finlife.engine.Sports
 import finlife.engine.Stat
 import finlife.engine.TaxRules
+import finlife.engine.Team
 import finlife.engine.Tone
 import finlife.engine.chance
 import finlife.engine.gaussian
@@ -22,6 +23,7 @@ private const val GOOD_RATING = 72
 private const val BAD_RATING = 55
 private const val MVP_RATING = 93
 private const val ROUNDS = 7
+private const val CHAMPION = "Meister %s (mit %d)"
 
 /** A sports year: skill grows and later fades, scouts call, seasons are played, contracts run out. */
 class SportStep(
@@ -34,7 +36,7 @@ class SportStep(
     ): GameState {
         val athlete = state.athlete?.takeUnless { it.retired } ?: return state
         val sport = sports.sport(athlete.sport)
-        val grown = athlete.shift(growth(state, random)).copy(offers = emptyList())
+        val grown = athlete.shift(growth(state, random)).copy(offers = emptyList(), applied = emptyList())
         val after = if (grown.pro) season(state, sport, grown, random) else scout(state.copy(athlete = grown), sport, grown, random)
         val a = after.athlete ?: return after
         return if (a.pro && (state.age >= 35 || state.age >= 31 && a.skill < 70)) {
@@ -79,7 +81,7 @@ class SportStep(
                         sport,
                         athlete.skill,
                         random,
-                    ).map { Offer(it.name, sport.salary(athlete.skill, it), random.nextInt(2, 5)) }
+                    ).map { Offer(it.name, sport.salary(athlete.skill, it, athlete.seasons.size), random.nextInt(2, 5)) }
             }
         return state
             .copy(athlete = athlete.copy(offers = offers))
@@ -140,7 +142,7 @@ class SportStep(
         val mvp = rating >= MVP_RATING + 3 * random.gaussian()
         val trophies =
             listOfNotNull(
-                "Meister ${sport.league} (mit ${state.age})".takeIf { rank == 1 },
+                CHAMPION.format(sport.league, state.age).takeIf { rank == 1 },
                 "MVP ${sport.league} (mit ${state.age})".takeIf { mvp },
             )
         val season = Season(state.age, contract.team, rank, rating, Math.round(rating * sport.statFactor * 10) / 10.0, injured, table)
@@ -157,7 +159,8 @@ class SportStep(
         val logged =
             state
                 .log("Saison mit ${contract.team}: Platz $rank, ${season.stat} ${sport.stat}.", if (rank <= 3) Tone.GOOD else Tone.NEUTRAL)
-                .let { s -> trophies.fold(s) { acc, t -> acc.log("Titel: $t!", Tone.GOOD, Milestone.TITLE) } }
+                .let { s -> trophies.fold(s) { acc, t -> acc.log(trophyText(t, contract.team, sport), Tone.GOOD, Milestone.TITLE) } }
+                .let { if (rank == 1) it.affect(mapOf(Stat.HAPPINESS to 10, Stat.STRESS to -5)) else it }
         return contractYear(logged, sport, played, rating, random)
     }
 
@@ -177,26 +180,16 @@ class SportStep(
                     .copy(
                         athlete = athlete.copy(pro = false, contract = null),
                     ).log("${contract.team} hat dich entlassen.", Tone.BAD, Milestone.CONTRACT_END)
-            contract.years <= 0 ->
-                state
-                    .copy(
-                        athlete = athlete.copy(pro = false, contract = null),
-                    ).log("Dein Vertrag bei ${contract.team} ist ausgelaufen.", milestone = Milestone.CONTRACT_END)
+            contract.years <= 0 -> expired(state, sport, athlete, team, rating, random)
             else -> {
-                val renewal =
-                    Offer(team.name, sport.salary(athlete.skill, team), random.nextInt(2, 5)).takeIf {
-                        contract.years == 1 &&
-                            rating >= GOOD_RATING - 5
-                    }
-                val transfers =
+                val offers =
                     if (rating >= GOOD_RATING + 8 && random.chance(0.4)) {
                         fitting(sport, athlete.skill, random, except = team.name)
                             .filter { it.strength > team.strength }
-                            .map { Offer(it.name, sport.salary(athlete.skill, it), random.nextInt(2, 5)) }
+                            .map { offer(sport, athlete, it, random) }
                     } else {
                         emptyList()
                     }
-                val offers = listOfNotNull(renewal) + transfers
                 state
                     .copy(athlete = athlete.copy(offers = offers))
                     .let {
@@ -214,6 +207,53 @@ class SportStep(
                     }
             }
         }
+    }
+
+    /** The contract ran out: your club offers an extension if you played well enough, other clubs may want you too. */
+    private fun expired(
+        state: GameState,
+        sport: Sport,
+        athlete: Athlete,
+        team: Team,
+        rating: Int,
+        random: Random,
+    ): GameState {
+        val renewal = offer(sport, athlete, team, random).takeIf { rating >= BAD_RATING + 5 }
+        val others =
+            fitting(sport, athlete.skill, random, except = team.name)
+                .filter {
+                    random.chance(0.6)
+                }.map { offer(sport, athlete, it, random) }
+        val offers = listOfNotNull(renewal) + others
+        val text =
+            listOfNotNull(
+                "Dein Vertrag bei ${team.name} ist ausgelaufen.",
+                "${team.name} will verlängern.".takeIf { renewal != null },
+                others.takeIf { it.isNotEmpty() }?.let { o ->
+                    "Auch ${o.joinToString(" und ") { it.team }} ${if (o.size > 1) "wollen" else "will"} dich."
+                },
+                "Kein Angebot. Du kannst dich bei Teams bewerben.".takeIf { offers.isEmpty() },
+            ).joinToString(" ")
+        return state
+            .copy(athlete = athlete.copy(pro = false, contract = null, offers = offers))
+            .log(text, if (offers.isEmpty()) Tone.NEUTRAL else Tone.GOOD, Milestone.CONTRACT_END)
+    }
+
+    private fun offer(
+        sport: Sport,
+        athlete: Athlete,
+        team: Team,
+        random: Random,
+    ) = Offer(team.name, sport.salary(athlete.skill, team, athlete.seasons.size), random.nextInt(2, 5))
+
+    private fun trophyText(
+        trophy: String,
+        team: String,
+        sport: Sport,
+    ) = if (trophy.startsWith(CHAMPION.substringBefore(' '))) {
+        "Meister! Mit $team gewinnst du die ${sport.league}. Die Stadt feiert euch."
+    } else {
+        "Titel: $trophy!"
     }
 
     private fun tour(
