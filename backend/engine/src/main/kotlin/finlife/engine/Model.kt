@@ -128,6 +128,8 @@ data class GameState(
     val priceLevel: Double = 1.0,
     /** Last year's inflation, e.g. 0.021. */
     val inflation: Double = 0.0,
+    /** Schufa score from 0 to 100, see [Credit]. */
+    val creditScore: Int = Credit.START,
 ) {
     /** Today's price of something that cost [euros] at birth. */
     fun price(euros: Int) = (euros * priceLevel).roundToInt()

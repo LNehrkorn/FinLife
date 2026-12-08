@@ -20,6 +20,7 @@ import finlife.engine.Stat
 import finlife.engine.TaxRules
 import finlife.engine.Tone
 import finlife.engine.chance
+import finlife.engine.credit
 import finlife.engine.newCircle
 import kotlin.random.Random
 
@@ -52,13 +53,24 @@ class TaxReportStep(
     }
 }
 
-/** A year of loan rates: the rates were paid with the budget, here the debt shrinks. */
+/** A year of loan rates: the rates were paid with the budget, here the debt shrinks. The Schufa remembers how it went. */
 class LoanStep : YearStep {
     override fun apply(
         state: GameState,
         random: Random,
-    ) = state.loans.fold(state.copy(loans = emptyList())) { s, loan ->
-        loan.afterYear()?.let { s.copy(loans = s.loans + it) } ?: s.log("${loan.name} ist abbezahlt!", Tone.GOOD, Milestone.DEBT_FREE)
+    ): GameState {
+        val paid =
+            state.loans.fold(state.copy(loans = emptyList())) { s, loan ->
+                loan.afterYear()?.let { s.copy(loans = s.loans + it) }
+                    ?: s.credit(3).log("${loan.name} ist abbezahlt!", Tone.GOOD, Milestone.DEBT_FREE)
+            }
+        return when {
+            state.age < 18 -> paid
+            state.money < Money.ZERO && state.loans.isNotEmpty() ->
+                paid.credit(-15).log("Raten geplatzt: Das Konto ist im Minus. Die Schufa vermerkt den Zahlungsausfall.", Tone.BAD)
+            state.money < Money.ZERO -> paid.credit(-6).log("Dein Konto ist im Minus. Das schadet deiner Schufa.", Tone.BAD)
+            else -> paid.credit(2)
+        }
     }
 }
 

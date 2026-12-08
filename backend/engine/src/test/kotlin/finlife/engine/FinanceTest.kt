@@ -80,3 +80,24 @@ class FinanceTest {
         assertEquals("wg", careers.start(student, Track.STUDY, "cs").home)
     }
 }
+
+class CreditTest {
+    private val worker = careers.hire(life(age = 25), "helper")
+
+    @Test
+    fun `the schufa sets the interest and a bad one closes the bank`() {
+        val offer = finances.loanOffer("small")
+        assertEquals(0.065, finances.offer(worker, offer).rate, 1e-9)
+        assertEquals(0.115, finances.offer(worker.copy(creditScore = 50), offer).rate, 1e-9)
+        assertEquals("Die Bank sagt nein: Deine Schufa ist zu schlecht.", finances.loanBlocker(worker.copy(creditScore = 30), offer))
+    }
+
+    @Test
+    fun `an overdrawn account hurts the score, paying on time lifts it`() {
+        val step = finlife.engine.year.LoanStep()
+        val random = kotlin.random.Random(1)
+        assertEquals(Credit.START + 2, step.apply(worker, random).creditScore)
+        val broke = finances.borrow(worker, "small").copy(money = Money.euros(-500))
+        assertEquals(Credit.START - 3 - 15, step.apply(broke, random).creditScore)
+    }
+}

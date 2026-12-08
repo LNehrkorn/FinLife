@@ -61,6 +61,12 @@ const Overview = ({ game }: { game: Game }) => {
           <td>{eur(debt)}</td>
         </tr>
         <tr>
+          <td>Schufa</td>
+          <td>
+            {game.finance.creditScore} ({game.finance.creditLabel})
+          </td>
+        </tr>
+        <tr>
           <td>Wirtschaft</td>
           <td>
             {game.economy.phase}, Inflation {percent(game.economy.inflation)}
@@ -181,6 +187,11 @@ const Cars = ({ game, run }: PanelProps) => (
 
 const Loans = ({ game, run }: PanelProps) => (
   <>
+    <p>
+      Schufa-Score {game.finance.creditScore} von 100 ({game.finance.creditLabel}). Je besser er ist, desto günstiger
+      leihen dir Banken Geld, unter 40 gibt dir keine mehr Kredit. Pünktlich zahlen und nie ins Minus rutschen hebt ihn,
+      jeder neue Kredit kostet ein paar Punkte.
+    </p>
     {game.finance.loans.map((loan, i) => (
       <Choice
         key={loan.name}
