@@ -38,6 +38,8 @@ data class Activity(
     val focus: Int? = null,
 ) : Action
 
+enum class Romance { ASK_OUT, LOVE, SAFE_LOVE, PROPOSE, BREAK_UP }
+
 data class SocialAction(
     override val id: String,
     override val name: String,
@@ -52,9 +54,11 @@ data class SocialAction(
     val roles: Set<Role>? = null,
     /** Asks for friendship: the closer you are, the likelier a yes. */
     val befriend: Boolean = false,
+    val romance: Romance? = null,
     override val maxPerYear: Int? = null,
 ) : Action {
-    fun appliesTo(person: Person) = roles == null || person.role in roles
+    /** Romance is for people old enough themselves. */
+    fun appliesTo(person: Person) = (roles == null || person.role in roles) && (romance == null || person.age >= minAge)
 
     /** Parents pay for family outings. */
     fun costFor(person: Person) = if (freeWithFamily && person.role.parent) 0 else cost

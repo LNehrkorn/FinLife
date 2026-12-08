@@ -4,6 +4,7 @@ import finlife.engine.Activities
 import finlife.engine.Budget
 import finlife.engine.CarCosts
 import finlife.engine.Careers
+import finlife.engine.ChildCosts
 import finlife.engine.Decisions
 import finlife.engine.Doctor
 import finlife.engine.FinanceRules
@@ -128,6 +129,7 @@ class EngineConfig {
             LoanRates(),
             SavingsPlans(market),
             SportPay(taxes),
+            ChildCosts(),
             InsuranceCost(doctor),
             PensionPay(pensions, taxes),
         ),
@@ -168,7 +170,10 @@ class EngineConfig {
     fun decisions(content: GameContent) = Decisions(content)
 
     @Bean
-    fun relationships(content: GameContent) = Relationships(content)
+    fun relationships(
+        content: GameContent,
+        people: PeopleFactory,
+    ) = Relationships(content, people)
 
     @Bean
     fun sideJobs(

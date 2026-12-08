@@ -57,9 +57,14 @@ enum class Role(
     CLASSMATE(false),
     COLLEAGUE(false),
     FRIEND(false),
+    PARTNER(false),
+    SPOUSE(false),
+    CHILD(true),
     ;
 
     val parent get() = this == MOTHER || this == FATHER
+
+    val partner get() = this == PARTNER || this == SPOUSE
 
     /** Class or team: people you see every day without choosing them. */
     val circle get() = this == CLASSMATE || this == COLLEAGUE

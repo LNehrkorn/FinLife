@@ -760,7 +760,7 @@ export interface components {
       id: number
       name: string
       /** @enum {string} */
-      role: 'MOTHER' | 'FATHER' | 'SIBLING' | 'CLASSMATE' | 'COLLEAGUE' | 'FRIEND'
+      role: 'MOTHER' | 'FATHER' | 'SIBLING' | 'CLASSMATE' | 'COLLEAGUE' | 'FRIEND' | 'PARTNER' | 'SPOUSE' | 'CHILD'
       female: boolean
       /** Format: int32 */
       age: number

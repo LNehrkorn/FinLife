@@ -38,6 +38,21 @@ class SideJobPay(
         state.sideJobs.map(content::sideJob).map { BudgetLine(it.name, Money.euros(it.monthlyPay), LineKind.EARNED) }
 }
 
+private const val CHILD_BENEFIT = 255
+private const val CHILD_COST = 600
+private const val ADULT = 18
+
+/** Kindergeld and what a child costs each month, until it is 18. */
+class ChildCosts : BudgetSource {
+    override fun lines(state: GameState): List<BudgetLine> {
+        val kids = state.people.count { it.role == Role.CHILD && it.age < ADULT }
+        return listOf(
+            BudgetLine("Kindergeld", Money.euros(CHILD_BENEFIT * kids), LineKind.SUPPORT),
+            BudgetLine("Kinder", Money.euros(-CHILD_COST * kids), LineKind.COST),
+        )
+    }
+}
+
 private const val UNEMPLOYED_BENEFIT = 563
 
 /** Salary or training pay minus social contributions and income tax; grants for students, benefit without work. */

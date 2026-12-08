@@ -12,6 +12,7 @@ import finlife.engine.Milestone
 import finlife.engine.Money
 import finlife.engine.Mortality
 import finlife.engine.PeopleFactory
+import finlife.engine.Relationships
 import finlife.engine.Role
 import finlife.engine.Schedule
 import finlife.engine.School
@@ -78,6 +79,9 @@ class AgingStep(
 }
 
 /** Ages everyone, lets bonds fade, family members may die, friends drift away. */
+private const val CHEAT_BOND = 40
+private const val CHEAT_CHANCE = 0.08
+
 class PeopleStep : YearStep {
     override fun apply(
         state: GameState,
@@ -86,13 +90,20 @@ class PeopleStep : YearStep {
         state.people.fold(state.copy(people = emptyList())) { s, p ->
             val aged = p.copy(age = p.age + 1).bondedBy(if (p.role.family) -2 else -5)
             when {
-                p.role.family && p.role != Role.SIBLING && random.chance(Mortality.chance(aged.age, 60)) ->
+                p.role.parent && random.chance(Mortality.chance(aged.age, 60)) ->
                     s
                         .affect(
                             mapOf(Stat.HAPPINESS to -10),
                         ).log("${p.name} ist mit ${aged.age} Jahren gestorben.", Tone.BAD)
                 p.role == Role.FRIEND && aged.bond < 10 ->
                     s.log("Du und ${p.firstName} habt euch aus den Augen verloren.")
+                p.role.partner && aged.bond < 10 ->
+                    Relationships.breakUp(s.copy(people = s.people + aged), aged, "${p.firstName} hat genug und trennt sich von dir.")
+                p.role.partner && aged.bond < CHEAT_BOND && random.chance(CHEAT_CHANCE) ->
+                    s
+                        .copy(people = s.people + aged.bondedBy(-20))
+                        .affect(mapOf(Stat.HAPPINESS to -12, Stat.STRESS to 8))
+                        .log("${p.firstName} ist dir fremdgegangen. Du kannst verzeihen oder Schluss machen.", Tone.BAD)
                 else -> s.copy(people = s.people + aged)
             }
         }

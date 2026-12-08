@@ -5,5 +5,11 @@
   { "id": "gift", "name": "Geschenk machen", "minAge": 6, "timeCost": 1, "cost": 20, "bond": 12, "effects": { "HAPPINESS": 1 }, "feedText": "{name} hat sich über dein Geschenk gefreut." },
   { "id": "cinema", "name": "Ins Kino gehen", "minAge": 8, "timeCost": 1, "cost": 15, "bond": 12, "effects": { "HAPPINESS": 3, "STRESS": -2 }, "freeWithFamily": true, "feedText": "Mit {name} im Kino gewesen." },
   { "id": "concert", "name": "Konzert besuchen", "minAge": 14, "timeCost": 2, "cost": 60, "bond": 16, "effects": { "HAPPINESS": 6, "STRESS": -4 }, "freeWithFamily": true, "feedText": "Mit {name} auf einem Konzert. Unvergesslich!" },
+  { "id": "ask-out", "name": "Nach einem Date fragen", "minAge": 16, "timeCost": 1, "cost": 30, "bond": 5, "roles": ["FRIEND", "CLASSMATE", "COLLEAGUE"], "romance": "ASK_OUT", "maxPerYear": 2, "feedText": "" },
+  { "id": "date", "name": "Romantisches Date", "minAge": 16, "timeCost": 1, "cost": 80, "bond": 15, "effects": { "HAPPINESS": 4, "STRESS": -2 }, "roles": ["PARTNER", "SPOUSE"], "feedText": "Ein romantischer Abend mit {name}." },
+  { "id": "love", "name": "Zusammen schlafen", "minAge": 18, "timeCost": 1, "bond": 10, "effects": { "HAPPINESS": 5, "STRESS": -3 }, "roles": ["PARTNER", "SPOUSE"], "romance": "LOVE", "feedText": "" },
+  { "id": "safe-love", "name": "Zusammen schlafen (verhütet)", "minAge": 18, "timeCost": 1, "cost": 5, "bond": 10, "effects": { "HAPPINESS": 5, "STRESS": -3 }, "roles": ["PARTNER", "SPOUSE"], "romance": "SAFE_LOVE", "feedText": "" },
+  { "id": "propose", "name": "Heiratsantrag machen", "minAge": 18, "timeCost": 1, "cost": 1500, "bond": 10, "roles": ["PARTNER"], "romance": "PROPOSE", "maxPerYear": 1, "feedText": "" },
+  { "id": "break-up", "name": "Schluss machen", "minAge": 16, "timeCost": 0, "bond": 0, "roles": ["PARTNER", "SPOUSE"], "romance": "BREAK_UP", "feedText": "" },
   { "id": "befriend", "name": "Freundschaft anbieten", "minAge": 5, "timeCost": 1, "bond": 5, "roles": ["CLASSMATE", "COLLEAGUE"], "befriend": true, "maxPerYear": 2, "feedText": "" }
 ]

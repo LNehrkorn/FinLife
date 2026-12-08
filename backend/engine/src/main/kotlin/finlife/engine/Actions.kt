@@ -1,6 +1,7 @@
 package finlife.engine
 
 import kotlin.math.pow
+import kotlin.random.Random
 
 private const val DIMINISHING = 0.8
 
@@ -57,8 +58,13 @@ class Activities(
     }
 }
 
+private const val BABY_CHANCE = 0.3
+private const val FERTILE_UNTIL = 45
+private const val DIVORCE_COST = 3000
+
 class Relationships(
     private val content: GameContent,
+    private val factory: PeopleFactory,
 ) {
     fun interact(
         state: GameState,
@@ -68,14 +74,82 @@ class Relationships(
         val person = state.person(personId)
         val action = content.socialAction(actionId)
         rule(action.appliesTo(person)) { "Das passt bei ${person.firstName} nicht." }
+        if (action.romance == Romance.ASK_OUT) rule(state.people.none { it.role.partner }) { "Du bist schon vergeben." }
         val (paid, factor) = state.spend(action, action.costFor(person))
         val bonded = person.bondedBy((action.bond * factor).toInt())
         val done = paid.withPerson(bonded).affect(action.effects, factor)
+        action.romance?.let { return romance(state, done, bonded, it) }
         return when {
             !action.befriend -> done.log(action.feedText.replace("{name}", person.firstName), Tone.GOOD)
             state.random().chance(bonded.bond / 60.0) ->
                 done.withPerson(bonded.copy(role = Role.FRIEND)).log("${person.firstName} ist jetzt mit dir befreundet!", Tone.GOOD)
             else -> done.withPerson(bonded.bondedBy(-10)).log("${person.firstName} möchte lieber nicht. Vielleicht später.", Tone.BAD)
+        }
+    }
+
+    /** Fade to black: the feed tells what happened, never how. */
+    private fun romance(
+        before: GameState,
+        state: GameState,
+        person: Person,
+        romance: Romance,
+    ): GameState {
+        val random = before.random()
+        val name = person.firstName
+        return when (romance) {
+            Romance.ASK_OUT ->
+                if (random.chance(person.bond / 80.0)) {
+                    state.withPerson(person.copy(role = Role.PARTNER)).log("$name sagt ja! Ihr seid jetzt ein Paar.", Tone.GOOD)
+                } else {
+                    state.withPerson(person.bondedBy(-15)).log("$name möchte lieber nur befreundet bleiben.", Tone.BAD)
+                }
+            Romance.LOVE ->
+                if (canConceive(state, person) && random.chance(BABY_CHANCE)) {
+                    baby(state, person, random)
+                } else {
+                    state.log("Eine schöne Nacht mit $name.", Tone.GOOD)
+                }
+            Romance.SAFE_LOVE -> state.log("Eine schöne Nacht mit $name, natürlich verhütet.", Tone.GOOD)
+            Romance.PROPOSE ->
+                if (random.chance(person.bond / 90.0)) {
+                    state.withPerson(person.copy(role = Role.SPOUSE)).log("$name sagt ja! Ihr seid jetzt verheiratet.", Tone.GOOD)
+                } else {
+                    state.withPerson(person.bondedBy(-10)).log("$name ist noch nicht so weit.", Tone.BAD)
+                }
+            Romance.BREAK_UP -> breakUp(state, person, "Du machst mit $name Schluss.")
+        }
+    }
+
+    private fun canConceive(
+        state: GameState,
+        person: Person,
+    ) = state.female != person.female && (if (state.female) state.age else person.age) <= FERTILE_UNTIL
+
+    private fun baby(
+        state: GameState,
+        partner: Person,
+        random: Random,
+    ): GameState {
+        val child = factory.create(random, state.people.nextId(), Role.CHILD, 0, 90, lastName = state.name.substringAfter(' '))
+        return state
+            .copy(people = state.people + child)
+            .affect(mapOf(Stat.HAPPINESS to 10, Stat.STRESS to 5))
+            .log("Du und ${partner.firstName} bekommt ein Baby: ${child.firstName}!", Tone.GOOD)
+    }
+
+    companion object {
+        /** Ends it with a partner, or divorces a spouse, which costs lawyers. */
+        fun breakUp(
+            state: GameState,
+            person: Person,
+            text: String,
+        ) = if (person.role == Role.SPOUSE) {
+            state
+                .copy(people = state.people.filter { it.id != person.id }, money = state.money - Money.euros(DIVORCE_COST))
+                .affect(mapOf(Stat.HAPPINESS to -10, Stat.STRESS to 10))
+                .log("$text Die Scheidung kostet $DIVORCE_COST €.", Tone.BAD)
+        } else {
+            state.copy(people = state.people.filter { it.id != person.id }).affect(mapOf(Stat.HAPPINESS to -5)).log(text, Tone.BAD)
         }
     }
 }

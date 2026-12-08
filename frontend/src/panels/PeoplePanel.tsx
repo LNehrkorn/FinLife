@@ -11,10 +11,14 @@ const ROLES: Record<Person['role'], string> = {
   CLASSMATE: 'Klasse',
   COLLEAGUE: 'Arbeit',
   FRIEND: 'Freund:in',
+  PARTNER: 'Partner:in',
+  SPOUSE: 'Ehepartner:in',
+  CHILD: 'Kind',
 }
 
 const GROUPS: { label: string; roles: Person['role'][] }[] = [
-  { label: 'Familie', roles: ['MOTHER', 'FATHER', 'SIBLING'] },
+  { label: 'Beziehung', roles: ['PARTNER', 'SPOUSE'] },
+  { label: 'Familie', roles: ['CHILD', 'MOTHER', 'FATHER', 'SIBLING'] },
   { label: 'Klasse', roles: ['CLASSMATE'] },
   { label: 'Arbeit', roles: ['COLLEAGUE'] },
   { label: 'Freunde', roles: ['FRIEND'] },
@@ -64,7 +68,12 @@ export const People = ({ people, run }: { people: Person[]; run: PanelProps['run
 
 export const PeoplePanel = ({ game, run }: PanelProps) => (
   <Menu
-    items={GROUPS.map(({ label, roles }) => ({ label, people: game.people.filter((p) => roles.includes(p.role)) }))
+    items={GROUPS.map(({ label, roles }) => ({
+      label,
+      people: game.people
+        .filter((p) => roles.includes(p.role))
+        .sort((a, b) => roles.indexOf(a.role) - roles.indexOf(b.role)),
+    }))
       .filter(({ people }) => people.length)
       .map(({ label, people }) => ({
         label,
@@ -74,7 +83,8 @@ export const PeoplePanel = ({ game, run }: PanelProps) => (
   >
     <p>
       Gemeinsame Zeit stärkt eure Beziehung. Wer sich nicht meldet, entfernt sich langsam. Aus Klasse und Arbeit kannst
-      du Leuten Freundschaft anbieten, je enger ihr seid, desto eher sagen sie ja.
+      du Leuten Freundschaft anbieten, je enger ihr seid, desto eher sagen sie ja. Ab 16 kannst du Leute nach einem Date
+      fragen. Vernachlässigte Partner gehen eher fremd.
     </p>
   </Menu>
 )
