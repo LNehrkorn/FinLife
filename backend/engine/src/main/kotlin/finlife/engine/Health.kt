@@ -46,9 +46,9 @@ class Doctor(
     fun cost(
         state: GameState,
         illness: Illness,
-    ) = (illness.cost * share(state)).roundToInt()
+    ) = (state.price(illness.cost) * share(state)).roundToInt()
 
-    fun checkUpCost(state: GameState) = (CHECK_UP_COST * share(state)).roundToInt()
+    fun checkUpCost(state: GameState) = (state.price(CHECK_UP_COST) * share(state)).roundToInt()
 
     fun checkUpBlocker(state: GameState) =
         when {
@@ -98,7 +98,7 @@ class Doctor(
         val plan = plan(id)
         rule(!viaParents(state)) { "Noch bist du über deine Eltern versichert." }
         rule(state.insurance != id) { "Den Tarif hast du schon." }
-        return state.copy(insurance = id).log("Neue Krankenversicherung: ${plan.name} für ${plan.monthly} € im Monat.")
+        return state.copy(insurance = id).log("Neue Krankenversicherung: ${plan.name} für ${state.price(plan.monthly)} € im Monat.")
     }
 }
 
@@ -110,6 +110,6 @@ class InsuranceCost(
             emptyList()
         } else {
             val plan = doctor.plan(state.insurance)
-            listOf(BudgetLine("Krankenversicherung ${plan.name}", Money.euros(-plan.monthly), LineKind.COST))
+            listOf(BudgetLine("Krankenversicherung ${plan.name}", Money.euros(-state.price(plan.monthly)), LineKind.COST))
         }
 }

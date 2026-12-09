@@ -13,12 +13,14 @@ import { DoctorPanel } from './panels/DoctorPanel'
 import { FinancePanel } from './panels/FinancePanel'
 import { EndPanel, YearPanel } from './panels/LifePanels'
 import { MilestonePanel } from './panels/MilestonePanel'
+import { OptionsPanel } from './panels/OptionsPanel'
 import { PensionPanel } from './panels/PensionPanel'
 import { PeoplePanel } from './panels/PeoplePanel'
 import { useGame, type Change } from './useGame'
 import { useTheme } from './useTheme'
 
-type PanelName = 'job' | 'finance' | 'people' | 'activities' | 'decision' | 'doctor' | 'pension' | 'year' | 'end'
+type PanelName =
+  'job' | 'finance' | 'people' | 'activities' | 'decision' | 'doctor' | 'pension' | 'year' | 'end' | 'options'
 
 const PANELS: Record<PanelName, { title: string; color: string; art: ArtName[] }> = {
   job: { title: 'Beruf', color: '#f6e3d3', art: ['case'] },
@@ -30,6 +32,7 @@ const PANELS: Record<PanelName, { title: string; color: string; art: ArtName[] }
   pension: { title: 'Zeit für die Rente?', color: '#fff0c7', art: ['sun'] },
   year: { title: 'Ein schweres Jahr', color: '#dff3dc', art: ['sick', 'medkit'] },
   end: { title: 'Lebensbilanz', color: '#e7e2f3', art: ['avatar'] },
+  options: { title: 'Optionen', color: '#e7e2f3', art: ['gear'] },
 }
 
 type Milestone = NonNullable<FeedEntry['milestone']>
@@ -39,6 +42,7 @@ const MILESTONES: Record<Milestone, { title: string; color: string; art: ArtName
   DEGREE: { title: 'Abschluss', color: '#fff0c7', art: ['book', 'star'] },
   JOB: { title: 'Neuer Job', color: '#f6e3d3', art: ['case'] },
   PROMOTION: { title: 'Beförderung', color: '#f6e3d3', art: ['case', 'star'] },
+  JOB_END: { title: 'Job weg', color: '#e7e2f3', art: ['case'] },
   OFFER: { title: 'Profi-Angebot', color: '#d6e4ff', art: ['dumbbell', 'coin'] },
   TITLE: { title: 'Titel gewonnen', color: '#fff0c7', art: ['dumbbell', 'star'] },
   CONTRACT_END: { title: 'Vertrag beendet', color: '#e7e2f3', art: ['dumbbell'] },
@@ -79,7 +83,12 @@ export const App = () => {
 
   const run = (action: Change) =>
     change(action)
-      .then((after) => setResult({ text: `${after.feed.at(-1)?.text ?? ''} ${statChanges(game, after)}`, bad: false }))
+      .then((after) =>
+        setResult({
+          text: `${after.feed.at(-1)?.text ?? ''} ${statChanges(game, after)}`,
+          bad: after.feed.at(-1)?.tone === 'BAD',
+        }),
+      )
       .catch((e: Error) => setResult({ text: e.message, bad: true }))
 
   const advance = () =>
@@ -91,6 +100,8 @@ export const App = () => {
     })
 
   const newLife = () => change(api.start).then(() => (setResult(null), setQueue([])))
+  const continueAs = (child: number) =>
+    change((id) => api.continueAs(id, child)).then(() => (setResult(null), setQueue([])))
 
   const content: Record<PanelName, ReactNode> = {
     job: <CareerPanel game={game} run={run} />,
@@ -101,7 +112,8 @@ export const App = () => {
     doctor: <DoctorPanel game={game} run={run} />,
     pension: <PensionPanel game={game} run={run} />,
     year: <YearPanel game={game} />,
-    end: <EndPanel game={game} onNewLife={newLife} />,
+    end: <EndPanel game={game} onNewLife={newLife} onContinue={continueAs} />,
+    options: <OptionsPanel game={game} dark={dark} onToggleTheme={toggle} onNewLife={newLife} />,
   }
 
   const button = ({ panel, label, icon }: (typeof NAV)[number]) => (
@@ -113,7 +125,7 @@ export const App = () => {
 
   return (
     <div className="app">
-      <TopBar game={game} dark={dark} onToggleTheme={toggle} />
+      <TopBar game={game} onOptions={() => open('options')} />
       <Feed feed={game.feed} />
       <nav className="acts">
         {NAV.slice(0, 2).map(button)}

@@ -48,17 +48,27 @@ export const api = {
       return start()
     }),
   start,
+  continueAs: (game: string, child: number) => call('POST', `/games/${game}/heirs/${child}`),
+  bequeath: (game: string, heir: number | null) =>
+    call('PUT', `/games/${game}/testament${heir == null ? '' : `?heir=${heir}`}`),
   advance: (game: string) => call('POST', `/games/${game}/advance`),
-  perform: (game: string, activity: string) => call('POST', `/games/${game}/activities/${activity}`),
+  perform: (game: string, activity: string, travel = 'ECONOMY') =>
+    call('POST', `/games/${game}/activities/${activity}?travel=${travel}`),
   interact: (game: string, person: number, action: string) =>
     call('POST', `/games/${game}/people/${person}/actions/${action}`),
+  meet: (game: string, activity: string, female: boolean | null) =>
+    call('POST', `/games/${game}/dating/${activity}${female == null ? '' : `?female=${female}`}`),
   answer: (game: string, decision: number, option: string) =>
     call('POST', `/games/${game}/decisions/${decision}/${option}`),
   startCareer: (game: string, track: string, path: string) => call('PUT', `/games/${game}/career/${track}/${path}`),
+  switchEmployer: (game: string) => call('PUT', `/games/${game}/career/employer`),
   quitCareer: (game: string) => call('DELETE', `/games/${game}/career`),
   overtime: (game: string, on: boolean) => call('PUT', `/games/${game}/career/overtime/${on}`),
-  moveTo: (game: string, home: string) => call('PUT', `/games/${game}/home/${home}`),
-  moveHome: (game: string) => call('DELETE', `/games/${game}/home`),
+  moveTo: (game: string, home: string, cash = false, letOld = false) =>
+    call('PUT', `/games/${game}/home/${home}?cash=${cash}&letOld=${letOld}`),
+  moveHome: (game: string, letOld = false) => call('DELETE', `/games/${game}/home?letOld=${letOld}`),
+  buyToLet: (game: string, home: string, cash: boolean) => call('POST', `/games/${game}/rentals/${home}?cash=${cash}`),
+  sellRental: (game: string, home: string) => call('DELETE', `/games/${game}/rentals/${home}`),
   buyCar: (game: string, car: string) => call('PUT', `/games/${game}/car/${car}`),
   sellCar: (game: string) => call('DELETE', `/games/${game}/car`),
   borrow: (game: string, offer: string) => call('POST', `/games/${game}/loans/${offer}`),
@@ -70,8 +80,13 @@ export const api = {
     call('PUT', `/games/${game}/invest/${product}/plan/${monthly}`),
   joinSport: (game: string, sport: string) => call('PUT', `/games/${game}/sport/${sport}`),
   quitSport: (game: string) => call('DELETE', `/games/${game}/sport`),
+  applyToTeam: (game: string, team: string) => call('POST', `/games/${game}/sport/apply/${encodeURIComponent(team)}`),
   answerOffer: (game: string, index: number, answer: 'ACCEPT' | 'REJECT' | 'NEGOTIATE') =>
     call('POST', `/games/${game}/sport/offers/${index}/${answer}`),
+  found: (game: string, type: string) => call('PUT', `/games/${game}/business/${type}`),
+  staff: (game: string, delta: number) => call('POST', `/games/${game}/business/staff/${delta}`),
+  sellBusiness: (game: string) => call('DELETE', `/games/${game}/business`),
+  gamble: (game: string, gamble: string, stake: number) => call('POST', `/games/${game}/gamble/${gamble}/${stake}`),
   checkUp: (game: string) => call('POST', `/games/${game}/doctor/check-up`),
   treat: (game: string, illness: string) => call('POST', `/games/${game}/doctor/treat/${illness}`),
   insure: (game: string, plan: string) => call('PUT', `/games/${game}/insurance/${plan}`),

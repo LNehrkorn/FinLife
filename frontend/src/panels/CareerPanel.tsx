@@ -2,7 +2,9 @@ import { Art } from '../art/Art'
 import { api, type Game } from '../api/client'
 import { Choice, Menu, type Item } from '../components/Modal'
 import { eur, grade, optionHint } from '../format'
+import { BusinessPanel } from './BusinessPanel'
 import { People } from './PeoplePanel'
+import { SportPanel } from './SportPanel'
 import type { PanelProps } from './types'
 
 type Track = Game['paths'][number]['track']
@@ -22,7 +24,7 @@ const Activities = ({ game, run, kind }: PanelProps & { kind: 'SCHOOL' | 'ODD_JO
     ))
 
 const Report = ({ school }: { school: NonNullable<Game['school']> }) => (
-  <table className="bud">
+  <table className="bud plain">
     <tbody>
       <tr>
         <td>Schule</td>
@@ -91,6 +93,7 @@ const pathHint = (p: Game['paths'][number]) =>
     `${eur(p.monthlyGross * 100)} ${p.track === 'STUDY' ? 'BAföG' : 'brutto'} im Monat`,
     `${p.weeklyHours} Std./Woche`,
     p.requires && `braucht ${p.requires}`,
+    p.hireChance != null && `Zusage-Chance ${p.hireChance} %`,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -110,6 +113,25 @@ const Paths = ({ game, run, track }: PanelProps & { track?: Track }) =>
 
 const Current = ({ game, run }: PanelProps) => {
   const career = game.career
+  const athlete = game.sport.athlete
+  if (!career && athlete?.pro)
+    return (
+      <>
+        <p>
+          Dein Beruf ist {athlete.sport}: Profi {athlete.team ? `bei ${athlete.team}` : `auf der ${athlete.league}`}.
+        </p>
+        <SportPanel game={game} run={run} />
+      </>
+    )
+  if (!career && game.business.current)
+    return (
+      <>
+        <p>
+          Du führst deine eigene Firma: {game.business.current.name}. Härter arbeiten steigert den Gewinn am Jahresende.
+        </p>
+        <Activities game={game} run={run} kind="WORK" />
+      </>
+    )
   if (!career)
     return (
       <p>
@@ -119,7 +141,7 @@ const Current = ({ game, run }: PanelProps) => {
   const done = game.age - career.since
   return (
     <>
-      <table className="bud">
+      <table className="bud plain">
         <tbody>
           <tr>
             <td>{TRACKS[career.track]}</td>
@@ -163,6 +185,14 @@ const Current = ({ game, run }: PanelProps) => {
           onClick={() => run((id) => api.overtime(id, !career.overtime))}
         />
       )}
+      {career.track === 'JOB' && (
+        <Choice
+          label="Arbeitgeber wechseln"
+          hint={career.switchBlocker ?? 'Gleicher Job bei einer anderen Firma: 12 % mehr Gehalt, wenn sie dich nehmen.'}
+          disabled={!!career.switchBlocker}
+          onClick={() => run((id) => api.switchEmployer(id))}
+        />
+      )}
       <Choice
         label={career.track === 'JOB' ? 'Kündigen' : 'Abbrechen'}
         hint="Danach bist du erst mal ohne Einkommen."
@@ -173,7 +203,7 @@ const Current = ({ game, run }: PanelProps) => {
 }
 
 const Degrees = ({ game }: { game: Game }) => (
-  <table className="bud">
+  <table className="bud plain">
     <tbody>
       {game.degrees.map((d) => (
         <tr key={d.name}>
@@ -247,6 +277,11 @@ export const CareerPanel = ({ game, run }: PanelProps) => {
               }))}
             />
           ),
+        },
+        {
+          label: 'Selbstständig',
+          hint: game.business.current ? game.business.current.name : 'Eine eigene Firma gründen',
+          content: <BusinessPanel game={game} run={run} />,
         },
         ...more,
       ]}

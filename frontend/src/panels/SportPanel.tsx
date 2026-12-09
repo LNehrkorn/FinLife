@@ -6,39 +6,71 @@ import type { PanelProps } from './types'
 
 type Athlete = NonNullable<Game['sport']['athlete']>
 
-const Training = ({ game, run }: PanelProps) =>
+const Training = ({ game, run, athlete }: PanelProps & { athlete: Athlete }) =>
   game.activities
     .filter((a) => a.kind === 'SPORT')
     .map((a) => (
       <Choice
         key={a.id}
         icon={<Art name="dumbbell" size={36} />}
-        label={a.name}
+        label={a.focus == null ? a.name : `${Object.keys(athlete.attributes)[a.focus]} trainieren`}
         hint={optionHint(a)}
         disabled={!!a.blocker}
         onClick={() => run((id) => api.perform(id, a.id))}
       />
     ))
 
-export const Offers = ({ athlete, run }: { athlete: Athlete; run: PanelProps['run'] }) =>
-  athlete.offers.map((o, i) => (
-    <div className="prod" key={o.team}>
-      <div>
-        <b>{o.years ? `Angebot: ${o.team}` : `Einladung zur ${o.team}`}</b>
-        <small>
-          {o.years ? `${eur(o.salary * 100)} im Jahr · ${o.years} Jahre` : 'Preisgeld statt Gehalt, je nach Ergebnis.'}
-          {athlete.strengths[o.team] && ` · Teamstärke ${athlete.strengths[o.team]}`}
-        </small>
+export const Offers = ({ game, athlete, run }: PanelProps & { athlete: Athlete }) => (
+  <>
+    {game.school && athlete.offers.length > 0 && (
+      <p>Wer annimmt, bricht die Schule ab. Klappt die Karriere nicht, stehst du ohne Abschluss da.</p>
+    )}
+    {athlete.offers.map((o, i) => (
+      <div className="prod" key={o.team}>
+        <div>
+          <b>{o.years ? `Angebot: ${o.team}` : `Einladung zur ${o.team}`}</b>
+          <small>
+            {o.years
+              ? `${eur(o.salary * 100)} im Jahr · ${o.years} Jahre`
+              : 'Preisgeld statt Gehalt, je nach Ergebnis.'}
+            {athlete.strengths[o.team] && ` · Teamstärke ${athlete.strengths[o.team]}`}
+          </small>
+        </div>
+        <div className="trade">
+          <button onClick={() => run((id) => api.answerOffer(id, i, 'ACCEPT'))}>Annehmen</button>
+          {o.years > 0 && !o.negotiated && (
+            <button onClick={() => run((id) => api.answerOffer(id, i, 'NEGOTIATE'))}>Mehr Gehalt fordern</button>
+          )}
+          <button onClick={() => run((id) => api.answerOffer(id, i, 'REJECT'))}>Ablehnen</button>
+        </div>
       </div>
-      <div className="trade">
-        <button onClick={() => run((id) => api.answerOffer(id, i, 'ACCEPT'))}>Annehmen</button>
-        {o.years > 0 && !o.negotiated && (
-          <button onClick={() => run((id) => api.answerOffer(id, i, 'NEGOTIATE'))}>Mehr Gehalt fordern</button>
-        )}
-        <button onClick={() => run((id) => api.answerOffer(id, i, 'REJECT'))}>Ablehnen</button>
-      </div>
-    </div>
-  ))
+    ))}
+  </>
+)
+
+/** Without a contract: try out at any team, once a year each. */
+const Apply = ({ game, athlete, run }: PanelProps & { athlete: Athlete }) =>
+  athlete.kind === 'TEAM' && athlete.salary == null && game.age >= 16 ? (
+    <>
+      <p className="sub">
+        Ohne Vertrag kannst du dich bei jedem Team einmal im Jahr bewerben, ab 60 Können. Ein Team nimmt dich nur, wenn
+        du klar besser bist als seine Stärke.
+      </p>
+      {Object.entries(athlete.strengths).map(([team, strength]) => {
+        const done = athlete.applied.includes(team) || athlete.offers.some((o) => o.team === team)
+        return (
+          <Choice
+            key={team}
+            icon={<Art name="dumbbell" size={36} />}
+            label={`Bei ${team} bewerben`}
+            hint={done ? 'Dieses Jahr schon beworben.' : `Teamstärke ${strength} · dein Können ${athlete.skill}`}
+            disabled={done}
+            onClick={() => run((id) => api.applyToTeam(id, team))}
+          />
+        )
+      })}
+    </>
+  ) : null
 
 const Overview = ({ game, run, athlete }: PanelProps & { athlete: Athlete }) => (
   <>
@@ -52,6 +84,12 @@ const Overview = ({ game, run, athlete }: PanelProps & { athlete: Athlete }) => 
           <td>Können</td>
           <td>{athlete.skill} / 100</td>
         </tr>
+        {Object.entries(athlete.attributes).map(([name, value]) => (
+          <tr key={name}>
+            <td>· {name}</td>
+            <td>{value} / 100</td>
+          </tr>
+        ))}
         <tr>
           <td>Status</td>
           <td>{athlete.pro ? (athlete.team ?? athlete.league) : 'Vereinsspieler'}</td>
@@ -72,8 +110,9 @@ const Overview = ({ game, run, athlete }: PanelProps & { athlete: Athlete }) => 
     {!athlete.pro && !athlete.seasons.length && (
       <p>Ab 16 schauen Scouts zu. Wer richtig gut ist, bekommt ein Profi-Angebot.</p>
     )}
-    <Offers athlete={athlete} run={run} />
-    <Training game={game} run={run} />
+    <Offers game={game} athlete={athlete} run={run} />
+    <Apply game={game} athlete={athlete} run={run} />
+    <Training game={game} run={run} athlete={athlete} />
     <Choice
       label={athlete.pro ? 'Karriere beenden' : 'Aus dem Verein austreten'}
       hint={athlete.pro ? 'Danach steht dir ein normaler Beruf offen.' : 'Gibt 4 Std. pro Woche frei.'}

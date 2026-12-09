@@ -4,5 +4,9 @@
   { "id": "nurse", "name": "Pflegefachkraft", "description": "Drei Jahre Klinik und Pflegeschule, gut bezahlt.", "years": 3, "monthlyPay": [1340, 1400, 1500], "degree": "Pflegefachkraft (Ausbildung)", "profession": "nurse",
     "requires": [ { "degree": "Mittlere Reife" }, { "degree": "Abitur" } ] },
   { "id": "banker", "name": "Bankkaufleute", "description": "Drei Jahre in der Filiale und in der Berufsschule.", "years": 3, "monthlyPay": [1240, 1300, 1370], "degree": "Bankkaufleute (Ausbildung)", "profession": "banker",
-    "requires": [ { "degree": "Mittlere Reife", "maxGrade": 2.5 }, { "degree": "Abitur", "maxGrade": 3.0 } ] }
+    "requires": [ { "degree": "Mittlere Reife", "maxGrade": 2.5 }, { "degree": "Abitur", "maxGrade": 3.0 } ] },
+  { "id": "mechanic", "name": "Kfz-Mechatroniker:in", "description": "Dreieinhalb Jahre Werkstatt und Berufsschule, hier als drei gerechnet.", "years": 3, "monthlyPay": [1000, 1060, 1130], "degree": "Kfz-Mechatroniker:in (Ausbildung)", "profession": "mechanic",
+    "requires": [ { "degree": "Hauptschulabschluss" }, { "degree": "Mittlere Reife" }, { "degree": "Abitur" } ] },
+  { "id": "office", "name": "Kaufleute Büromanagement", "description": "Drei Jahre im Büro und in der Berufsschule.", "years": 3, "monthlyPay": [1050, 1110, 1180], "degree": "Büromanagement (Ausbildung)", "profession": "office",
+    "requires": [ { "degree": "Hauptschulabschluss", "maxGrade": 2.0 }, { "degree": "Mittlere Reife" }, { "degree": "Abitur" } ] }
 ]

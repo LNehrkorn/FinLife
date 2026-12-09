@@ -2,14 +2,19 @@ package finlife.app.config
 
 import finlife.engine.Activities
 import finlife.engine.Budget
+import finlife.engine.Businesses
 import finlife.engine.CarCosts
 import finlife.engine.Careers
+import finlife.engine.ChildCosts
 import finlife.engine.Decisions
 import finlife.engine.Doctor
 import finlife.engine.FinanceRules
 import finlife.engine.Finances
+import finlife.engine.Gambling
 import finlife.engine.GameContent
+import finlife.engine.Household
 import finlife.engine.Housing
+import finlife.engine.Inheritance
 import finlife.engine.InsuranceCost
 import finlife.engine.Investments
 import finlife.engine.LifeFactory
@@ -21,6 +26,7 @@ import finlife.engine.Pensions
 import finlife.engine.PeopleFactory
 import finlife.engine.PocketMoney
 import finlife.engine.Relationships
+import finlife.engine.RentalIncome
 import finlife.engine.Salary
 import finlife.engine.SavingsPlans
 import finlife.engine.Schedule
@@ -29,9 +35,12 @@ import finlife.engine.SideJobs
 import finlife.engine.SportPay
 import finlife.engine.Sports
 import finlife.engine.TaxRules
+import finlife.engine.year.AchievementStep
 import finlife.engine.year.AgingStep
+import finlife.engine.year.BusinessStep
 import finlife.engine.year.CareerStep
 import finlife.engine.year.ChoiceStep
+import finlife.engine.year.EconomyStep
 import finlife.engine.year.EventStep
 import finlife.engine.year.IllnessStep
 import finlife.engine.year.IncomeStep
@@ -42,6 +51,7 @@ import finlife.engine.year.NewYearStep
 import finlife.engine.year.PensionStep
 import finlife.engine.year.PeopleStep
 import finlife.engine.year.QuietYearStep
+import finlife.engine.year.RentalStep
 import finlife.engine.year.SchoolStep
 import finlife.engine.year.SportStep
 import finlife.engine.year.StressStep
@@ -79,6 +89,8 @@ class EngineConfig {
             sports = json.load("sports.json"),
             illnesses = json.load("illnesses.json"),
             insurance = json.load("insurance.json"),
+            gambles = json.load("gambles.json"),
+            businesses = json.load("businesses.json"),
         )
 
     @Bean
@@ -124,10 +136,13 @@ class EngineConfig {
             SideJobPay(content),
             Salary(content, careers, taxes),
             Housing(content, finance),
+            RentalIncome(content, finance),
+            Household(finance),
             CarCosts(content),
             LoanRates(),
             SavingsPlans(market),
             SportPay(taxes),
+            ChildCosts(),
             InsuranceCost(doctor),
             PensionPay(pensions, taxes),
         ),
@@ -159,6 +174,21 @@ class EngineConfig {
     fun activities(content: GameContent) = Activities(content)
 
     @Bean
+    fun businesses(content: GameContent) = Businesses(content)
+
+    @Bean
+    fun inheritance(
+        content: GameContent,
+        finances: Finances,
+        investments: Investments,
+        businesses: Businesses,
+        lives: LifeFactory,
+    ) = Inheritance(content, finances, investments, businesses, lives)
+
+    @Bean
+    fun gambling(content: GameContent) = Gambling(content)
+
+    @Bean
     fun doctor(content: GameContent) = Doctor(content)
 
     @Bean
@@ -168,7 +198,10 @@ class EngineConfig {
     fun decisions(content: GameContent) = Decisions(content)
 
     @Bean
-    fun relationships(content: GameContent) = Relationships(content)
+    fun relationships(
+        content: GameContent,
+        people: PeopleFactory,
+    ) = Relationships(content, people)
 
     @Bean
     fun sideJobs(
@@ -188,17 +221,25 @@ class EngineConfig {
         sports: Sports,
         doctor: Doctor,
         pensions: Pensions,
+        finance: FinanceRules,
+        businesses: Businesses,
+        inheritance: Inheritance,
     ) = YearPipeline(
         listOf(
+            // First, so what the year brought is credited at the age it happened.
+            AchievementStep(inheritance),
             IncomeStep(content, budget),
             TaxReportStep(careers, taxes),
             LoanStep(),
+            RentalStep(content, finance),
             MarketStep(investments),
+            EconomyStep(investments.rules, people),
             PensionStep(pensions, investments),
             AgingStep(content),
             PeopleStep(),
             SchoolStep(content, people),
             CareerStep(careers, people),
+            BusinessStep(businesses, taxes),
             SportStep(sports, taxes),
             EventStep(content),
             IllnessStep(content, doctor),

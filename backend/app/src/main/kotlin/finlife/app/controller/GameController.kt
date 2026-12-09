@@ -4,6 +4,7 @@ import finlife.app.service.GameService
 import finlife.app.service.OfferAnswer
 import finlife.engine.Payout
 import finlife.engine.Track
+import finlife.engine.Travel
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
@@ -29,6 +31,20 @@ class GameController(
         @RequestHeader(PLAYER) player: UUID,
     ) = games.current(player)
 
+    @PostMapping("/{game}/heirs/{child}")
+    fun continueAs(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable child: Int,
+    ) = games.continueAs(player, game, child)
+
+    @PutMapping("/{game}/testament")
+    fun bequeath(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @RequestParam(required = false) heir: Int?,
+    ) = games.bequeath(player, game, heir)
+
     @PostMapping("/{game}/advance")
     fun advance(
         @RequestHeader(PLAYER) player: UUID,
@@ -40,7 +56,8 @@ class GameController(
         @RequestHeader(PLAYER) player: UUID,
         @PathVariable game: UUID,
         @PathVariable activity: String,
-    ) = games.perform(player, game, activity)
+        @RequestParam(defaultValue = "ECONOMY") travel: Travel,
+    ) = games.perform(player, game, activity, travel)
 
     @PostMapping("/{game}/people/{person}/actions/{action}")
     fun interact(
@@ -49,6 +66,14 @@ class GameController(
         @PathVariable person: Int,
         @PathVariable action: String,
     ) = games.interact(player, game, person, action)
+
+    @PostMapping("/{game}/dating/{activity}")
+    fun meet(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable activity: String,
+        @RequestParam(required = false) female: Boolean?,
+    ) = games.meet(player, game, activity, female)
 
     @PostMapping("/{game}/decisions/{decision}/{option}")
     fun answer(
@@ -65,6 +90,12 @@ class GameController(
         @PathVariable track: Track,
         @PathVariable path: String,
     ) = games.startCareer(player, game, track, path)
+
+    @PutMapping("/{game}/career/employer")
+    fun switchEmployer(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+    ) = games.switchEmployer(player, game)
 
     @DeleteMapping("/{game}/career")
     fun quitCareer(
@@ -84,13 +115,31 @@ class GameController(
         @RequestHeader(PLAYER) player: UUID,
         @PathVariable game: UUID,
         @PathVariable home: String,
-    ) = games.moveTo(player, game, home)
+        @RequestParam(defaultValue = "false") cash: Boolean,
+        @RequestParam(defaultValue = "false") letOld: Boolean,
+    ) = games.moveTo(player, game, home, cash, letOld)
 
     @DeleteMapping("/{game}/home")
     fun moveHome(
         @RequestHeader(PLAYER) player: UUID,
         @PathVariable game: UUID,
-    ) = games.moveHome(player, game)
+        @RequestParam(defaultValue = "false") letOld: Boolean,
+    ) = games.moveHome(player, game, letOld)
+
+    @PostMapping("/{game}/rentals/{home}")
+    fun buyToLet(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable home: String,
+        @RequestParam(defaultValue = "false") cash: Boolean,
+    ) = games.buyToLet(player, game, home, cash)
+
+    @DeleteMapping("/{game}/rentals/{home}")
+    fun sellRental(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable home: String,
+    ) = games.sellRental(player, game, home)
 
     @PutMapping("/{game}/car/{car}")
     fun buyCar(
@@ -156,6 +205,13 @@ class GameController(
         @PathVariable game: UUID,
     ) = games.quitSport(player, game)
 
+    @PostMapping("/{game}/sport/apply/{team}")
+    fun applyToTeam(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable team: String,
+    ) = games.applyToTeam(player, game, team)
+
     @PostMapping("/{game}/sport/offers/{index}/{answer}")
     fun answerOffer(
         @RequestHeader(PLAYER) player: UUID,
@@ -163,6 +219,34 @@ class GameController(
         @PathVariable index: Int,
         @PathVariable answer: OfferAnswer,
     ) = games.answerOffer(player, game, index, answer)
+
+    @PutMapping("/{game}/business/{type}")
+    fun found(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable type: String,
+    ) = games.found(player, game, type)
+
+    @PostMapping("/{game}/business/staff/{delta}")
+    fun staff(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable delta: Int,
+    ) = games.staff(player, game, delta)
+
+    @DeleteMapping("/{game}/business")
+    fun sellBusiness(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+    ) = games.sellBusiness(player, game)
+
+    @PostMapping("/{game}/gamble/{gamble}/{stake}")
+    fun gamble(
+        @RequestHeader(PLAYER) player: UUID,
+        @PathVariable game: UUID,
+        @PathVariable gamble: String,
+        @PathVariable stake: Int,
+    ) = games.gamble(player, game, gamble, stake)
 
     @PostMapping("/{game}/doctor/check-up")
     fun checkUp(

@@ -1,6 +1,7 @@
 import type { Game } from '../api/client'
 import { Choice } from '../components/Modal'
-import { STATS, eur } from '../format'
+import { STATS, eur, readable } from '../format'
+import { StatsPanel } from './StatsPanel'
 
 /** What hit you this year. */
 export const YearPanel = ({ game }: { game: Game }) => (
@@ -9,18 +10,23 @@ export const YearPanel = ({ game }: { game: Game }) => (
       .filter((entry) => entry.age === game.age && entry.tone === 'BAD' && !entry.milestone)
       .map((entry, i) => (
         <p key={i} className="res bad">
-          {entry.text}
+          {readable(entry.text)}
         </p>
       ))}
   </>
 )
 
-export const EndPanel = ({ game, onNewLife }: { game: Game; onNewLife: () => void }) => (
+type EndProps = { game: Game; onNewLife?: () => void; onContinue?: (child: number) => void }
+
+/** Where a life stands; once it is over, play on as a child or start anew. */
+export const EndPanel = ({ game, onNewLife, onContinue }: EndProps) => (
   <>
     <p>
-      {game.name} wurde {game.age} Jahre alt und hinterlässt {eur(game.moneyCents)}.
+      {game.alive
+        ? `${game.name} ist ${game.age} Jahre alt. Vermögen nach Abzug aller Schulden: ${eur(game.estate.valueCents)}.`
+        : `${game.name} wurde ${game.age} Jahre alt und hinterlässt ${eur(game.estate.valueCents)}.`}
     </p>
-    <table className="bud">
+    <table className="bud plain">
       <tbody>
         {STATS.map(({ key, label }) => (
           <tr key={key}>
@@ -34,6 +40,34 @@ export const EndPanel = ({ game, onNewLife }: { game: Game; onNewLife: () => voi
         </tr>
       </tbody>
     </table>
-    <Choice label="Neues Leben starten" main onClick={onNewLife} />
+    {!game.alive && <StatsPanel game={game} />}
+    {game.estate.ancestors.length > 0 && (
+      <>
+        <h3>Deine Familie</h3>
+        <table className="bud plain">
+          <tbody>
+            {game.estate.ancestors.map((a, i) => (
+              <tr key={i}>
+                <td>
+                  Generation {i + 1}: {a.name}, {a.age} Jahre
+                </td>
+                <td>{eur(a.estate)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </>
+    )}
+    {onContinue &&
+      game.estate.heirs.map((h) => (
+        <Choice
+          key={h.id}
+          main
+          label={`Als ${h.name} weiterspielen`}
+          hint={`${h.age} Jahre · erbt ${eur(h.grossCents - h.taxCents)}${h.taxCents ? `, nach ${eur(h.taxCents)} Erbschaftsteuer` : ''}`}
+          onClick={() => onContinue(h.id)}
+        />
+      ))}
+    {onNewLife && <Choice label="Neues Leben starten" main={!game.estate.heirs.length} onClick={onNewLife} />}
   </>
 )

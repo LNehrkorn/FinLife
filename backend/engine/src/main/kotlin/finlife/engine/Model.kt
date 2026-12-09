@@ -39,7 +39,7 @@ value class Money(
 enum class Tone { NEUTRAL, GOOD, BAD }
 
 /** A turning point in life that the player sees as its own pop-up. */
-enum class Milestone { SCHOOL, DEGREE, JOB, PROMOTION, OFFER, TITLE, CONTRACT_END, CAREER_END, DEBT_FREE }
+enum class Milestone { SCHOOL, DEGREE, JOB, PROMOTION, JOB_END, OFFER, TITLE, CONTRACT_END, CAREER_END, DEBT_FREE }
 
 data class FeedEntry(
     val age: Int,
@@ -57,9 +57,14 @@ enum class Role(
     CLASSMATE(false),
     COLLEAGUE(false),
     FRIEND(false),
+    PARTNER(false),
+    SPOUSE(false),
+    CHILD(true),
     ;
 
     val parent get() = this == MOTHER || this == FATHER
+
+    val partner get() = this == PARTNER || this == SPOUSE
 
     /** Class or team: people you see every day without choosing them. */
     val circle get() = this == CLASSMATE || this == COLLEAGUE
@@ -73,6 +78,8 @@ data class Person(
     val age: Int,
     val bond: Int,
     val look: Int,
+    /** Net monthly income at birth prices; a spouse shares it with you. */
+    val income: Int = 0,
 ) {
     val firstName get() = name.substringBefore(' ')
 
@@ -119,7 +126,28 @@ data class GameState(
     val pensionPoints: Double = 0.0,
     val retiredAt: Int? = null,
     val provisions: Map<String, Provision> = emptyMap(),
+    /** Prices since birth: 1.0 at birth, 1.5 after half again; scales prices, rents, wages and benefits. */
+    val priceLevel: Double = 1.0,
+    /** Last year's inflation, e.g. 0.021. */
+    val inflation: Double = 0.0,
+    /** Schufa score from 0 to 100, see [Credit]. */
+    val creditScore: Int = Credit.START,
+    /** Won minus lost at gambling, over the whole life. */
+    val gambling: Money = Money.ZERO,
+    /** Homes you own but let to tenants. */
+    val rentals: List<Rental> = emptyList(),
+    val business: Business? = null,
+    /** Testament: the child who inherits everything, or null to split it equally among the children. */
+    val heir: Int? = null,
+    /** Your forebears in this dynasty, oldest first. */
+    val ancestors: List<Ancestor> = emptyList(),
+    /** Net worth in cents at the end of each year of age. */
+    val worth: Map<Int, Long> = emptyMap(),
+    val achievements: List<Unlocked> = emptyList(),
 ) {
+    /** Today's price of something that cost [euros] at birth. */
+    fun price(euros: Int) = (euros * priceLevel).roundToInt()
+
     fun log(
         text: String,
         tone: Tone = Tone.NEUTRAL,
@@ -141,12 +169,19 @@ data class GameState(
 
     val learning get() = school != null || occupation?.track == Track.STUDY
 
-    val working get() = occupation != null && occupation.track != Track.STUDY
+    val working get() = occupation != null && occupation.track != Track.STUDY || business != null
 
     fun person(id: Int) = people.find { it.id == id } ?: throw RuleViolation("Diese Person gibt es nicht.")
 
     fun withPerson(person: Person) = copy(people = people.map { if (it.id == person.id) person else it })
 }
+
+/** Someone you played before in this family line, with what they left. */
+data class Ancestor(
+    val name: String,
+    val age: Int,
+    val estate: Money,
+)
 
 /** A question waiting for the player's answer; the options come from the choice event in the content. */
 data class Decision(

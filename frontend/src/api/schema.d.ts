@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+  '/api/games/{game}/testament': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['bequeath']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/sport/{sport}': {
     parameters: {
       query?: never
@@ -132,6 +148,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/career/employer': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['switchEmployer']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/car/{car}': {
     parameters: {
       query?: never
@@ -141,6 +173,22 @@ export interface paths {
     }
     get?: never
     put: operations['buyCar']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/business/{type}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['found']
     post?: never
     delete?: never
     options?: never
@@ -196,6 +244,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/sport/apply/{team}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['applyToTeam']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/retire/{payout}': {
     parameters: {
       query?: never
@@ -207,6 +271,22 @@ export interface paths {
     put?: never
     post: operations['retire']
     delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/rentals/{home}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['buyToLet']
+    delete: operations['sellRental']
     options?: never
     head?: never
     patch?: never
@@ -276,6 +356,38 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/heirs/{child}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['continueAs']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/gamble/{gamble}/{stake}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['gamble']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game}/doctor/treat/{illness}': {
     parameters: {
       query?: never
@@ -318,6 +430,38 @@ export interface paths {
     get?: never
     put?: never
     post: operations['answer']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/dating/{activity}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['meet']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game}/business/staff/{delta}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['staff']
     delete?: never
     options?: never
     head?: never
@@ -468,10 +612,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game}/business': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete: operations['sellBusiness']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    AchievementDto: {
+      id: string
+      title: string
+      description: string
+      /** Format: int32 */
+      age?: number | null
+    }
+    Ancestor: {
+      name: string
+      /** Format: int32 */
+      age: number
+      /** Format: int64 */
+      estate: number
+    }
     AnswerDto: {
       id: string
       label: string
@@ -484,6 +658,9 @@ export interface components {
       stat: string
       /** Format: int32 */
       skill: number
+      attributes: {
+        [key: string]: number
+      }
       pro: boolean
       retired: boolean
       team?: string | null
@@ -497,6 +674,7 @@ export interface components {
       strengths: {
         [key: string]: number
       }
+      applied: string[]
     }
     BudgetLineDto: {
       label: string
@@ -504,6 +682,42 @@ export interface components {
       monthlyCents: number
       /** @enum {string} */
       kind: 'EARNED' | 'SUPPORT' | 'TAX' | 'COST' | 'SAVING'
+    }
+    BusinessDto: {
+      name: string
+      /** Format: int32 */
+      since: number
+      /** Format: int32 */
+      employees: number
+      /** Format: int32 */
+      maxEmployees: number
+      /** Format: int32 */
+      wage: number
+      /** Format: int32 */
+      lastProfit: number
+      /** Format: int32 */
+      value: number
+      /** Format: int32 */
+      weeklyHours: number
+    }
+    BusinessTypeDto: {
+      id: string
+      name: string
+      description: string
+      /** Format: int32 */
+      startCost: number
+      /** Format: int32 */
+      weeklyHours: number
+      /** Format: int32 */
+      wage: number
+      /** Format: int32 */
+      maxEmployees: number
+      requires?: string | null
+      blocker?: string | null
+    }
+    BusinessesDto: {
+      current?: components['schemas']['BusinessDto'] | null
+      types: components['schemas']['BusinessTypeDto'][]
     }
     CarDto: {
       id: string
@@ -529,6 +743,7 @@ export interface components {
       monthlyGross: number
       overtime: boolean
       grades: number[]
+      switchBlocker?: string | null
     }
     DecisionDto: {
       /** Format: int32 */
@@ -552,6 +767,21 @@ export interface components {
       investedCents: number
       products: components['schemas']['ProductDto'][]
     }
+    EconomyDto: {
+      phase: string
+      /** Format: double */
+      inflation: number
+      /** Format: double */
+      priceLevel: number
+    }
+    EstateDto: {
+      /** Format: int64 */
+      valueCents: number
+      /** Format: int32 */
+      heir?: number | null
+      heirs: components['schemas']['HeirDto'][]
+      ancestors: components['schemas']['Ancestor'][]
+    }
     FeedEntry: {
       /** Format: int32 */
       age: number
@@ -564,6 +794,7 @@ export interface components {
         | 'DEGREE'
         | 'JOB'
         | 'PROMOTION'
+        | 'JOB_END'
         | 'OFFER'
         | 'TITLE'
         | 'CONTRACT_END'
@@ -576,7 +807,23 @@ export interface components {
       cars: components['schemas']['CarDto'][]
       loans: components['schemas']['LoanDto'][]
       loanOffers: components['schemas']['LoanOfferDto'][]
+      /** Format: int32 */
+      creditScore: number
+      creditLabel: string
       depot: components['schemas']['DepotDto']
+    }
+    GambleDto: {
+      id: string
+      name: string
+      description: string
+      stakes: number[]
+      /** Format: int32 */
+      timeCost: number
+      /** Format: double */
+      payout: number
+      /** Format: int32 */
+      usesLeft?: number | null
+      blocker?: string | null
     }
     GameDto: {
       /** Format: uuid */
@@ -596,6 +843,7 @@ export interface components {
       }
       /** Format: int64 */
       moneyCents: number
+      economy: components['schemas']['EconomyDto']
       budget: components['schemas']['BudgetLineDto'][]
       /** Format: int32 */
       timeLeft: number
@@ -616,6 +864,15 @@ export interface components {
       pension: components['schemas']['PensionDto']
       activities: components['schemas']['OptionDto'][]
       sideJobs: components['schemas']['SideJobDto'][]
+      gambles: components['schemas']['GambleDto'][]
+      business: components['schemas']['BusinessesDto']
+      estate: components['schemas']['EstateDto']
+      worth: {
+        [key: string]: number
+      }
+      achievements: components['schemas']['AchievementDto'][]
+      /** Format: int64 */
+      gamblingCents: number
     }
     HealthDto: {
       insurance: string
@@ -625,6 +882,17 @@ export interface components {
       /** Format: int32 */
       checkUpCost: number
       checkUpBlocker?: string | null
+    }
+    HeirDto: {
+      /** Format: int32 */
+      id: number
+      name: string
+      /** Format: int32 */
+      age: number
+      /** Format: int64 */
+      grossCents: number
+      /** Format: int64 */
+      taxCents: number
     }
     HomeDto: {
       id: string
@@ -644,6 +912,19 @@ export interface components {
       /** Format: int64 */
       leftMonthlyCents?: number | null
       blocker?: string | null
+      /** Format: int32 */
+      cashUpfront: number
+      /** Format: int64 */
+      cashLeftMonthlyCents?: number | null
+      cashBlocker?: string | null
+      /** Format: int64 */
+      debtCents?: number | null
+      /** Format: int32 */
+      rentMonthly: number
+      let: boolean
+      vacant: boolean
+      letBlocker?: string | null
+      letCashBlocker?: string | null
     }
     IllnessDto: {
       id: string
@@ -698,7 +979,7 @@ export interface components {
       name: string
       description?: string | null
       /** @enum {string|null} */
-      kind?: 'LEISURE' | 'ODD_JOB' | 'SCHOOL' | 'WORK' | 'SPORT' | null
+      kind?: 'LEISURE' | 'ODD_JOB' | 'SCHOOL' | 'WORK' | 'SPORT' | 'VACATION' | 'DATING' | null
       /** Format: int32 */
       timeCost: number
       /** Format: int32 */
@@ -706,6 +987,10 @@ export interface components {
       blocker?: string | null
       /** Format: int32 */
       usesLeft?: number | null
+      /** Format: int32 */
+      focus?: number | null
+      /** Format: int32 */
+      flight: number
     }
     PathDto: {
       /** @enum {string} */
@@ -721,6 +1006,8 @@ export interface components {
       monthlyGross: number
       requires?: string | null
       blocker?: string | null
+      /** Format: int32 */
+      hireChance?: number | null
     }
     PensionDto: {
       /** Format: double */
@@ -743,7 +1030,7 @@ export interface components {
       id: number
       name: string
       /** @enum {string} */
-      role: 'MOTHER' | 'FATHER' | 'SIBLING' | 'CLASSMATE' | 'COLLEAGUE' | 'FRIEND'
+      role: 'MOTHER' | 'FATHER' | 'SIBLING' | 'CLASSMATE' | 'COLLEAGUE' | 'FRIEND' | 'PARTNER' | 'SPOUSE' | 'CHILD'
       female: boolean
       /** Format: int32 */
       age: number
@@ -751,6 +1038,8 @@ export interface components {
       bond: number
       /** Format: int32 */
       look: number
+      /** Format: int32 */
+      income: number
       actions: components['schemas']['OptionDto'][]
     }
     ProductDto: {
@@ -843,6 +1132,32 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+  bequeath: {
+    parameters: {
+      query?: {
+        heir?: number
+      }
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
   joinSport: {
     parameters: {
       query?: never
@@ -997,7 +1312,10 @@ export interface operations {
   }
   moveTo: {
     parameters: {
-      query?: never
+      query?: {
+        cash?: boolean
+        letOld?: boolean
+      }
       header: {
         'X-Player-Id': string
       }
@@ -1071,6 +1389,30 @@ export interface operations {
       }
     }
   }
+  switchEmployer: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
   buyCar: {
     parameters: {
       query?: never
@@ -1080,6 +1422,31 @@ export interface operations {
       path: {
         game: string
         car: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  found: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        type: string
       }
       cookie?: never
     }
@@ -1164,6 +1531,31 @@ export interface operations {
       }
     }
   }
+  applyToTeam: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        team: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
   retire: {
     parameters: {
       query?: never
@@ -1173,6 +1565,58 @@ export interface operations {
       path: {
         game: string
         payout: 'PLAN' | 'LUMP_SUM'
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  buyToLet: {
+    parameters: {
+      query?: {
+        cash?: boolean
+      }
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        home: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  sellRental: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        home: string
       }
       cookie?: never
     }
@@ -1292,6 +1736,57 @@ export interface operations {
       }
     }
   }
+  continueAs: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        child: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  gamble: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        gamble: string
+        stake: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
   treat: {
     parameters: {
       query?: never
@@ -1367,6 +1862,58 @@ export interface operations {
       }
     }
   }
+  meet: {
+    parameters: {
+      query?: {
+        female?: boolean
+      }
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        activity: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  staff: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+        delta: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
   advance: {
     parameters: {
       query?: never
@@ -1393,7 +1940,9 @@ export interface operations {
   }
   perform: {
     parameters: {
-      query?: never
+      query?: {
+        travel?: 'ECONOMY' | 'BUSINESS' | 'FIRST'
+      }
       header: {
         'X-Player-Id': string
       }
@@ -1514,7 +2063,9 @@ export interface operations {
   }
   moveHome: {
     parameters: {
-      query?: never
+      query?: {
+        letOld?: boolean
+      }
       header: {
         'X-Player-Id': string
       }
@@ -1561,6 +2112,30 @@ export interface operations {
     }
   }
   sellCar: {
+    parameters: {
+      query?: never
+      header: {
+        'X-Player-Id': string
+      }
+      path: {
+        game: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GameDto']
+        }
+      }
+    }
+  }
+  sellBusiness: {
     parameters: {
       query?: never
       header: {

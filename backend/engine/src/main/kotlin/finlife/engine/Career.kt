@@ -1,5 +1,8 @@
 package finlife.engine
 
+import kotlin.math.roundToInt
+import kotlin.random.Random
+
 enum class Track { APPRENTICESHIP, STUDY, JOB }
 
 /** One way to qualify: a degree with at least this grade, and/or years of experience in a profession. */
@@ -98,6 +101,14 @@ data class Occupation(
 private const val OVERTIME_HOURS = 6
 private const val OVERTIME_BONUS = 1.15
 
+private const val SWITCH = "switch"
+
+/** A new employer pays about this much more for the same job. */
+private const val SWITCH_RAISE = 1.12
+
+/** Years in a profession that count as one level when you are hired again. */
+private const val YEARS_PER_LEVEL = 3
+
 /** Starting, quitting and shaping a career. */
 class Careers(
     private val content: GameContent,
@@ -123,34 +134,108 @@ class Careers(
         !state.alive -> "Dieses Leben ist vorbei."
         state.school != null -> "Erst die Schule beenden."
         state.athlete?.pro == true -> "Du bist Profisportler."
+        state.business != null -> "Du führst deine eigene Firma."
         state.age < path.minAge -> "Ab ${path.minAge} Jahren möglich."
         state.occupation?.id == path.id -> "Machst du gerade."
         state.degrees.any { it.name == path.degree } -> "Diesen Abschluss hast du schon."
+        applied(path.id) in state.uses -> "Absage bekommen. Nächstes Jahr kannst du es wieder versuchen."
         path.requires.isNotEmpty() && path.requires.none { it.metBy(state) } ->
             "Voraussetzung: ${path.requires.joinToString(" oder ") { it.describe() }}."
         else -> null
     }
 
+    /** Starts training or studies; for a job you apply and may be turned down. */
     fun start(
         state: GameState,
         track: Track,
         id: String,
-        random: kotlin.random.Random = state.random(),
+        random: Random = state.random(),
     ): GameState {
         val path = path(track, id)
         blocker(state, path)?.let { throw RuleViolation(it) }
-        val gross = (path as? Profession)?.levels?.first()?.monthlyGross ?: 0
+        if (path is Profession) {
+            if (random.chance(hireChance(state, path))) return hire(state, id, random)
+            return state
+                .copy(uses = state.uses + (applied(id) to 1))
+                .log("Absage für ${path.name}. Jemand anderes hat die Stelle bekommen.", Tone.BAD)
+        }
         val movesOut = (path as? Study)?.movesTo?.takeIf { state.home == null }
         val started =
-            state.copy(occupation = Occupation(track, id, state.age, monthlyGross = gross), home = movesOut ?: state.home).let {
+            state.copy(occupation = Occupation(track, id, state.age), home = movesOut ?: state.home).let {
                 if (movesOut != null) it.log("Die Uni ist in einer anderen Stadt: Du ziehst in eine WG.") else it
             }
         return when (path) {
-            is Profession -> started.log("Neuer Job: ${path.levels.first().title}. Auf gute Zusammenarbeit!", Tone.GOOD)
             is Apprenticeship -> started.log("Deine Ausbildung zur ${path.name} beginnt.", Tone.GOOD)
-            is Study -> started.log("Erstes Semester ${path.name}. Willkommen an der Uni!", Tone.GOOD)
-        }.newCircle(Role.COLLEAGUE, if (path is Profession) 4 else 3, factory, random)
+            else -> started.log("Erstes Semester ${path.name}. Willkommen an der Uni!", Tone.GOOD)
+        }.newCircle(Role.COLLEAGUE, 3, factory, random)
     }
+
+    /** Takes the job without applying; years in the profession let you start a level higher. */
+    fun hire(
+        state: GameState,
+        id: String,
+        random: Random = state.random(),
+    ): GameState {
+        val job = path(Track.JOB, id) as Profession
+        val level = ((state.experience[id] ?: 0) / YEARS_PER_LEVEL).coerceAtMost(job.levels.lastIndex)
+        return state
+            .copy(
+                occupation =
+                    Occupation(
+                        Track.JOB,
+                        id,
+                        state.age,
+                        level = level,
+                        monthlyGross = state.price(job.levels[level].monthlyGross),
+                    ),
+            ).log("Neuer Job: ${job.levels[level].title}. Auf gute Zusammenarbeit!", Tone.GOOD)
+            .newCircle(Role.COLLEAGUE, 4, factory, random)
+    }
+
+    /**
+     * Chance that an application succeeds: a good grade in the required degree and experience help.
+     * ponytail: one linear formula for all jobs; per-job difficulty in the content if they feel too alike.
+     */
+    fun hireChance(
+        state: GameState,
+        job: Profession,
+    ): Double {
+        val grade = job.requires.mapNotNull { r -> state.degrees.filter { it.name == r.degree }.minOfOrNull { it.grade } }.minOrNull()
+        val years = (state.experience[job.id] ?: 0).coerceAtMost(4)
+        val talent = (state.stats[Stat.INTELLIGENCE] + state.stats[Stat.LOOKS] - 100) / 1000.0
+        return ((grade?.let { 0.55 + (3.0 - it) * 0.15 } ?: 0.75) + years * 0.05 + talent).coerceIn(0.1, 0.95)
+    }
+
+    /** Why you cannot apply at another company right now, or null if you can. */
+    fun switchBlocker(state: GameState): String? {
+        val o = state.occupation
+        return when {
+            o?.track != Track.JOB -> "Nur mit Job."
+            state.age - o.since < 1 -> "Bleib erst mal ein Jahr."
+            SWITCH in state.uses -> "Absage bekommen. Nächstes Jahr kannst du es wieder versuchen."
+            else -> null
+        }
+    }
+
+    /** Same job and level at another company: more pay and new colleagues, if they take you. */
+    fun switchEmployer(
+        state: GameState,
+        random: Random = state.random(),
+    ): GameState {
+        switchBlocker(state)?.let { throw RuleViolation(it) }
+        val o = state.occupation!!
+        val job = path(Track.JOB, o.id) as Profession
+        if (!random.chance(hireChance(state, job))) {
+            return state.copy(uses = state.uses + (SWITCH to 1)).log("Absage. Die andere Firma hat sich gegen dich entschieden.", Tone.BAD)
+        }
+        val gross = (o.monthlyGross * SWITCH_RAISE).roundToInt()
+        return state
+            .copy(occupation = o.copy(since = state.age, monthlyGross = gross, performance = 50, overtime = false))
+            .log("Neuer Arbeitgeber, gleicher Job als ${job.levels[o.level].title}: 12 Prozent mehr Gehalt.", Tone.GOOD)
+            .newCircle(Role.COLLEAGUE, 4, factory, random)
+    }
+
+    private fun applied(id: String) = "apply:$id"
 
     fun quit(state: GameState): GameState {
         val occupation = state.occupation ?: throw RuleViolation("Du hast gerade nichts zum Kündigen.")
@@ -176,7 +261,7 @@ class Careers(
         val o = state.occupation ?: return 0
         return when (val path = path(o.track, o.id)) {
             is Profession -> if (o.overtime) (o.monthlyGross * OVERTIME_BONUS).toInt() else o.monthlyGross
-            is Apprenticeship -> path.monthlyPay[(state.age - o.since).coerceIn(0, path.monthlyPay.lastIndex)]
+            is Apprenticeship -> state.price(path.monthlyPay[(state.age - o.since).coerceIn(0, path.monthlyPay.lastIndex)])
             is Study -> 0
         }
     }

@@ -8,11 +8,14 @@ import finlife.app.repository.GameRepository
 import finlife.app.repository.GameStateRepository
 import finlife.app.repository.PlayerRepository
 import finlife.engine.Activities
+import finlife.engine.Businesses
 import finlife.engine.Careers
 import finlife.engine.Decisions
 import finlife.engine.Doctor
 import finlife.engine.Finances
+import finlife.engine.Gambling
 import finlife.engine.GameState
+import finlife.engine.Inheritance
 import finlife.engine.Investments
 import finlife.engine.LifeFactory
 import finlife.engine.Payout
@@ -21,6 +24,7 @@ import finlife.engine.Relationships
 import finlife.engine.SideJobs
 import finlife.engine.Sports
 import finlife.engine.Track
+import finlife.engine.Travel
 import finlife.engine.year.YearPipeline
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
@@ -52,12 +56,32 @@ class GameService(
     private val sports: Sports,
     private val doctor: Doctor,
     private val pensions: Pensions,
+    private val gambling: Gambling,
+    private val businesses: Businesses,
+    private val inheritance: Inheritance,
 ) {
     fun start(playerId: UUID): GameDto {
         if (!players.exists(playerId)) throw notFound("Spieler")
         val game = GameEntity(UUID.randomUUID(), playerId).also(games::save)
         return save(game, lives.create(Random.nextInt(Int.MAX_VALUE).toLong()))
     }
+
+    /** After death: a new game as one of the children, carrying the inheritance and the economy over. */
+    fun continueAs(
+        playerId: UUID,
+        gameId: UUID,
+        child: Int,
+    ): GameDto {
+        val dead = load(games.findByIdAndPlayer(gameId, playerId) ?: throw notFound("Spielstand"))
+        val heir = inheritance.continueAs(dead, child)
+        return save(GameEntity(UUID.randomUUID(), playerId).also(games::save), heir)
+    }
+
+    fun bequeath(
+        playerId: UUID,
+        gameId: UUID,
+        child: Int?,
+    ) = update(playerId, gameId) { inheritance.bequeath(it, child) }
 
     @Transactional(readOnly = true)
     fun current(playerId: UUID) =
@@ -72,7 +96,8 @@ class GameService(
         playerId: UUID,
         gameId: UUID,
         activity: String,
-    ) = update(playerId, gameId) { activities.perform(it, activity) }
+        travel: Travel,
+    ) = update(playerId, gameId) { activities.perform(it, activity, travel) }
 
     fun interact(
         playerId: UUID,
@@ -80,6 +105,13 @@ class GameService(
         person: Int,
         action: String,
     ) = update(playerId, gameId) { relationships.interact(it, person, action) }
+
+    fun meet(
+        playerId: UUID,
+        gameId: UUID,
+        activity: String,
+        female: Boolean?,
+    ) = update(playerId, gameId) { relationships.meet(it, activity, female) }
 
     fun answer(
         playerId: UUID,
@@ -94,6 +126,11 @@ class GameService(
         track: Track,
         path: String,
     ) = update(playerId, gameId) { careers.start(it, track, path) }
+
+    fun switchEmployer(
+        playerId: UUID,
+        gameId: UUID,
+    ) = update(playerId, gameId) { careers.switchEmployer(it) }
 
     fun quitCareer(
         playerId: UUID,
@@ -110,12 +147,28 @@ class GameService(
         playerId: UUID,
         gameId: UUID,
         home: String,
-    ) = update(playerId, gameId) { finances.moveTo(it, home) }
+        cash: Boolean,
+        letOld: Boolean,
+    ) = update(playerId, gameId) { finances.moveTo(it, home, cash, letOld) }
 
     fun moveHome(
         playerId: UUID,
         gameId: UUID,
-    ) = update(playerId, gameId, finances::moveHome)
+        letOld: Boolean,
+    ) = update(playerId, gameId) { finances.moveHome(it, letOld) }
+
+    fun buyToLet(
+        playerId: UUID,
+        gameId: UUID,
+        home: String,
+        cash: Boolean,
+    ) = update(playerId, gameId) { finances.buyToLet(it, home, cash) }
+
+    fun sellRental(
+        playerId: UUID,
+        gameId: UUID,
+        home: String,
+    ) = update(playerId, gameId) { finances.sellRental(it, home) }
 
     fun buyCar(
         playerId: UUID,
@@ -172,6 +225,12 @@ class GameService(
         gameId: UUID,
     ) = update(playerId, gameId, sports::quit)
 
+    fun applyToTeam(
+        playerId: UUID,
+        gameId: UUID,
+        team: String,
+    ) = update(playerId, gameId) { sports.apply(it, team) }
+
     fun answerOffer(
         playerId: UUID,
         gameId: UUID,
@@ -184,6 +243,30 @@ class GameService(
             OfferAnswer.NEGOTIATE -> sports.negotiate(it, index)
         }
     }
+
+    fun found(
+        playerId: UUID,
+        gameId: UUID,
+        type: String,
+    ) = update(playerId, gameId) { businesses.found(it, type) }
+
+    fun staff(
+        playerId: UUID,
+        gameId: UUID,
+        delta: Int,
+    ) = update(playerId, gameId) { businesses.staff(it, delta) }
+
+    fun sellBusiness(
+        playerId: UUID,
+        gameId: UUID,
+    ) = update(playerId, gameId, businesses::sell)
+
+    fun gamble(
+        playerId: UUID,
+        gameId: UUID,
+        gamble: String,
+        stake: Int,
+    ) = update(playerId, gameId) { gambling.play(it, gamble, stake) }
 
     fun checkUp(
         playerId: UUID,

@@ -5,6 +5,9 @@ const euros = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR
 
 export const eur = (cents: number) => euros.format(cents / 100)
 
+/** Engine texts write plain numbers ("51492 €"); this adds the German thousands dots. */
+export const readable = (text: string) => text.replace(/\d{4,}(?= ?€)/g, (n) => Number(n).toLocaleString('de-DE'))
+
 /** What the bottom bar calls the school and work panel right now. */
 export const careerLabel = (game: Game) =>
   game.school

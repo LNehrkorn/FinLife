@@ -85,14 +85,14 @@ class ActivitiesTest {
 class RelationshipsTest {
     @Test
     fun `spending time raises the bond`() {
-        val state = Relationships(testContent).interact(life(), 1, "talk")
+        val state = Relationships(testContent, people).interact(life(), 1, "talk")
         assertEquals(95, state.person(1).bond)
         assertEquals("Zeit mit ${state.person(1).name.substringBefore(' ')}.", state.feed.last().text)
     }
 }
 
 class FamilyOutingTest {
-    private val relationships = Relationships(testContent)
+    private val relationships = Relationships(testContent, people)
 
     @Test
     fun `parents pay for outings, others do not`() {
@@ -124,13 +124,13 @@ class FriendshipTest {
 
     @Test
     fun `a close classmate accepts a friendship offer`() {
-        val state = Relationships(testContent).interact(school.withPerson(classmate.copy(bond = 80)), 9, "befriend")
+        val state = Relationships(testContent, people).interact(school.withPerson(classmate.copy(bond = 80)), 9, "befriend")
         assertEquals(Role.FRIEND, state.person(9).role)
     }
 
     @Test
     fun `friendship is offered to classmates only`() {
-        assertFailsWith<RuleViolation> { Relationships(testContent).interact(school, 1, "befriend") }
+        assertFailsWith<RuleViolation> { Relationships(testContent, people).interact(school, 1, "befriend") }
     }
 
     @Test

@@ -33,7 +33,7 @@ class PensionTest {
             taxes,
         )
     private val worker =
-        careers.start(life(age = 30), Track.JOB, "helper").let {
+        careers.hire(life(age = 30), "helper").let {
             it.copy(occupation = it.occupation!!.copy(monthlyGross = 3750))
         }
 
@@ -44,8 +44,9 @@ class PensionTest {
 
     @Test
     fun `retiring early costs a deduction`() {
-        assertEquals(1800, pensions.pension(45.0, 67))
-        assertEquals(1541, pensions.pension(45.0, 63))
+        assertEquals(1800, pensions.pension(45.0, 67, 1.0))
+        assertEquals(1541, pensions.pension(45.0, 63, 1.0))
+        assertEquals(2700, pensions.pension(45.0, 67, 1.5), "Renten steigen mit den Preisen")
         assertTrue(pensions.retireBlocker(worker) != null)
     }
 

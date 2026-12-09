@@ -8,6 +8,7 @@ import { DecisionPanel } from './panels/DecisionPanel'
 import { DoctorPanel } from './panels/DoctorPanel'
 import { FinancePanel } from './panels/FinancePanel'
 import { MilestonePanel } from './panels/MilestonePanel'
+import { OptionsPanel } from './panels/OptionsPanel'
 import { SportPanel } from './panels/SportPanel'
 import { PensionPanel } from './panels/PensionPanel'
 import { PeoplePanel } from './panels/PeoplePanel'
@@ -26,6 +27,11 @@ const person = (id: number, name: string, role: Game['people'][number]['role']) 
 const game = {
   id: 'g',
   stats,
+  economy: { phase: 'Normal', inflation: 0.02, priceLevel: 1.1 },
+  business: { current: null, types: [] },
+  estate: { valueCents: 0, heirs: [], ancestors: [] },
+  worth: {},
+  achievements: [],
   people: [person(1, 'Mia Berger', 'MOTHER'), person(2, 'Ida Roth', 'CLASSMATE')],
 } as unknown as Game
 
@@ -48,7 +54,7 @@ describe('statChanges', () => {
 
 describe('optionHint', () => {
   it('shows how often a limited job is still possible', () => {
-    const lawn = { id: 'lawn', name: 'Rasen', description: 'Nachbarn', timeCost: 1, cost: -15, usesLeft: 2 }
+    const lawn = { id: 'lawn', name: 'Rasen', description: 'Nachbarn', timeCost: 1, cost: -15, usesLeft: 2, flight: 0 }
     expect(optionHint(lawn)).toContain('1 Zeit · noch 2× dieses Jahr')
   })
 })
@@ -193,6 +199,7 @@ describe('SportPanel', () => {
       league: 'Erste Liga',
       stat: 'Tore',
       skill: 82,
+      attributes: { Schuss: 85, Tempo: 80, Technik: 81 },
       pro: true,
       retired: false,
       team: 'SC Talheim',
@@ -206,11 +213,32 @@ describe('SportPanel', () => {
       strengths: { 'FC Sternbach': 90, 'SC Talheim': 67 },
     }
     const sport = { choices: [], blocker: 'Du bist schon Profi.', athlete }
-    show(<SportPanel game={{ ...game, activities: [], sport } as unknown as Game} run={run} />)
+    const drill = { id: 'sport-drill-1', name: 'Einzeltraining', kind: 'SPORT', timeCost: 1, cost: 0, focus: 1 }
+    show(<SportPanel game={{ ...game, activities: [drill], sport } as unknown as Game} run={run} />)
+    expect(screen.getByText('Tempo trainieren')).toBeTruthy()
     fireEvent.click(screen.getByText('Mehr Gehalt fordern'))
     expect(run).toHaveBeenCalledOnce()
     fireEvent.click(screen.getByText('Tabelle'))
     expect(screen.getByText('2. SC Talheim')).toBeTruthy()
+  })
+})
+
+describe('CareerPanel for a pro', () => {
+  it('shows the pro career as your job', () => {
+    const athlete = {
+      sport: 'Tennis',
+      league: 'Welttour',
+      skill: 80,
+      attributes: {},
+      pro: true,
+      offers: [],
+      seasons: [],
+      trophies: [],
+    }
+    const props = { ...game, sport: { athlete }, activities: [], sideJobs: [], degrees: [], paths: [] }
+    show(<CareerPanel game={props as unknown as Game} run={vi.fn()} />)
+    expect(screen.getByText('Dein Beruf ist Tennis: Profi auf der Welttour.')).toBeTruthy()
+    expect(screen.getByText('Karriere beenden')).toBeTruthy()
   })
 })
 
@@ -253,5 +281,19 @@ describe('PensionPanel', () => {
     expect(screen.getByText('Rentenlücke').nextSibling?.textContent).toMatch(/1.000/)
     fireEvent.click(screen.getByText('In Rente gehen, Vorsorge als Monatsrente'))
     expect(run).toHaveBeenCalledOnce()
+  })
+})
+
+describe('OptionsPanel', () => {
+  it('starts a new life only after asking', () => {
+    const onNewLife = vi.fn()
+    const alive = { ...game, name: 'Mia', age: 30, alive: true, moneyCents: 0 } as Game
+    show(<OptionsPanel game={alive} dark={false} onToggleTheme={vi.fn()} onNewLife={onNewLife} />)
+    fireEvent.click(screen.getByText('Neues Leben starten'))
+    expect(onNewLife).not.toHaveBeenCalled()
+    back()
+    fireEvent.click(screen.getByText('Neues Leben starten'))
+    fireEvent.click(screen.getByText('Ja, neu anfangen'))
+    expect(onNewLife).toHaveBeenCalledOnce()
   })
 })

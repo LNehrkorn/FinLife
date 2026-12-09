@@ -59,7 +59,7 @@ class Pensions(
     /** Gross that counts for the pension this year, in euros per month: job, training or pro sport, up to the ceiling. */
     fun insuredGross(state: GameState) = min(careers.monthlyGross(state) + (state.athlete?.contract?.salary ?: 0) / 12, taxes.socialCeiling)
 
-    fun yearlyPoints(state: GameState) = insuredGross(state) * 12.0 / rules.averageIncome
+    fun yearlyPoints(state: GameState) = insuredGross(state) * 12.0 / (rules.averageIncome * state.priceLevel)
 
     fun deduction(age: Int) = (rules.age - age).coerceAtLeast(0) * rules.deduction
 
@@ -67,11 +67,12 @@ class Pensions(
     fun pension(
         points: Double,
         age: Int,
-    ) = (points * rules.pointValue * (1 - deduction(age))).roundToInt()
+        priceLevel: Double,
+    ) = (points * rules.pointValue * priceLevel * (1 - deduction(age))).roundToInt()
 
     /** What you would get at the regular age if you keep earning like now. */
     fun expected(state: GameState) =
-        pension(state.pensionPoints + yearlyPoints(state) * (rules.age - state.age).coerceAtLeast(0), rules.age)
+        pension(state.pensionPoints + yearlyPoints(state) * (rules.age - state.age).coerceAtLeast(0), rules.age, state.priceLevel)
 
     fun retireBlocker(state: GameState) =
         when {
@@ -86,7 +87,7 @@ class Pensions(
         payout: Payout,
     ): GameState {
         retireBlocker(state)?.let { throw RuleViolation(it) }
-        val gross = pension(state.pensionPoints, state.age)
+        val gross = pension(state.pensionPoints, state.age, state.priceLevel)
         val cut = deduction(state.age)
         val start =
             state
@@ -179,7 +180,7 @@ class PensionPay(
                 BudgetLine(pensions.rules.product(id).name, Money.euros(-p.monthly), LineKind.SAVING)
             }
         val at = state.retiredAt ?: return paying
-        val pension = pensions.pension(state.pensionPoints, at)
+        val pension = pensions.pension(state.pensionPoints, at, state.priceLevel)
         val payouts = state.provisions.filterValues { it.payout > 0 && it.valueCents > 0 }
         val gross = pension + payouts.values.sumOf { it.payout }
         return listOf(BudgetLine("Gesetzliche Rente (brutto)", Money.euros(pension), LineKind.EARNED)) +

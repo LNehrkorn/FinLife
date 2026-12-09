@@ -13,14 +13,16 @@ import finlife.engine.Role
 import finlife.engine.Stat
 import finlife.engine.Study
 import finlife.engine.Tone
-import finlife.engine.Track
 import finlife.engine.chance
 import finlife.engine.newCircle
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-private const val RAISE = 1.03
-private const val PROMOTION_RAISE = 1.08
+private const val PROMOTION_RAISE = 1.10
+
+/** Training average that always gets you taken on; up to [MAYBE_TAKEN_ON] it is a coin flip. */
+private const val TAKEN_ON = 2.5
+private const val MAYBE_TAKEN_ON = 3.5
 
 /** A year of training, studies or work: grades and degrees, or hidden performance with raises, promotions and dismissals. */
 class CareerStep(
@@ -35,14 +37,19 @@ class CareerStep(
         return when (val path = careers.path(o.track, o.id)) {
             is Profession -> work(state, o, path, random)
             is Apprenticeship ->
-                train(state, o, path.years, path.degree, "Berufsschule", random) {
-                    careers
-                        .start(
-                            it,
-                            Track.JOB,
-                            path.profession,
-                            random,
-                        ).log("Dein Ausbildungsbetrieb übernimmt dich.", Tone.GOOD, Milestone.JOB)
+                train(state, o, path.years, path.degree, "Berufsschule", random) { trained ->
+                    val grade = trained.degrees.last().grade
+                    if (grade <= TAKEN_ON || (grade <= MAYBE_TAKEN_ON && random.chance(0.5))) {
+                        careers
+                            .hire(trained, path.profession, random)
+                            .log("Dein Ausbildungsbetrieb übernimmt dich.", Tone.GOOD, Milestone.JOB)
+                    } else {
+                        trained.log(
+                            "Dein Ausbildungsbetrieb übernimmt dich nicht. Mit deinem Abschluss kannst du dich woanders bewerben.",
+                            Tone.BAD,
+                            Milestone.JOB_END,
+                        )
+                    }
                 }
             is Study -> train(state, o, path.years, path.degree, "Prüfungen", random) { it }
         }
@@ -96,28 +103,35 @@ class CareerStep(
         return when {
             performance >= 65 && o.level < job.levels.lastIndex && random.chance(0.5) -> {
                 val level = job.levels[o.level + 1]
-                val gross = maxOf((o.monthlyGross * PROMOTION_RAISE).roundToInt(), level.monthlyGross)
+                val gross = maxOf((o.monthlyGross * PROMOTION_RAISE).roundToInt(), state.price(level.monthlyGross))
                 worked
                     .copy(
                         occupation = rated.copy(level = o.level + 1, monthlyGross = gross),
                     ).log("Beförderung! Du bist jetzt ${level.title}.", Tone.GOOD, Milestone.PROMOTION)
             }
-            performance >= 50 && o.monthlyGross < ceiling(job, o.level) ->
+            performance >= 40 && o.monthlyGross < state.ceiling(job, o.level) -> {
+                // ponytail: 2 % for average work up to 5 % for top work, like a pay round plus a merit share
+                val percent = (2 + (performance - 50) / 15).coerceIn(1, 5)
                 worked
-                    .copy(occupation = rated.copy(monthlyGross = minOf((o.monthlyGross * RAISE).roundToInt(), ceiling(job, o.level))))
-                    .log("Gehaltserhöhung: plus 3 Prozent.", Tone.GOOD)
+                    .copy(
+                        occupation =
+                            rated.copy(
+                                monthlyGross = minOf((o.monthlyGross * (1 + percent / 100.0)).roundToInt(), state.ceiling(job, o.level)),
+                            ),
+                    ).log("Gehaltserhöhung: plus $percent Prozent.", Tone.GOOD)
+            }
             performance < 30 && random.chance(0.5) ->
                 worked
                     .copy(occupation = null)
-                    .log("Gekündigt. Deine Leistung hat nicht gereicht.", Tone.BAD)
+                    .log("Gekündigt. Deine Leistung hat nicht gereicht.", Tone.BAD, Milestone.JOB_END)
                     .newCircle(Role.COLLEAGUE, 0, factory, random)
             else -> worked.copy(occupation = rated)
         }
     }
 
     /** Raises stop at the next level's pay; on the top level a quarter above its base. */
-    private fun ceiling(
+    private fun GameState.ceiling(
         job: Profession,
         level: Int,
-    ) = job.levels.getOrNull(level + 1)?.monthlyGross ?: (job.levels.last().monthlyGross * 1.25).roundToInt()
+    ) = price(job.levels.getOrNull(level + 1)?.monthlyGross ?: (job.levels.last().monthlyGross * 1.25).roundToInt())
 }

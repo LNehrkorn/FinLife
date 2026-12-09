@@ -17,6 +17,10 @@ data class Regime(
     val volatility: Double,
     val stay: Double,
     val cashRate: Double,
+    /** Yearly rise of prices and wages in this phase. */
+    val inflation: Double = 0.02,
+    /** Yearly chance to lose your job to cuts. */
+    val layoffChance: Double = 0.0,
 ) : Identified
 
 /**

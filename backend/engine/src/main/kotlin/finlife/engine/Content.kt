@@ -15,7 +15,18 @@ sealed interface Action : Identified {
     val maxPerYear: Int? get() = null
 }
 
-enum class ActivityKind { LEISURE, ODD_JOB, SCHOOL, WORK, SPORT }
+enum class ActivityKind { LEISURE, ODD_JOB, SCHOOL, WORK, SPORT, VACATION, DATING }
+
+/** How you fly on vacation: the flight costs [price] times economy, the trip does [comfort] times as much good. */
+enum class Travel(
+    val label: String,
+    val price: Int,
+    val comfort: Double,
+) {
+    ECONOMY("Economy", 1, 1.0),
+    BUSINESS("Business Class", 4, 1.2),
+    FIRST("First Class", 9, 1.4),
+}
 
 data class Activity(
     override val id: String,
@@ -34,7 +45,41 @@ data class Activity(
     val risk: Risk? = null,
     /** Sport skill gained, for training in a club. */
     val skill: Int = 0,
-) : Action
+    /** Which sport attribute the training targets, by position; null trains all of them. */
+    val focus: Int? = null,
+    /** For vacations: the economy flight, already part of [cost]; 0 means you go by train. */
+    val flight: Int = 0,
+    /** For dating: base chance to meet someone who likes you. */
+    val matchChance: Double = 0.0,
+) : Action {
+    fun price(travel: Travel) = cost + flight * (travel.price - 1)
+}
+
+/** One way to win: with [chance] the stake comes back [multiplier] times. */
+data class Prize(
+    val chance: Double,
+    val multiplier: Double,
+    val text: String,
+)
+
+/** Lotto, casino and the like: you bet one of the [stakes] and maybe win one of the [prizes]. */
+data class Gamble(
+    override val id: String,
+    override val name: String,
+    val description: String,
+    val stakes: List<Int>,
+    val prizes: List<Prize>,
+    override val minAge: Int = 18,
+    override val timeCost: Int = 0,
+    override val maxPerYear: Int? = null,
+) : Action {
+    override val cost get() = stakes.first()
+
+    /** Share of all stakes paid back on average. */
+    val payout get() = prizes.sumOf { it.chance * it.multiplier }
+}
+
+enum class Romance { ASK_OUT, LOVE, SAFE_LOVE, PROPOSE, BREAK_UP }
 
 data class SocialAction(
     override val id: String,
@@ -50,9 +95,11 @@ data class SocialAction(
     val roles: Set<Role>? = null,
     /** Asks for friendship: the closer you are, the likelier a yes. */
     val befriend: Boolean = false,
+    val romance: Romance? = null,
     override val maxPerYear: Int? = null,
 ) : Action {
-    fun appliesTo(person: Person) = roles == null || person.role in roles
+    /** Romance is for people old enough themselves. */
+    fun appliesTo(person: Person) = (roles == null || person.role in roles) && (romance == null || person.age >= minAge)
 
     /** Parents pay for family outings. */
     fun costFor(person: Person) = if (freeWithFamily && person.role.parent) 0 else cost
@@ -179,6 +226,8 @@ data class GameContent(
     val sports: List<Sport> = emptyList(),
     val illnesses: List<Illness> = emptyList(),
     val insurance: List<InsurancePlan> = emptyList(),
+    val gambles: List<Gamble> = emptyList(),
+    val businesses: List<BusinessType> = emptyList(),
 ) {
     init {
         listOf(
@@ -197,6 +246,8 @@ data class GameContent(
             sports,
             illnesses,
             insurance,
+            gambles,
+            businesses,
         ).map { list -> list.map(Identified::id) }
             .forEach { ids -> require(ids.size == ids.toSet().size) { "Doppelte Inhalts-IDs: $ids" } }
         require(listOf(names.female, names.male, names.last).none { it.isEmpty() }) { "Namensliste ist leer" }
@@ -211,6 +262,8 @@ data class GameContent(
     fun school(id: String) = schools.find { it.id == id } ?: throw RuleViolation("Unbekannte Schule: $id")
 
     fun choice(id: String) = choices.find { it.id == id } ?: throw RuleViolation("Unbekannte Frage: $id")
+
+    fun gamble(id: String) = gambles.find { it.id == id } ?: throw RuleViolation("Unbekanntes Glücksspiel: $id")
 
     fun sideJob(id: String) = sideJobs.find { it.id == id } ?: throw RuleViolation("Unbekannter Nebenjob: $id")
 }
